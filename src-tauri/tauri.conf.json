@@ -38,7 +38,10 @@
     ],
     "linux": {
       "deb": {
-        "desktopTemplate": "desktop-template.desktop"
+        "desktopTemplate": "desktop-template.desktop",
+        "files": {
+          "/usr/share/doc/mb-logistics/THIRD-PARTY-NOTICES.txt": "../public/THIRD-PARTY-NOTICES.txt"
+        }
       }
     },
     "category": "Utility",

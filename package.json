@@ -1,6 +1,7 @@
 {
   "name": "lagerverwaltung-variante-a",
   "private": true,
+  "license": "UNLICENSED",
   "version": "2.8.1",
   "type": "module",
   "scripts": {
@@ -11,6 +12,7 @@
     "test": "tsx --test tests/*.test.ts",
     "test:e2e": "node tests/e2e/run.mjs",
     "bilder": "node scripts/handbuch-bilder.mjs",
+    "lizenzen": "node scripts/lizenzen.mjs",
     "handbuch": "node scripts/handbuch.mjs",
     "installer": "bash scripts/installer-bauen.sh",
     "check": "tsc -b && node --check heimserver/heimserver.mjs && npm test"

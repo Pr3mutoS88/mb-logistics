@@ -1,4 +1,4 @@
-# MB Lager Tablet (Android) – Version 1.0.0
+# MB Lager Tablet (Android) – Version 1.0.1
 
 Eigenständige Lager-App für Android-Tablets ab Android 7. **Unabhängig** von Desktop-App und Heimserver: eigene App-ID
 (`de.mblogistics.tablet`), eigenes Datenformat, kein Abgleich mit dem PC. Die App hat keine Internet-Berechtigung.
@@ -36,4 +36,4 @@ die veröffentlichte App installieren.
 
 © 2026 Maximilian Baumbach · Alle Rechte vorbehalten.
 
-Eigentümer und Ersteller von Programm, Skripten, Protokollvorlagen, Handbuch und Produktseite ist Maximilian Baumbach. Der Quellcode ist zur Ansicht veröffentlicht; es wird keine Lizenz erteilt. Vervielfältigung, Weitergabe oder Veränderung – auch auszugsweise – nur mit schriftlicher Zustimmung des Eigentümers.
+Eigentümer und Ersteller von Programm, Skripten, Handbuch und Produktseite ist Maximilian Baumbach. Der Quellcode ist zur Ansicht veröffentlicht; es wird keine Lizenz erteilt. Vervielfältigung, Weitergabe oder Veränderung – auch auszugsweise – nur mit schriftlicher Zustimmung des Eigentümers. Für enthaltene Bausteine Dritter gelten deren eigene Lizenzen, siehe [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md).

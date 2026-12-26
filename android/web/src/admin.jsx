@@ -3,6 +3,7 @@ import { useState } from 'preact/hooks';
 import { Icon, useApp } from './ui.jsx';
 import { backupFileName, byName, norm, summary, uid, validateDb } from './domain.js';
 import { commit, exportJson, getStatus, replaceDb, startFresh } from './store.js';
+import lizenzen from './lizenzen.txt';
 import { appVersion, isNative, listBackups, openFile, readBackup, saveFile } from './platform.js';
 
 function NameList({ title, list, usage, onAdd, onRename, onDelete, what }) {
@@ -202,6 +203,10 @@ export function HelpView() {
 
         <h2>Unabhängigkeit vom PC</h2>
         <p>Die Tablet-App hat eine eigene App-Kennung (de.mblogistics.tablet) und ein eigenes Datenformat. Sie verändert nichts an der PC-App, dem Heimserver oder der iPhone/iPad-Anbindung – und umgekehrt.</p>
+
+        <h2>Fremde Bausteine</h2>
+        <p>Für enthaltene Bausteine Dritter gelten deren eigene Lizenzen.</p>
+        <details><summary>Lizenztexte anzeigen</summary><pre class="share-preview">{lizenzen}</pre></details>
       </div>
     </section>
   );

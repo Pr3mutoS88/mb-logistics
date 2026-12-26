@@ -6,6 +6,7 @@
 - Desktop-App als fertiges Paket; auf dem PC muss nichts mehr gebaut werden (kein Rust, kein npm).
 - Drei Linux-Downloads: Desktop-App, Heimserver, Komplettpaket.
 - Programmdatei der Desktop-App heißt jetzt `mb-logistics` statt `app` (App-ID und Lagerdaten unverändert).
+- Lizenztexte der fremden Bausteine liegen allen Paketen bei.
 - Handbuch und Tests verwenden ein erfundenes Beispiel-Lager.
 
 ## 2.8.0 „Installer“

@@ -14,6 +14,7 @@ await build({
   minify: process.argv.includes('--dev') ? false : true,
   sourcemap: false,
   target: ['chrome80'],
+  loader: { '.txt': 'text' },
   jsx: 'automatic',
   jsxImportSource: 'preact',
   define: { __APP_VERSION__: JSON.stringify(pkg.version) },

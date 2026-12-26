@@ -27,9 +27,9 @@ export default defineConfig({
       },
       workbox: {
         navigateFallback: "index.html",
-        navigateFallbackDenylist: [/^\/api\//, /\.crt$/, /^\/handbuch\//],
+        navigateFallbackDenylist: [/^\/api\//, /\.crt$/, /^\/handbuch\//, /^\/THIRD-PARTY-NOTICES\.txt$/],
         // Handbuch (Seite und Bilder) offline lesbar; das PDF wird nur bei Bedarf geladen
-        globPatterns: ["**/*.{js,css,html,ico,png,webp,svg,woff2}", "handbuch/bilder/*.jpg"],
+        globPatterns: ["**/*.{js,css,html,ico,png,webp,svg,woff2}", "handbuch/bilder/*.jpg", "THIRD-PARTY-NOTICES.txt"],
         cleanupOutdatedCaches: true,
       },
     }),
