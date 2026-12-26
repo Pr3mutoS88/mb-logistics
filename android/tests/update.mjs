@@ -112,12 +112,12 @@ await tippen('Nach Update suchen');
 await sehen(`Version ${info.versionName} ist verfügbar`);
 ok('Neue Version wird angezeigt');
 
-sh(`appops set ${APP} REQUEST_INSTALL_PACKAGES deny`);
 await tippen('Installieren');
 await warten('Android-Einstellung', () => /MANAGE_UNKNOWN_APP_SOURCES|ManageExternalSources|ManageAppExternalSources|settings/i.test(sh('dumpsys activity activities | grep -E "ResumedActivity"')));
 ok('Ohne Erlaubnis öffnet sich die passende Android-Einstellung');
 sh('input keyevent BACK');
 sh(`appops set ${APP} REQUEST_INSTALL_PACKAGES allow`);
+await pause(3000); // Android 11 beendet die App, wenn sich diese Erlaubnis ändert
 start(); await verbinden();
 await tippen('Verwaltung');
 

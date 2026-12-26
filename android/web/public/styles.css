@@ -264,6 +264,8 @@ input.narrow { max-width: 110px; flex: 0 0 110px; min-width: 0; }
   .dialog-body { padding: 14px 16px 18px; }
   .dialog-foot { padding: 10px 16px 14px; }
   .table th, .table td { padding: 8px 4px; }
+  .table td:first-child { overflow-wrap: anywhere; }
+  .table .btn.small { padding: 0 8px; }
   .receive-row { grid-template-columns: minmax(0, 1fr); }
   .receive-row .qty input { flex: 1; min-width: 0; }
   .booking { grid-template-columns: auto 1fr auto; }

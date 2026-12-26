@@ -21,6 +21,7 @@ await context.addInitScript((json) => localStorage.setItem('mb-lager-tablet-db',
 const page = await context.newPage();
 await page.goto(`file://${root}dist/www/index.html`);
 let fehler = 0;
+await page.addStyleTag({ content: '* { letter-spacing: .6px !important; }' }); // breitere Schrift als hier: andere Geräte, größere Systemschrift
 async function pruefen(name) {
   await page.waitForTimeout(250);
   const raus = await page.evaluate(() => [...document.querySelectorAll('main *, .dialog *, .nav *')]
