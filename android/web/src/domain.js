@@ -1,4 +1,4 @@
-// Fachlogik der Tablet-App – ohne Oberfläche, damit sie mit `node --test` geprüft werden kann.
+// Fachlogik der Android-App – ohne Oberfläche, damit sie mit `node --test` geprüft werden kann.
 //
 // Grundsatz wie in der PC-App: Der Bestand wird ausschließlich aus Buchungen berechnet.
 // Buchungen werden nie geändert; Fehler werden durch eine Storno-Buchung aufgehoben.
@@ -326,7 +326,7 @@ export function validateDb(raw) {
   }
   if (!isObj(data)) return { ok: false, error: 'Unbekanntes Dateiformat.' };
   if (data.app !== APP_ID) {
-    return { ok: false, error: 'Diese Datei stammt nicht aus der MB-Lager-Tablet-App. (Sicherungen der PC-App haben ein anderes Format.)' };
+    return { ok: false, error: 'Diese Datei stammt nicht aus der Android-App MB Lager. (Sicherungen der PC-App haben ein anderes Format.)' };
   }
   if (typeof data.schema !== 'number' || data.schema > SCHEMA) {
     return { ok: false, newer: data.schema > SCHEMA, error: 'Die Daten stammen aus einer neueren App-Version. Bitte zuerst die App aktualisieren.' };
@@ -375,7 +375,7 @@ export function validateDb(raw) {
 }
 
 export function backupFileName(date = new Date()) {
-  return `MB-Lager-Tablet-Sicherung-${todayIso(date)}.json`;
+  return `MB-Lager-Sicherung-${todayIso(date)}.json`;
 }
 
 export function summary(db) {

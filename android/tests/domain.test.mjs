@@ -119,7 +119,7 @@ test('Sicherung: Prüfung beim Einlesen', () => {
   assert.equal(ok.ok, true);
   assert.equal(ok.db.items.length, 2);
   assert.match(validateDb('kein json').error, /JSON/);
-  assert.match(validateDb(JSON.stringify({ items: [] })).error, /Tablet-App/);
+  assert.match(validateDb(JSON.stringify({ items: [] })).error, /Android-App/);
   assert.match(validateDb(JSON.stringify({ ...db, schema: 99 })).error, /neueren/);
   const broken = JSON.parse(JSON.stringify(db));
   broken.bookings[0].itemId = 'gibtsnicht';

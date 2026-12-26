@@ -115,7 +115,7 @@ export function AdminView() {
     if (!r.ok) { app.toast(r.error, { kind: 'error', ms: 9000 }); return; }
     app.open('confirm', {
       title: 'Sicherung einlesen?',
-      text: `${source}\nInhalt: ${summary(r.db)}\n\nDer aktuelle Stand auf diesem Tablet (${summary(db)}) wird dadurch ERSETZT.\nTipp: Vorher „Sicherung speichern“.`,
+      text: `${source}\nInhalt: ${summary(r.db)}\n\nDer aktuelle Stand auf diesem Gerät (${summary(db)}) wird dadurch ERSETZT.\nTipp: Vorher „Sicherung speichern“.`,
       confirmLabel: 'Ersetzen',
       danger: true,
       onConfirm: () => { replaceDb(r.db); app.closeAll(); app.toast('Sicherung eingelesen.'); },
@@ -169,7 +169,7 @@ export function AdminView() {
           <dl class="facts">
             <dt>Version</dt><dd>{appVersion()}</dd>
             <dt>Daten</dt><dd>{summary(db)}</dd>
-            <dt>Speicherort</dt><dd>nur auf diesem Tablet (App-Speicher)</dd>
+            <dt>Speicherort</dt><dd>nur auf diesem Gerät (App-Speicher)</dd>
             <dt>Internet</dt><dd>nur für die Suche nach Updates, Lagerdaten werden nicht gesendet</dd>
           </dl>
           <button class="btn ghost" onClick={() => app.go('help')}><Icon name="book" />Anleitung</button>
@@ -211,7 +211,7 @@ export function HelpView() {
       <div class="view-head"><h1>Anleitung</h1><button class="btn ghost" onClick={() => go('admin')}>zurück</button></div>
       <div class="panel prose">
         <h2>Grundidee</h2>
-        <p>MB Lager Tablet ist ein eigenständiges Lager auf diesem Tablet. Es gibt keine Verbindung zum PC oder Heimserver. Ins Internet geht die App nur, um nach Updates zu suchen; Lagerdaten sendet sie nicht. Der Bestand wird – wie in der PC-App – nur aus Buchungen berechnet. Falsche Buchungen werden im <em>Verlauf</em> storniert, nicht gelöscht.</p>
+        <p>MB Lager ist ein eigenständiges Lager auf diesem Gerät. Es gibt keine Verbindung zum PC oder Heimserver. Ins Internet geht die App nur, um nach Updates zu suchen; Lagerdaten sendet sie nicht. Der Bestand wird – wie in der PC-App – nur aus Buchungen berechnet. Falsche Buchungen werden im <em>Verlauf</em> storniert, nicht gelöscht.</p>
 
         <h2>Artikel anlegen</h2>
         <p><strong>Bestand → + Artikel</strong> oder schneller: <strong>Scannen</strong>, unbekannten Barcode scannen, „Neuer Artikel“. Angaben: Name, Kategorie, Einheit, Mindestbestand (für den Nachkaufbedarf), Standard-Lagerplatz, MHD-Pflicht und beliebig viele Barcodes. Ein unbekannter Barcode kann auch einem vorhandenen Artikel zugeordnet werden (z. B. andere Packungsgröße).</p>
@@ -226,7 +226,7 @@ export function HelpView() {
         <p>Nach jeder Buchung erscheint unten kurz „Rückgängig“.</p>
 
         <h2>Scannen</h2>
-        <p>Beim ersten Mal fragt Android nach der Kamera-Erlaubnis. Erkannt werden EAN/UPC, Code 128, Code 39, ITF, QR und Data Matrix. „1 entnehmen“ bucht sofort eine Einheit aus der Position mit dem ältesten MHD. Bei schwachem Licht hilft die Taschenlampen-Taste (falls das Tablet sie anbietet). Barcodes lassen sich auch eintippen.</p>
+        <p>Beim ersten Mal fragt Android nach der Kamera-Erlaubnis. Erkannt werden EAN/UPC, Code 128, Code 39, ITF, QR und Data Matrix. „1 entnehmen“ bucht sofort eine Einheit aus der Position mit dem ältesten MHD. Bei schwachem Licht hilft die Taschenlampen-Taste (falls das Gerät sie anbietet). Barcodes lassen sich auch eintippen.</p>
 
         <h2>Kaufen und Einkaufsliste teilen</h2>
         <p>Links die Einkaufsliste (Artikel oder freier Text), rechts der <em>Nachkaufbedarf</em> = Artikel unter Mindestbestand; mit „+“ auf die Liste übernehmen. <strong>Liste teilen</strong> zeigt eine Vorschau und öffnet dann das Android-Teilen-Menü:</p>
@@ -237,13 +237,13 @@ export function HelpView() {
         <p>Nach dem Einkauf Einträge abhaken und <strong>Abgehakte einbuchen</strong>: Menge, Lagerplatz und MHD prüfen – die Einträge verschwinden dann von der Liste.</p>
 
         <h2>Datensicherung</h2>
-        <p>Jede Änderung wird sofort gespeichert; täglich entsteht eine automatische Sicherung (14 Tage), dazu eine vor jedem Update. Unter <em>Verwaltung → Sicherung speichern</em> eine Datei außerhalb der App ablegen. Wichtig vor einer Neuinstallation oder einem Tablet-Wechsel. „Sicherung einlesen“ ersetzt den Stand komplett.</p>
+        <p>Jede Änderung wird sofort gespeichert; täglich entsteht eine automatische Sicherung (14 Tage), dazu eine vor jedem Update. Unter <em>Verwaltung → Sicherung speichern</em> eine Datei außerhalb der App ablegen. Wichtig vor einer Neuinstallation oder einem Gerätewechsel. „Sicherung einlesen“ ersetzt den Stand komplett.</p>
 
         <h2>Update</h2>
-        <p>Gibt es eine neue Version, erscheint oben ein Hinweis. Unter <em>Verwaltung</em> auf <strong>Installieren</strong> tippen: Die App sichert die Daten, lädt die neue Version und übergibt sie an Android. Beim ersten Mal fragt Android, ob MB Lager Tablet Apps installieren darf. Artikel, Buchungen und Einkaufsliste bleiben erhalten. <strong>Die App dafür nie deinstallieren</strong>, denn dabei löscht Android alle Daten.</p>
+        <p>Gibt es eine neue Version, erscheint oben ein Hinweis. Unter <em>Verwaltung</em> auf <strong>Installieren</strong> tippen: Die App sichert die Daten, lädt die neue Version und übergibt sie an Android. Beim ersten Mal fragt Android, ob MB Lager Apps installieren darf. Artikel, Buchungen und Einkaufsliste bleiben erhalten. <strong>Die App dafür nie deinstallieren</strong>, denn dabei löscht Android alle Daten.</p>
 
         <h2>Unabhängigkeit vom PC</h2>
-        <p>Die Tablet-App hat eine eigene App-Kennung (de.mblogistics.tablet) und ein eigenes Datenformat. Sie verändert nichts an der PC-App, dem Heimserver oder der iPhone/iPad-Anbindung – und umgekehrt.</p>
+        <p>Die Android-App hat eine eigene App-Kennung (de.mblogistics.tablet) und ein eigenes Datenformat. Sie verändert nichts an der PC-App, dem Heimserver oder der iPhone/iPad-Anbindung – und umgekehrt.</p>
 
         <h2>Fremde Bausteine</h2>
         <p>Für enthaltene Bausteine Dritter gelten deren eigene Lizenzen.</p>

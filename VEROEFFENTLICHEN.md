@@ -12,7 +12,7 @@ die Version auf allen eingerichteten PCs in der Aktualisierungsverwaltung. iPhon
 Änderungen ohne neue Versionsnummer erneuern nur die Produktseite. Zweige mit dem Namen `updates-…` werden gebaut und
 geprüft, aber nicht veröffentlicht.
 
-## Tablet-App
+## Android-App
 
 Sie hat eine eigene Version und erscheint unabhängig von den Linux-Paketen:
 
@@ -39,13 +39,13 @@ Den Inhalt der Datei als Secret `APT_SIGNING_KEY` speichern: Settings → Secret
 secret. Die Datei danach an einem sicheren Ort aufbewahren, zum Beispiel auf einem USB-Stick. Geht der Schlüssel verloren,
 muss jeder PC einmal neu eingerichtet werden. Kommt er in fremde Hände, sofort einen neuen erzeugen.
 
-**Signierschlüssel der Tablet-App:** Ordner `keystore/` aus dem Quellcode-Zip der Version 1.0.0 (nie neu erzeugen, sonst
+**Signierschlüssel der Android-App:** Ordner `keystore/` aus dem Quellcode-Zip der Version 1.0.0 (nie neu erzeugen, sonst
 nimmt kein Gerät mehr Updates an). Zwei Secrets anlegen:
 
 - `ANDROID_KEYSTORE`: Ausgabe von `base64 -w0 keystore/mb-lager-tablet.jks`
 - `ANDROID_KEYSTORE_PASSWORT`: Inhalt von `keystore/passwort.txt`
 
-GitHub vergleicht das Zertifikat vor der Veröffentlichung mit dem der bisherigen App. Fehlen die Secrets, wird die Tablet-App
+GitHub vergleicht das Zertifikat vor der Veröffentlichung mit dem der bisherigen App. Fehlen die Secrets, wird die Android-App
 nicht veröffentlicht, alles andere schon.
 
 **GitHub Pages:** Settings → Pages → Source „GitHub Actions“.

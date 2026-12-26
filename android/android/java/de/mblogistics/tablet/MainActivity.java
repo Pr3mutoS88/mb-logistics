@@ -40,7 +40,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Hülle für die MB-Lager-Tablet-App.
+ * Hülle für die Android-App MB Lager.
  *
  * Die Oberfläche liegt als HTML/JS in assets/www und läuft in einer WebView.
  * Diese Klasse stellt der Oberfläche über das Objekt "MBL" bereit:
@@ -485,7 +485,7 @@ public class MainActivity extends Activity {
                 try {
                     startActivity(updater.permissionSettings());
                 } catch (Exception e) {
-                    reportUpdate(Updater.state("fehler", "text", "Bitte in den Android-Einstellungen erlauben, dass MB Lager Tablet Apps installieren darf."));
+                    reportUpdate(Updater.state("fehler", "text", "Bitte in den Android-Einstellungen erlauben, dass MB Lager Apps installieren darf."));
                 }
                 return;
             }

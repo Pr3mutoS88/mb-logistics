@@ -1,4 +1,4 @@
-// Barcode-Scan mit der Tablet-Kamera – komplett offline.
+// Barcode-Scan mit der Kamera – komplett offline.
 // Nutzt die eingebaute Erkennung (BarcodeDetector), wenn das Gerät sie anbietet, sonst ZXing (im Paket enthalten).
 
 import {

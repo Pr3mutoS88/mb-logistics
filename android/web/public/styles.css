@@ -1,4 +1,4 @@
-/* MB Lager Tablet – dunkelgrünes Design, keine weißen Flächen */
+/* MB Lager – dunkelgrünes Design, keine weißen Flächen */
 :root {
   --bg: #0f2a1f;
   --bg2: #12321f;
@@ -248,3 +248,24 @@ input.narrow { max-width: 110px; flex: 0 0 110px; min-width: 0; }
 .update-panel ul { margin: 6px 0; padding-left: 20px; }
 .check-row { display: flex; gap: 10px; align-items: flex-start; margin-top: 12px; }
 .check-row input { width: 22px; height: 22px; flex: none; margin: 0; }
+
+/* ---------------------------------------------------------------- Smartphone */
+.split > *, .detail-grid > * { min-width: 0; } /* lange Inhalte dürfen die Spalte nicht verbreitern */
+@media (max-width: 560px) {
+  .segmented { display: grid; grid-template-columns: 1fr 1fr; }
+  .split, .split.three, .detail-grid { grid-template-columns: minmax(0, 1fr); }
+  .panel { padding-left: 14px; padding-right: 14px; }
+  .row { gap: 8px; }
+  .row > input { min-width: 90px; }
+  .add-row { flex-wrap: nowrap; }
+  .add-row .narrow { flex: none; width: 84px; min-width: 0; padding: 0 8px; }
+  .add-row .btn { padding: 0 12px; }
+  .dialog-head { padding-left: 16px; }
+  .dialog-body { padding: 14px 16px 18px; }
+  .dialog-foot { padding: 10px 16px 14px; }
+  .table th, .table td { padding: 8px 4px; }
+  .receive-row { grid-template-columns: minmax(0, 1fr); }
+  .receive-row .qty input { flex: 1; min-width: 0; }
+  .booking { grid-template-columns: auto 1fr auto; }
+  .link { min-height: 32px; }
+}

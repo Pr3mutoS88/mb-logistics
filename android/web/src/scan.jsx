@@ -57,7 +57,7 @@ export function ScannerBox({ active, onCode }) {
       setState({
         status: 'error',
         msg: denied
-          ? 'Kein Zugriff auf die Kamera. Bitte in den Android-Einstellungen der App „MB Lager Tablet“ die Kamera erlauben – oder den Barcode unten eintippen.'
+          ? 'Kein Zugriff auf die Kamera. Bitte in den Android-Einstellungen der App „MB Lager“ die Kamera erlauben – oder den Barcode unten eintippen.'
           : `Kamera nicht verfügbar (${e && e.message ? e.message : e}). Barcode unten eintippen.`,
       });
     });

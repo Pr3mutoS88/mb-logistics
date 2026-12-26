@@ -24,8 +24,8 @@ export function StartView() {
       <section class="view">
         <div class="view-head"><h1>Willkommen</h1></div>
         <div class="card welcome">
-          <h2>MB Lager Tablet</h2>
-          <p>Dieses Tablet führt ein <strong>eigenes Lager</strong> – unabhängig vom PC und ohne Netzwerk. Alle Daten bleiben auf dem Gerät.</p>
+          <h2>MB Lager</h2>
+          <p>Dieses Gerät führt ein <strong>eigenes Lager</strong> – unabhängig vom PC und ohne Netzwerk. Alle Daten bleiben auf dem Gerät.</p>
           <ol>
             <li>Lagerplätze und Kategorien unter <em>Verwaltung</em> prüfen (Beispiele sind schon angelegt).</li>
             <li>Artikel anlegen – am schnellsten über <em>Scannen</em>: unbekannten Barcode scannen → „Neuer Artikel“.</li>

@@ -174,7 +174,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: [30, 34]
+        include:
+          - { api: 30, geraet: pixel_4 } # Smartphone
+          - { api: 34, geraet: pixel_c } # Tablet
     defaults:
       run:
         working-directory: android
@@ -193,7 +195,7 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - run: npm ci --no-audit --no-fund
       - name: Android ${{ matrix.api }} starten
-        run: API=${{ matrix.api }} bash tests/emulator.sh
+        run: API=${{ matrix.api }} GERAET=${{ matrix.geraet }} bash tests/emulator.sh
       - name: Update prüfen, Daten müssen erhalten bleiben
         run: |
           export PATH="$ANDROID_HOME/platform-tools:$PATH" ANDROID_SDK=/usr/lib/android-sdk

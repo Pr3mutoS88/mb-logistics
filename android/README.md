@@ -1,6 +1,6 @@
-# MB Lager Tablet (Android) – Version 1.1.0
+# MB Lager für Android – Version 1.1.0
 
-Eigenständige Lager-App für Android-Tablets ab Android 7. **Unabhängig** von Desktop-App und Heimserver: eigene App-ID
+Eigenständige Lager-App für Smartphones und Tablets ab Android 7. **Unabhängig** von Desktop-App und Heimserver: eigene App-ID
 (`de.mblogistics.tablet`), eigenes Datenformat, kein Abgleich mit dem PC. Ins Internet geht die App
 nur, um nach Updates zu suchen; Lagerdaten sendet sie nicht.
 
@@ -15,9 +15,9 @@ nur, um nach Updates zu suchen; Lagerdaten sendet sie nicht.
 
 ## Installation
 
-1. [`MB-Lager-Tablet.apk`](https://github.com/Pr3mutoS88/mb-logistics/raw/downloads/MB-Lager-Tablet.apk) auf dem Tablet laden.
+1. [`MB-Lager-Tablet.apk`](https://github.com/Pr3mutoS88/mb-logistics/raw/downloads/MB-Lager-Tablet.apk) auf dem Gerät laden.
 2. Datei antippen. Android fragt einmalig, ob der Browser bzw. die Dateien-App unbekannte Apps installieren darf → erlauben → **Installieren**.
-3. **MB Lager Tablet** öffnen, beim ersten Scannen die Kamera erlauben.
+3. **MB Lager** öffnen, beim ersten Scannen die Kamera erlauben.
 
 **Update:** Ab 1.1.0 meldet die App neue Versionen selbst: **Verwaltung → Installieren**. Vorher legt sie eine Sicherung an, die Daten
 bleiben erhalten. Von 1.0.x auf 1.1.0 einmal die neue APK wie oben installieren, ohne die alte App zu deinstallieren.

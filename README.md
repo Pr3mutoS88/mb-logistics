@@ -1,7 +1,7 @@
 # MB Logistics
 
 Lagerverwaltung für zu Hause: Was liegt wo, was läuft bald ab, was muss auf den Einkaufszettel? Für Linux, iPhone, iPad und
-Android-Tablet. Ohne Cloud, ohne Konto, offline nutzbar.
+Android. Ohne Cloud, ohne Konto, offline nutzbar.
 
 **[Produktseite mit allen Downloads](https://pr3mutos88.github.io/mb-logistics/)** · Version 2.9.0 · © 2026 Maximilian Baumbach
 
@@ -27,9 +27,9 @@ sudo bash /tmp/mb-setup.sh heimserver    # nur der Heimserver
 | Linux-App | [MB-Logistics-Desktop.deb](https://github.com/Pr3mutoS88/mb-logistics/raw/downloads/MB-Logistics-Desktop.deb) | nur dieser PC |
 | Heimserver | [MB-Logistics-Heimserver.run](https://github.com/Pr3mutoS88/mb-logistics/raw/downloads/MB-Logistics-Heimserver.run) | iPhone und iPad, ohne Desktop-App |
 | Linux-App mit Heimserver | [MB-Logistics-Komplett.run](https://github.com/Pr3mutoS88/mb-logistics/raw/downloads/MB-Logistics-Komplett.run) | PC, iPhone und iPad zusammen |
-| Android-Tablet | [MB-Lager-Tablet.apk](https://github.com/Pr3mutoS88/mb-logistics/raw/downloads/MB-Lager-Tablet.apk) | eigenständiges Lager, kein Abgleich mit dem PC |
+| Android-Smartphone und -Tablet | [MB-Lager-Tablet.apk](https://github.com/Pr3mutoS88/mb-logistics/raw/downloads/MB-Lager-Tablet.apk) | eigenständiges Lager, kein Abgleich mit dem PC |
 
-Die Linux-Pakete laufen ab Linux Mint 22, Ubuntu 24.04 und Debian 13 (64 Bit), die Tablet-App ab Android 7.
+Die Linux-Pakete laufen ab Linux Mint 22, Ubuntu 24.04 und Debian 13 (64 Bit), die Android-App ab Android 7.
 
 ```bash
 sudo apt install ~/Downloads/MB-Logistics-Desktop.deb     # nur die Linux-App
@@ -37,7 +37,7 @@ bash ~/Downloads/MB-Logistics-Heimserver.run              # nur der Heimserver
 bash ~/Downloads/MB-Logistics-Komplett.run                # beides
 ```
 
-Auch diese Pakete tragen die signierte Paketquelle ein. Lagerdaten bleiben bei jedem Update erhalten. Die Tablet-App
+Auch diese Pakete tragen die signierte Paketquelle ein. Lagerdaten bleiben bei jedem Update erhalten. Die Android-App
 meldet neue Versionen ab 1.1.0 selbst.
 
 ## iPhone und iPad
@@ -64,7 +64,7 @@ Neuerungen in [CHANGELOG.md](CHANGELOG.md).
 | `src/`, `public/` | Web-App (React, TypeScript, Dexie), Handbuch |
 | `src-tauri/` | Linux-App (Tauri 2) |
 | `heimserver/` | Heimserver (Node.js, ohne Zusatzpakete) mit [Anleitung](heimserver/ANLEITUNG.md) |
-| `android/` | MB Lager Tablet, eigenständige Android-App ([README](android/README.md)) |
+| `android/` | MB Lager, eigenständige Android-App ([README](android/README.md)) |
 | `installer/`, `pakete/`, `scripts/` | Installer, Debian-Pakete, Paketquelle, Handbuch-PDF, Bildschirmfotos |
 | `docs/` | Produktseite und iOS-Anleitung |
 | `tests/` | Tests mit erfundenen Beispieldaten |
