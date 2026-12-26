@@ -270,4 +270,7 @@ input.narrow { max-width: 110px; flex: 0 0 110px; min-width: 0; }
   .receive-row .qty input { flex: 1; min-width: 0; }
   .booking { grid-template-columns: auto 1fr auto; }
   .link { min-height: 32px; }
+  .nav { gap: 0; overflow-x: hidden; }
+  .nav-btn { min-width: 0; padding: 8px 0; font-size: min(.7rem, 3vw); }
+  .nav-btn > span:not(.nav-badge) { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 }
