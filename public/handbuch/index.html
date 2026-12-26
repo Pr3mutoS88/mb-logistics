@@ -65,7 +65,7 @@
   @page {
     size: A4; margin: 18mm 16mm 18mm 16mm;
     @top-left { content: "MB Logistics – Benutzerhandbuch"; font: 8pt "DejaVu Sans", Arial, sans-serif; color: #5c6b60; border-bottom: .3pt solid #b9c7bd; }
-    @top-right { content: "Version 2.8.1"; font: 8pt "DejaVu Sans", Arial, sans-serif; color: #5c6b60; border-bottom: .3pt solid #b9c7bd; }
+    @top-right { content: "Version 2.9.0"; font: 8pt "DejaVu Sans", Arial, sans-serif; color: #5c6b60; border-bottom: .3pt solid #b9c7bd; }
     @bottom-left { content: "© 2026 Maximilian Baumbach · Alle Rechte vorbehalten"; font: 8pt "DejaVu Sans", Arial, sans-serif; color: #5c6b60; border-top: .3pt solid #b9c7bd; }
     @bottom-right { content: "Seite " counter(page) " von " counter(pages); font: 8pt "DejaVu Sans", Arial, sans-serif; color: #5c6b60; border-top: .3pt solid #b9c7bd; }
   }
@@ -89,7 +89,7 @@
   }
 </style>
 </head>
-<body data-version="2.8.1" data-server-version="1.5.0" data-date="25.10.2026">
+<body data-version="2.9.0" data-server-version="1.6.0" data-date="26.12.2026">
 <div class="appbar screen-only">
   <span>Handbuch</span>
   <span><a href="MB-Logistics-Handbuch.pdf" download>PDF</a> <a href="../index.html">← Zurück zur App</a></span>
@@ -101,8 +101,8 @@
   <h1>MB Logistics – Lagerverwaltung</h1>
   <p class="sub">Benutzerhandbuch</p>
   <table>
-    <tr><td>App-Version</td><td><b>2.8.1</b></td></tr>
-    <tr><td>Heimserver</td><td><b>1.5.0</b></td></tr>
+    <tr><td>App-Version</td><td><b>2.9.0</b></td></tr>
+    <tr><td>Heimserver</td><td><b>1.6.0</b></td></tr>
     <tr><td>Stand</td><td>26.12.2026</td></tr>
     <tr><td>Geräte</td><td>Linux-Desktop-App, iPhone, iPad, Browser im Heimnetz</td></tr>
   </table>
@@ -170,9 +170,9 @@
     </li>
     <li><a href="#k13">13 Installieren und aktualisieren</a><span class="dots"></span><span class="toc-page" data-for="k13"></span>
       <ol>
-        <li><a href="#k13-1">13.1 Der Installer</a><span class="dots"></span><span class="toc-page" data-for="k13-1"></span></li>
-        <li><a href="#k13-2">13.2 Was der Installer macht</a><span class="dots"></span><span class="toc-page" data-for="k13-2"></span></li>
-        <li><a href="#k13-3">13.3 Optionen und Deinstallieren</a><span class="dots"></span><span class="toc-page" data-for="k13-3"></span></li>
+        <li><a href="#k13-1">13.1 Einrichten und Updates bekommen</a><span class="dots"></span><span class="toc-page" data-for="k13-1"></span></li>
+        <li><a href="#k13-2">13.2 Umstieg von Version 2.8 und älter</a><span class="dots"></span><span class="toc-page" data-for="k13-2"></span></li>
+        <li><a href="#k13-3">13.3 Installer, Sicherheit und Deinstallieren</a><span class="dots"></span><span class="toc-page" data-for="k13-3"></span></li>
       </ol>
     </li>
     <li><a href="#k14">14 Fragen und Lösungen</a><span class="dots"></span><span class="toc-page" data-for="k14"></span></li>
@@ -489,7 +489,7 @@
   <li><b>Nicht übernommene Änderungen</b>: Wurde eine Änderung dieses Geräts nicht übernommen, steht unter Synchronisieren welcher Eintrag, warum und was jetzt gilt („Deine Fassung: …“). <b>Liste leeren</b> entfernt die Meldungen.</li>
   <li>Der Heimserver prüft jeden eingehenden Datensatz und weist fehlerhafte ab.</li>
 </ul>
-<div class="warn"><b>Sync-Schlüssel:</b> Nur an Personen weitergeben, die buchen sollen. Neuer Schlüssel: am PC <code>./einrichten.sh --neuer-schluessel</code>.</div>
+<div class="warn"><b>Sync-Schlüssel:</b> Nur an Personen weitergeben, die buchen sollen. Neuer Schlüssel: am PC <code>mb-logistics-heimserver --neuer-schluessel</code>.</div>
 
 <h3 id="k12-2">12.2 Sicherungen</h3>
 <figure class="narrow"><img src="bilder/sicherung-laden.jpg" alt="Sicherung" /><figcaption>Abb. 32 – Sicherung als Datei</figcaption></figure>
@@ -501,15 +501,15 @@
 </ul>
 
 <h3 id="k12-3">12.3 Heimserver am PC</h3>
-<p>Der Heimserver liegt im Ordner <code>~/Dokumente/MB-Logistics-Heimserver</code> und startet automatisch mit der Anmeldung am PC.</p>
+<p>Der Heimserver startet automatisch mit der Anmeldung am PC. Seine Daten liegen im Ordner <code>~/Dokumente/MB-Logistics-Heimserver/daten</code>. Im Startmenü zeigt <b>MB Logistics Heimserver</b> Adressen, Sync-Schlüssel und Geräte an.</p>
 <table class="grid">
-  <tr><th>Befehl (im Heimserver-Ordner)</th><th>Wirkung</th></tr>
-  <tr><td><code>./einrichten.sh --info</code></td><td>Adressen, Sync-Schlüssel, Zertifikat-Fingerabdruck und alle Geräte mit letztem Abgleich (Hinweis bei Geräten, die seit 14 Tagen nicht abgeglichen haben).</td></tr>
-  <tr><td><code>./einrichten.sh --neuer-schluessel</code></td><td>Neuen Sync-Schlüssel erzeugen.</td></tr>
+  <tr><th>Befehl im Terminal</th><th>Wirkung</th></tr>
+  <tr><td><code>mb-logistics-heimserver --info</code></td><td>Adressen, Sync-Schlüssel, Zertifikat-Fingerabdruck und alle Geräte mit letztem Abgleich (Hinweis bei Geräten, die seit 14 Tagen nicht abgeglichen haben).</td></tr>
+  <tr><td><code>mb-logistics-heimserver --neuer-schluessel</code></td><td>Neuen Sync-Schlüssel erzeugen.</td></tr>
   <tr><td><code>journalctl --user -u mb-logistics-heimserver -n 30 --no-pager</code></td><td>Protokoll des Heimservers anzeigen.</td></tr>
   <tr><td><code>systemctl --user restart mb-logistics-heimserver</code></td><td>Heimserver neu starten.</td></tr>
 </table>
-<p>Auf einem neuen PC richtet der Installer den Heimserver ein (Kapitel 13).</p>
+<p>Auf einem neuen PC wird der Heimserver mit eingerichtet (Kapitel 13).</p>
 <h4>Neues iPhone oder iPad einrichten</h4>
 <ol>
   <li>Im WLAN in Safari <code>http://&lt;PC-Name&gt;.local:8080</code> öffnen und der Anleitung folgen (Zertifikat laden, in den Einstellungen installieren und vertrauen).</li>
@@ -521,69 +521,66 @@
 <!-- ===================================================================== -->
 <h2 id="k13">13 Installieren und aktualisieren</h2>
 
-<h3 id="k13-1">13.1 Der Installer</h3>
-<p>Alle Downloads stehen auf der Produktseite <b>https://pr3mutos88.github.io/mb-logistics/</b>. Für den Linux-PC gibt es drei Dateien:</p>
+<h3 id="k13-1">13.1 Einrichten und Updates bekommen</h3>
+<p>Voraussetzung ist Linux Mint 22, Ubuntu 24.04, Debian 13 oder neuer (64 Bit). Einmal pro PC im Terminal ausführen, auch wenn MB Logistics dort schon installiert ist:</p>
+<p><code>wget -qO /tmp/mb-setup.sh https://pr3mutos88.github.io/mb-logistics/apt/setup.sh</code><br /><code>sudo bash /tmp/mb-setup.sh komplett</code></p>
 <table class="grid">
-  <tr><th>Datei</th><th>Inhalt</th></tr>
-  <tr><td><code>MB-Logistics-Komplett.run</code></td><td>Desktop-App und Heimserver (empfohlen, wenn auch iPhone oder iPad genutzt werden)</td></tr>
-  <tr><td><code>MB-Logistics-Heimserver.run</code></td><td>Nur der Heimserver mit der Web-App für iPhone/iPad</td></tr>
-  <tr><td><code>MB-Logistics-Desktop.deb</code></td><td>Nur die Desktop-App: Doppelklick öffnet die Paketverwaltung, oder <code>sudo apt install ./MB-Logistics-Desktop.deb</code></td></tr>
+  <tr><th>Zweite Zeile</th><th>Installiert</th></tr>
+  <tr><td><code>sudo bash /tmp/mb-setup.sh komplett</code></td><td>Desktop-App und Heimserver (empfohlen, wenn auch iPhone oder iPad genutzt werden)</td></tr>
+  <tr><td><code>sudo bash /tmp/mb-setup.sh heimserver</code></td><td>Nur den Heimserver mit der Web-App für iPhone/iPad</td></tr>
+  <tr><td><code>sudo bash /tmp/mb-setup.sh</code></td><td>Desktop-App; ein vorhandener Heimserver wird mit umgestellt</td></tr>
 </table>
-<p>Die beiden <code>.run</code>-Dateien sind Installer – für die Erstinstallation genauso wie für ein Update:</p>
+<p>Danach erscheinen neue Versionen in der <b>Aktualisierungsverwaltung</b>, zusammen mit den übrigen Updates des PCs:</p>
 <ol>
-  <li>Die Datei in einen beliebigen Ordner legen, z. B. in den Projektordner oder „Downloads“.</li>
-  <li><b>Einmalig erlauben, dass sie startet:</b> Rechtsklick → <b>Eigenschaften</b> → <b>Zugriffsrechte</b> → Häkchen bei <b>„Datei als Programm ausführen“</b> (heruntergeladene Dateien sind aus Sicherheitsgründen zunächst gesperrt).</li>
-  <li><b>Doppelklick</b> auf die Datei. Fragt die Dateiverwaltung nach, <b>„Ausführen“</b> wählen.</li>
-  <li>Im Fenster ankreuzen, was gemacht werden soll (normalerweise alles vorausgewählt), und <b>Installieren</b> klicken.</li>
-  <li>Ein Fortschrittsbalken zeigt den aktuellen Schritt. Für die Desktop-App wird einmal das <b>Passwort</b> abgefragt.</li>
-  <li>Zum Schluss fasst ein Fenster zusammen, was installiert wurde. <b>Handbuch öffnen</b> zeigt dieses Handbuch.</li>
+  <li><b>Aktualisierungsverwaltung</b> öffnen und <b>Auffrischen</b> anklicken.</li>
+  <li><b>mb-logistics</b> (Desktop-App) und <b>mb-logistics-heimserver</b> ausgewählt lassen, <b>Aktualisierungen installieren</b>.</li>
+  <li>Die Desktop-App schließen und neu öffnen. Der Heimserver startet von selbst neu.</li>
 </ol>
-<p>Ohne Doppelklick geht es im Terminal: <code>bash MB-Logistics-Komplett.run</code> (dann muss die Datei nicht freigegeben werden).</p>
 <div class="tip"><b>iPhone/iPad</b> danach: App im WLAN öffnen – oben erscheint <b>Neue Version verfügbar</b>. Auf <b>Jetzt aktualisieren</b> tippen, sobald gerade nichts eingegeben wird; <b>Später</b> arbeitet ungestört weiter.</div>
+<div class="note"><b>Android-Tablet:</b> MB Lager Tablet wird weiter von Hand aktualisiert, mit der neuen APK von der Produktseite.</div>
 
-<h3 id="k13-2">13.2 Was der Installer macht</h3>
-<table class="grid">
-  <tr><th>Aufgabe</th><th>Ablauf</th></tr>
-  <tr><td>Heimserver aktualisieren</td><td>Programmdateien und Web-App werden ersetzt, der Heimserver wird neu gestartet und geprüft. Der Ordner <code>daten/</code> mit Lagerdaten, Sicherungen, Zertifikaten und Sync-Schlüssel bleibt <b>unverändert</b>. Dauert wenige Sekunden.</td></tr>
-  <tr><td>Heimserver neu einrichten</td><td>Gibt es noch keinen Heimserver (neuer PC), legt der Installer ihn in <code>~/Dokumente/MB-Logistics-Heimserver</code> an: Zertifikate, Sync-Schlüssel und Autostart. Das letzte Fenster zeigt Adressen und Sync-Schlüssel für iPhone/iPad (weiter mit Kapitel 12.3).</td></tr>
-  <tr><td>Desktop-App</td><td>Wird als fertiges Paket <code>mb-logistics</code> installiert (Linux Mint 22, Ubuntu 24.04 oder neuer, 64 Bit). Ist dieselbe Version schon installiert, ist die Aufgabe nicht vorausgewählt.</td></tr>
-  <tr><td>Fehlende Programme</td><td>Fehlen Node.js (ab Version 18) oder openssl, bietet der Installer an, sie zu installieren (Passwort und Internetverbindung nötig).</td></tr>
-</table>
-<p>Die Dateien jeder Version liegen in <code>~/.local/share/mb-logistics/versionen/</code> (die letzten zwei werden aufgehoben), das Protokoll in <code>~/.local/state/mb-logistics/installer-&lt;Version&gt;.log</code>. Geht etwas schief, zeigt der Installer die letzten Zeilen des Protokolls – die Lagerdaten bleiben in jedem Fall unverändert.</p>
+<h3 id="k13-2">13.2 Umstieg von Version 2.8 und älter</h3>
+<p>Denselben Befehl ausführen. Der vorhandene Heimserver wird erkannt und umgestellt:</p>
+<ul>
+  <li>Der Ordner <code>daten/</code> mit Lagerdaten, Sicherungen, Zertifikaten und Sync-Schlüssel bleibt <b>unverändert</b> an seinem Platz. iPhone und iPad müssen nicht neu eingerichtet werden.</li>
+  <li>Das Programm liegt jetzt in <code>/usr/share/mb-logistics-heimserver</code>. Die alten Programmdateien kommen in den Unterordner <code>altes-programm</code> und können gelöscht werden.</li>
+  <li>Statt <code>./einrichten.sh</code> gibt es den Befehl <code>mb-logistics-heimserver</code>, er funktioniert in jedem Ordner.</li>
+</ul>
+
+<h3 id="k13-3">13.3 Installer, Sicherheit und Deinstallieren</h3>
+<p>Auf der Produktseite <b>https://pr3mutos88.github.io/mb-logistics/</b> stehen die Pakete auch einzeln: <code>MB-Logistics-Komplett.run</code>, <code>MB-Logistics-Heimserver.run</code> und <code>MB-Logistics-Desktop.deb</code>. Auch sie tragen die Paketquelle ein, spätere Updates kommen über die Aktualisierungsverwaltung.</p>
+<ul>
+  <li><b>.run-Datei starten:</b> im Terminal <code>bash ~/Downloads/MB-Logistics-Komplett.run</code>. Für den Doppelklick zuerst Rechtsklick → <b>Eigenschaften</b> → <b>Zugriffsrechte</b> → <b>„Datei als Programm ausführen“</b> einschalten.</li>
+  <li><b>Optionen:</b> <code>--text</code> ohne Fenster, <code>--ohne-desktop</code> nur Heimserver, <code>--heimserver=/pfad</code> anderer Ordner für die Lagerdaten, <code>--hilfe</code> alle Optionen.</li>
+  <li><b>Sicherheit:</b> Jedes Update ist signiert. Der PC installiert nur Pakete mit dem Schlüssel, der bei der Einrichtung geprüft wurde.</li>
+  <li><b>Deinstallieren:</b> <code>sudo apt purge mb-logistics mb-logistics-heimserver</code>. Die Lagerdaten bleiben erhalten.</li>
+</ul>
 <div class="note"><b>Neue App-Symbole</b> übernimmt Linux Mint erst nach einem Neustart des PCs; iPhone/iPad erst, wenn die App vom Home-Bildschirm entfernt und neu hinzugefügt wird (die Daten bleiben erhalten).</div>
-
-<h3 id="k13-3">13.3 Optionen und Deinstallieren</h3>
-<table class="grid">
-  <tr><th>Aufruf im Terminal</th><th>Wirkung</th></tr>
-  <tr><td><code>bash MB-Logistics-Komplett.run --text</code></td><td>Ohne Fenster, alle Schritte im Terminal.</td></tr>
-  <tr><td><code>… --ohne-desktop</code></td><td>Nur den Heimserver (Web-App für iPhone/iPad) aktualisieren.</td></tr>
-  <tr><td><code>… --heimserver=/pfad/zum/ordner</code></td><td>Anderer Heimserver-Ordner (normalerweise wird er automatisch gefunden).</td></tr>
-  <tr><td><code>… --deinstallieren</code></td><td>Desktop-App entfernen und den Autostart des Heimservers beenden. Die Lagerdaten bleiben erhalten.</td></tr>
-  <tr><td><code>… --hilfe</code></td><td>Alle Optionen anzeigen.</td></tr>
-</table>
-<p>Für Entwickler: Die Downloads werden mit <code>npm run installer</code> gebaut. Weitere Befehle: <code>npm run check</code> (Typprüfung und Tests), <code>npm run test:e2e</code> (Browser-Test mit Test-Heimserver), <code>npm run handbuch</code> (dieses Handbuch als PDF), Webversion starten mit <code>npm install</code> und <code>npm run dev</code>. Der bisherige Weg über das Quellcode-Zip und <code>bash neue-version.sh</code> funktioniert weiterhin.</p>
+<p>Für Entwickler: Eine neue Version entsteht durch eine neue Versionsnummer auf GitHub, der Ablauf steht in <code>VEROEFFENTLICHEN.md</code>. Weitere Befehle: <code>npm run check</code> (Typprüfung und Tests), <code>npm run test:e2e</code> (Browser-Test mit Test-Heimserver), <code>npm run handbuch</code> (dieses Handbuch als PDF).</p>
 
 <!-- ===================================================================== -->
 <h2 id="k14">14 Fragen und Lösungen</h2>
 <table class="grid">
   <tr><th>Problem</th><th>Lösung</th></tr>
   <tr><td>„Heimserver nicht erreichbar“</td><td>Ist der PC an und das Gerät im selben WLAN? Am PC das Protokoll prüfen (12.3). Weiterarbeiten geht trotzdem – der Abgleich folgt später.</td></tr>
-  <tr><td>„Der Sync-Schlüssel ist falsch“</td><td>Am PC <code>./einrichten.sh --info</code> ausführen und den Schlüssel neu eintragen. Nach 10 Fehlversuchen sperrt der Server das Gerät 15 Minuten.</td></tr>
+  <tr><td>„Der Sync-Schlüssel ist falsch“</td><td>Am PC <code>mb-logistics-heimserver --info</code> ausführen und den Schlüssel neu eintragen. Nach 10 Fehlversuchen sperrt der Server das Gerät 15 Minuten.</td></tr>
   <tr><td>Knöpfe zum Buchen sind grau</td><td>Oben auf <b>Schreiben</b> tippen.</td></tr>
   <tr><td>„Bestand widersprüchlich“ / „Datenfehler“</td><td>Lagerplatz im Reiter Inventur zählen (Kapitel 9).</td></tr>
   <tr><td>Barcode wird nicht erkannt</td><td>Barcode quer und mittig halten, Abstand ändern, Licht einschalten, sonst Zahlen von Hand eingeben.</td></tr>
   <tr><td>Belegzeile falsch gelesen</td><td>Menge in der Position korrigieren oder Zeile ignorieren. Den Belegtext gern an den Entwickler senden, damit die Erkennung verbessert wird.</td></tr>
   <tr><td>Entwurf im Wareneingang ist weg</td><td>Der Entwurf gilt je Gerät – auf einem anderen Gerät ist er nicht sichtbar.</td></tr>
   <tr><td>Es erscheint eine Fehlerseite</td><td><b>Neu laden</b>. Die Lagerdaten sind gespeichert. Wiederholt sich der Fehler, <b>Sicherung speichern</b> und die „Technischen Details“ an den Entwickler senden.</td></tr>
-  <tr><td>Installer startet nicht per Doppelklick</td><td>Einmalig „Datei als Programm ausführen“ erlauben (13.1) oder im Terminal <code>bash MB-Logistics-Komplett.run</code> eingeben.</td></tr>
+  <tr><td>Installer startet nicht per Doppelklick</td><td>Einmalig „Datei als Programm ausführen“ erlauben (13.3) oder im Terminal <code>bash MB-Logistics-Komplett.run</code> eingeben.</td></tr>
   <tr><td>Installer meldet einen Fehler</td><td>Die Meldung nennt den Schritt und das Protokoll (<code>~/.local/state/mb-logistics/</code>). Fehlen noch Programme, ist eine Internetverbindung nötig. Die Lagerdaten sind nicht betroffen; den Installer einfach erneut starten.</td></tr>
-  <tr><td>Neue Version erscheint nicht auf dem iPhone</td><td>App im WLAN öffnen und kurz warten; beim Wechsel von Version 2.2 einmal ganz schließen und neu öffnen.</td></tr>
+  <tr><td>Update fehlt in der Aktualisierungsverwaltung</td><td><b>Auffrischen</b> anklicken. Unter Bearbeiten → Softwarequellen → Zusätzliche Paketquellen muss MB Logistics stehen; sonst den Befehl aus 13.1 erneut ausführen.</td></tr>
+  <tr><td>Neue Version erscheint nicht auf dem iPhone</td><td>Ist das Update auf dem PC installiert? App im WLAN öffnen und kurz warten; beim Wechsel von Version 2.2 einmal ganz schließen und neu öffnen.</td></tr>
 </table>
 
 <!-- ===================================================================== -->
 <h2 id="k15">15 Versionsgeschichte</h2>
 <table class="grid" id="versionen">
   <tr><th>Version</th><th>Datum</th><th>Neu und geändert</th></tr>
+  <tr><td>2.9.0</td><td>26.12.2026</td><td>Updates für Desktop-App und Heimserver über die Aktualisierungsverwaltung (signierte Paketquelle), Einrichtung mit einem Befehl pro PC. Heimserver 1.6.0 als eigenes Paket mit dem Befehl <code>mb-logistics-heimserver</code> und Eintrag im Startmenü; die Lagerdaten bleiben am bisherigen Ort.</td></tr>
   <tr><td>2.8.1</td><td>26.12.2026</td><td>Veröffentlichung auf GitHub mit eigener Produktseite. Desktop-App als fertiges Paket (kein Bauen auf dem PC mehr), drei Linux-Downloads: Desktop, Heimserver, Komplett. Bildschirmfotos im Handbuch mit Beispieldaten.</td></tr>
   <tr><td>2.8.0</td><td>25.10.2026</td><td>Installer: eine Datei für Erstinstallation und Update mit Fenstern, Fortschrittsanzeige und grafischer Passwortabfrage, schnellerer Bau der Desktop-App, Deinstallieren. Schnellerer Start (Programmteile werden erst bei Bedarf geladen, kleinere Logos) und flüssigere Bedienung bei vielen Buchungen.</td></tr>
   <tr><td>2.7.1</td><td>24.10.2026</td><td>Benutzerhandbuch in der App (Link „Handbuch“ in der Fußzeile, offline lesbar) und als PDF.</td></tr>
@@ -600,7 +597,7 @@
 </table>
 
 <p>Für enthaltene Bausteine Dritter gelten deren eigene Lizenzen: <a href="../THIRD-PARTY-NOTICES.txt">THIRD-PARTY-NOTICES.txt</a> (liegt der App bei).</p>
-<p class="copyright">© 2026 Maximilian Baumbach. Alle Rechte vorbehalten. MB Logistics – Benutzerhandbuch, Version 2.8.1, Stand 26.12.2026.</p>
+<p class="copyright">© 2026 Maximilian Baumbach. Alle Rechte vorbehalten. MB Logistics – Benutzerhandbuch, Version 2.9.0, Stand 26.12.2026.</p>
 </main>
 </body>
 </html>

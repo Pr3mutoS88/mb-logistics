@@ -290,7 +290,7 @@ export async function synchronize(
     return synchronize(settings, { ...options, resendAll: true });
   if (status === 401)
     return fail(
-      "Der Sync-Schlüssel ist falsch. Am PC zeigt ihn: ./einrichten.sh --info (im Heimserver-Ordner).",
+      "Der Sync-Schlüssel ist falsch. Am PC zeigt ihn: mb-logistics-heimserver --info (im Terminal).",
     );
   if (status !== 200 || !data?.ok || !data.state)
     return fail(data?.error || `Unerwartete Antwort des Heimservers (${status}).`);

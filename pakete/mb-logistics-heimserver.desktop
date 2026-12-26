@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=MB Logistics Heimserver
+Comment=Heimserver einrichten, Adressen und Sync-Schlüssel anzeigen
+Exec=mb-logistics-heimserver --menue
+Icon=mb-logistics-heimserver
+Terminal=true
+Categories=Utility;

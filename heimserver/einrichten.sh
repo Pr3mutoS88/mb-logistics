@@ -1,22 +1,31 @@
 #!/usr/bin/env bash
-# MB Logistics – Heimserver einrichten (einmalig auf dem Linux-PC ausführen)
+# MB Logistics – Heimserver einrichten und Angaben anzeigen (als normaler Benutzer, ohne sudo)
 #
-#   ./einrichten.sh                 Einrichten bzw. Einstellungen prüfen, Autostart aktivieren
-#   ./einrichten.sh --neues-zertifikat   Serverzertifikat neu ausstellen (z. B. nach Namenswechsel des PCs)
-#   ./einrichten.sh --neue-zertifizierungsstelle
-#                                        Zertifizierungsstelle neu erzeugen (beschränkt auf diesen PC und das
-#                                        Heimnetz). Danach das Zertifikat auf iPhone/iPad neu installieren.
-#   ./einrichten.sh --neuer-schluessel   Neuen Sync-Schlüssel erzeugen (alter Schlüssel wird sofort ungültig)
-#   ./einrichten.sh --info               Adressen, Sync-Schlüssel und Zertifikat-Fingerabdruck anzeigen
-#   ./einrichten.sh --ohne-autostart     Ohne automatischen Start beim Anmelden
+#   mb-logistics-heimserver                     Einrichten bzw. Einstellungen prüfen, Autostart aktivieren
+#   mb-logistics-heimserver --info              Adressen, Sync-Schlüssel, Zertifikat-Fingerabdruck, Geräte anzeigen
+#   mb-logistics-heimserver --neuer-schluessel  Neuen Sync-Schlüssel erzeugen (alter Schlüssel wird ungültig)
+#   mb-logistics-heimserver --neues-zertifikat  Serverzertifikat neu ausstellen (z. B. nach Namenswechsel des PCs)
+#   mb-logistics-heimserver --neue-zertifizierungsstelle
+#                                               Zertifizierungsstelle neu erzeugen (beschränkt auf diesen PC und das
+#                                               Heimnetz). Danach das Zertifikat auf iPhone/iPad neu installieren.
+#   mb-logistics-heimserver --ordner=PFAD       Anderer Ordner für die Lagerdaten
+#                                               (Standard: ~/Dokumente/MB-Logistics-Heimserver)
+#   mb-logistics-heimserver --ohne-autostart    Ohne automatischen Start beim Anmelden
 #
-# Es wird nichts aus dem Internet geladen. Benötigt: node, openssl.
+# Das Programm liegt in /usr/share/mb-logistics-heimserver und wird über die Aktualisierungsverwaltung erneuert.
+# Lagerdaten, Schlüssel und Zertifikate liegen im Ordner daten/ und werden von Updates nie verändert.
+# Im Quellcode-Ordner funktioniert das Skript auch direkt (./einrichten.sh); die Daten liegen dann daneben.
 set -euo pipefail
 
-HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-DATEN="$HERE/daten"
-ZERT="$DATEN/zertifikate"
-EINST="$DATEN/einstellungen.json"
+PROGRAMM="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+DIENST="mb-logistics-heimserver"
+EINHEIT="$HOME/.config/systemd/user/$DIENST.service"
+PAKET=0
+[ -f "$PROGRAMM/.paket" ] && PAKET=1
+BEFEHL="./einrichten.sh"
+[ "$PAKET" = 1 ] && BEFEHL="mb-logistics-heimserver"
+ORDNER=""
+MENUE=0
 NEUES_ZERT=0
 NEUE_CA=0
 NEUER_SCHLUESSEL=0
@@ -29,11 +38,39 @@ for arg in "$@"; do
     --ohne-autostart) AUTOSTART=0 ;;
     --neuer-schluessel) NEUER_SCHLUESSEL=1 ;;
     --info) NUR_INFO=1 ;;
+    --ordner=*) ORDNER="${arg#--ordner=}" ;;
+    --menue) MENUE=1 ;;
+    -h|--hilfe|--help) sed -n '2,17p' "$PROGRAMM/einrichten.sh" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "Unbekannte Option: $arg"; exit 1 ;;
   esac
 done
 
+# Start über das Anwendungsmenü: Fenster offen lassen, vorhandene Einrichtung nur anzeigen
+if [ "$MENUE" = 1 ]; then
+  if "$0" --info 2>/dev/null; then echo; else "$0" || true; fi
+  read -r -p "Zum Schließen die Eingabetaste drücken … " _ || true
+  exit 0
+fi
+
+if [ "$PAKET" = 1 ] && [ "$(id -u)" = 0 ]; then
+  echo "Bitte ohne sudo ausführen: Der Heimserver läuft unter deinem Benutzerkonto."
+  exit 1
+fi
+
+# Ordner mit den Lagerdaten: Vorgabe, sonst der bisher eingerichtete, sonst der Standard
+if [ -z "$ORDNER" ] && [ "$PAKET" = 0 ]; then ORDNER="$PROGRAMM"; fi
+if [ -z "$ORDNER" ] && [ -f "$EINHEIT" ]; then ORDNER="$(sed -n 's/^WorkingDirectory=//p' "$EINHEIT" | head -n1)"; fi
+[ -n "$ORDNER" ] || ORDNER="$HOME/Dokumente/MB-Logistics-Heimserver"
+[ "$NUR_INFO" = 1 ] || mkdir -p "$ORDNER"
+if [ -d "$ORDNER" ]; then ORDNER="$(cd "$ORDNER" && pwd)"; fi
+DATEN="$ORDNER/daten"
+ZERT="$DATEN/zertifikate"
+EINST="$DATEN/einstellungen.json"
+if [ "$NUR_INFO" = 1 ] && [ ! -f "$EINST" ]; then echo "Noch nicht eingerichtet. Einrichten mit: $BEFEHL"; exit 1; fi
+
+# Als Paket immer das Node.js des Systems verwenden, das apt mit aktualisiert (nicht z. B. eines aus nvm)
 NODE="$(command -v node || true)"
+[ "$PAKET" = 1 ] && [ -x /usr/bin/node ] && NODE=/usr/bin/node
 if [ -z "$NODE" ]; then echo "Node.js wurde nicht gefunden. Bitte zuerst Node.js installieren."; exit 1; fi
 if ! command -v openssl >/dev/null; then echo "openssl wurde nicht gefunden: sudo apt install openssl"; exit 1; fi
 
@@ -53,7 +90,6 @@ fingerabdruck() {
 }
 
 if [ "$NUR_INFO" = 1 ]; then
-  if [ ! -f "$EINST" ]; then echo "Noch nicht eingerichtet."; exit 1; fi
   NAME="$("$NODE" -e 'console.log(JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).hostname)' "$EINST")"
   echo "  Einrichtung iPhone/iPad:  http://$NAME:8080/"
   echo "  App-Adresse:              https://$NAME:8443/"
@@ -148,7 +184,7 @@ if [ ! -f "$CA_KEY" ]; then
 elif ! openssl x509 -in "$CA_CRT" -noout -ext nameConstraints 2>/dev/null | grep -q "Permitted"; then
   echo
   echo "HINWEIS: Die vorhandene Zertifizierungsstelle ist noch nicht auf dein Heimnetz beschränkt."
-  echo "         Empfohlen: ./einrichten.sh --neue-zertifizierungsstelle  (danach Zertifikat auf iPhone/iPad neu installieren)"
+  echo "         Empfohlen: $BEFEHL --neue-zertifizierungsstelle  (danach Zertifikat auf iPhone/iPad neu installieren)"
   echo
 fi
 
@@ -183,28 +219,40 @@ EOF
   echo "Serverzertifikat ausgestellt für: $SAN"
 fi
 
-if [ ! -f "$HERE/app/index.html" ]; then
-  echo "Hinweis: Im Ordner app/ fehlt die Web-App. Bitte ./app-aktualisieren.sh <Pfad zum dist-Ordner> ausführen."
+if [ ! -f "$PROGRAMM/app/index.html" ]; then
+  echo "Hinweis: Neben dem Programm fehlt der Ordner app/ mit der gebauten Web-App (npm run build, dist/ nach app/ kopieren)."
 fi
 
 # ---------- Autostart (systemd-Benutzerdienst) ----------
-DIENST="mb-logistics-heimserver"
 if [ "$AUTOSTART" = 1 ] && command -v systemctl >/dev/null; then
-  mkdir -p "$HOME/.config/systemd/user"
-  cat >"$HOME/.config/systemd/user/$DIENST.service" <<EOF
+  mkdir -p "$(dirname "$EINHEIT")"
+  cat >"$EINHEIT" <<EOF
 [Unit]
 Description=MB Logistics Heimserver (Lagerverwaltung im Heimnetz)
 After=network-online.target
+ConditionPathExists=$PROGRAMM/heimserver.mjs
 
 [Service]
-ExecStart=$NODE $HERE/heimserver.mjs
-WorkingDirectory=$HERE
+Environment="MB_DATEN=$DATEN"
+ExecStart="$NODE" "$PROGRAMM/heimserver.mjs"
+WorkingDirectory=$ORDNER
 Restart=on-failure
 RestartSec=5
 
 [Install]
 WantedBy=default.target
 EOF
+  # Umstieg von Version 2.8 und älter: Das Programm lag früher selbst im Datenordner. Damit nichts verwechselt wird,
+  # kommen die alten Programmdateien in einen Unterordner. Der Ordner daten/ bleibt, wo er ist.
+  if [ "$PAKET" = 1 ] && [ -f "$ORDNER/heimserver.mjs" ] && [ ! -e "$ORDNER/../package.json" ]; then
+    ALTPROG="$ORDNER/altes-programm"
+    [ ! -e "$ALTPROG" ] || ALTPROG="$ALTPROG-$(date +%Y%m%d-%H%M%S)"
+    mkdir -p "$ALTPROG"
+    for teil in heimserver.mjs syncCore.mjs sicherheit.mjs einrichten.sh app-aktualisieren.sh ANLEITUNG.md app app-alt; do
+      [ ! -e "$ORDNER/$teil" ] || mv "$ORDNER/$teil" "$ALTPROG/"
+    done
+    echo "Umgestellt auf das Paket. Alte Programmdateien (nicht mehr nötig): $ALTPROG"
+  fi
   systemctl --user daemon-reload
   systemctl --user enable --now "$DIENST.service" >/dev/null
   systemctl --user restart "$DIENST.service"

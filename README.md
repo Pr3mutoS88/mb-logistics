@@ -3,13 +3,24 @@
 Lagerverwaltung für zu Hause: Was liegt wo, was läuft bald ab, was muss auf den Einkaufszettel? Für Linux, iPhone, iPad und
 Android-Tablet. Ohne Cloud, ohne Konto, offline nutzbar.
 
-**[Produktseite mit allen Downloads](https://pr3mutos88.github.io/mb-logistics/)** · Version 2.8.1 · © 2026 Maximilian Baumbach
+**[Produktseite mit allen Downloads](https://pr3mutos88.github.io/mb-logistics/)** · Version 2.9.0 · © 2026 Maximilian Baumbach
 
 ![Desktop-App mit Kennzahlen, Reitern und Bestandsliste](docs/img/desktop-dunkel.webp)
 
 Alle Bildschirmfotos zeigen erfundene Beispieldaten.
 
-## Downloads
+## Installieren
+
+Einmal pro PC, auch wenn MB Logistics schon installiert ist. Danach erscheinen neue Versionen in der Aktualisierungsverwaltung:
+
+```bash
+wget -qO /tmp/mb-setup.sh https://pr3mutos88.github.io/mb-logistics/apt/setup.sh
+sudo bash /tmp/mb-setup.sh               # Linux-App, ein vorhandener Heimserver wird mit umgestellt
+sudo bash /tmp/mb-setup.sh komplett      # Linux-App mit Heimserver
+sudo bash /tmp/mb-setup.sh heimserver    # nur der Heimserver
+```
+
+## Einzelne Downloads
 
 | Paket | Datei | Für wen |
 |---|---|---|
@@ -26,7 +37,8 @@ bash ~/Downloads/MB-Logistics-Heimserver.run              # nur der Heimserver
 bash ~/Downloads/MB-Logistics-Komplett.run                # beides
 ```
 
-Updates genauso installieren, die Lagerdaten bleiben erhalten.
+Auch diese Pakete tragen die signierte Paketquelle ein. Lagerdaten bleiben bei jedem Update erhalten. Nur die Tablet-App wird von
+Hand aktualisiert.
 
 ## iPhone und iPad
 
@@ -53,7 +65,7 @@ Neuerungen in [CHANGELOG.md](CHANGELOG.md).
 | `src-tauri/` | Linux-App (Tauri 2) |
 | `heimserver/` | Heimserver (Node.js, ohne Zusatzpakete) mit [Anleitung](heimserver/ANLEITUNG.md) |
 | `android/` | MB Lager Tablet, eigenständige Android-App ([README](android/README.md)) |
-| `installer/`, `scripts/` | Installer, Handbuch-PDF, Bildschirmfotos |
+| `installer/`, `pakete/`, `scripts/` | Installer, Debian-Pakete, Paketquelle, Handbuch-PDF, Bildschirmfotos |
 | `docs/` | Produktseite und iOS-Anleitung |
 | `tests/` | Tests mit erfundenen Beispieldaten |
 
@@ -64,8 +76,9 @@ npm ci
 npm run dev                          # Web-App unter http://localhost:5173
 npm run check                        # Typprüfung und Tests
 npm run build && npm run test:e2e    # Browser-Test mit Test-Heimserver
-npm run installer                    # Linux-Downloads nach installer/ausgabe/ (braucht Rust und libwebkit2gtk-4.1-dev)
 ```
+
+Pakete und Paketquelle baut GitHub Actions, siehe [VEROEFFENTLICHEN.md](VEROEFFENTLICHEN.md).
 
 ---
 

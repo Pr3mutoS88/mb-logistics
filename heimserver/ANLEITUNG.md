@@ -11,11 +11,15 @@ Der Heimserver läuft auf deinem Linux-PC. Er hat zwei Aufgaben:
 
 ## 1. Einmalig auf dem PC einrichten
 
-`MB-Logistics-Heimserver.run` richtet alles selbst ein, normalerweise in `~/Dokumente/MB-Logistics-Heimserver`. Von Hand geht es so:
+```bash
+wget -qO /tmp/mb-setup.sh https://pr3mutos88.github.io/mb-logistics/apt/setup.sh && sudo bash /tmp/mb-setup.sh heimserver
+```
+
+Mit Desktop-App: am Ende `komplett` statt `heimserver`. Das Skript installiert das Paket und richtet den Heimserver für dein
+Benutzerkonto ein. Hast du das Paket anders installiert, richtest du ihn so ein (ohne sudo):
 
 ```bash
-cd ~/Dokumente/MB-Logistics-Heimserver
-./einrichten.sh
+mb-logistics-heimserver
 ```
 
 Dabei wird Folgendes erledigt – das Skript
@@ -29,21 +33,21 @@ Am Ende stehen drei Angaben im Terminal: die Einrichtungsadresse, die App-Adress
 
 ## 2. Neue Version installieren
 
-Die aktuelle Datei `MB-Logistics-Heimserver.run` (oder `MB-Logistics-Komplett.run` mit der Desktop-App) von
-<https://pr3mutos88.github.io/mb-logistics/> laden und starten:
+Neue Versionen erscheinen in der Aktualisierungsverwaltung. Nach dem Update startet der Heimserver von selbst neu. Im
+Terminal: `sudo apt update && sudo apt upgrade`.
 
-```bash
-bash ~/Downloads/MB-Logistics-Heimserver.run
-```
+Das Programm liegt in `/usr/share/mb-logistics-heimserver`. Der Ordner `daten/` (normalerweise in
+`~/Dokumente/MB-Logistics-Heimserver`) wird von Updates nie angefasst.
 
-Der Installer findet den vorhandenen Heimserver selbst und ersetzt nur Programm und Web-App. Der Ordner `daten/` wird nie
-angefasst, die Lagerdaten bleiben erhalten.
+**Umstieg von Version 2.8 und älter:** denselben Befehl wie bei 1. ausführen. Der vorhandene Ordner wird erkannt und weiter
+benutzt, mit denselben Zertifikaten und demselben Sync-Schlüssel. iPhone und iPad müssen nicht neu eingerichtet werden. Die alten
+Programmdateien liegen danach im Unterordner `altes-programm` und können gelöscht werden.
 
 ## 3. iPhone / iPad einrichten (einmalig pro Gerät)
 
 Gerät im selben WLAN wie der PC.
 
-1. In **Safari** die Einrichtungsadresse öffnen: `http://<PC-Name>.local:8080/`. Den PC-Namen zeigt `./einrichten.sh` an.
+1. In **Safari** die Einrichtungsadresse öffnen: `http://<PC-Name>.local:8080/`. Den PC-Namen zeigt `mb-logistics-heimserver` an.
 2. **Zertifikat herunterladen** → „Erlauben“.
 3. **Einstellungen → Profil geladen → Installieren.**
 4. **Einstellungen → Allgemein → Info → Zertifikatsvertrauenseinstellungen** → „MB Logistics Heimnetz“ einschalten.
@@ -60,7 +64,7 @@ Gerät im selben WLAN wie der PC.
 - Falsch gebucht? In **Historie & Analyse** bei der Buchung auf ↶ tippen – das erzeugt eine Gegenbuchung.
 - Wurde eine Änderung nicht übernommen (zwei Geräte haben denselben Artikel geändert), steht das unter
   **Synchronisieren → Nicht übernommene Änderungen**.
-- Wer hat wann zuletzt synchronisiert? Am PC im Heimserver-Ordner: `./einrichten.sh --info`
+- Wer hat wann zuletzt synchronisiert? Am PC: `mb-logistics-heimserver --info`
 
 ### Wareneingang nach dem Einkauf
 
@@ -87,7 +91,7 @@ einmal **Wareneingang buchen**:
 
 ## Neue App-Version auf die Geräte bringen
 
-Nach dem Installer bzw. `bash neue-version.sh` (siehe 2.) liegt die neue Version auf dem Heimserver. Öffnest du die App auf iPhone
+Nach dem Update (siehe 2.) liegt die neue Version auf dem Heimserver. Öffnest du die App auf iPhone
 oder iPad im WLAN, erscheint oben **„Neue Version verfügbar“** – tippe auf **Jetzt aktualisieren**, sobald du
 gerade nichts eingibst. Mit **Später** arbeitest du ungestört weiter.
 
@@ -113,7 +117,7 @@ iPhone und iPad akzeptieren damit **keine** Zertifikate für andere Webseiten �
 Ältere Einrichtungen (vor Heimserver 1.1.0) auf die beschränkte Zertifizierungsstelle umstellen:
 
 ```bash
-./einrichten.sh --neue-zertifizierungsstelle
+mb-logistics-heimserver --neue-zertifizierungsstelle
 ```
 
 Danach auf jedem iPhone/iPad: altes Profil unter **Einstellungen → Allgemein → VPN und Geräteverwaltung** entfernen
@@ -126,22 +130,22 @@ und das neue Zertifikat über die Einrichtungsseite installieren und vertrauen. 
 - **Sperre bei Rateversuchen:** Nach 10 falschen Sync-Schlüsseln wird das betreffende Gerät 15 Minuten gesperrt.
 - **Neuer Sync-Schlüssel**, z. B. wenn jemand keinen Zugriff mehr haben soll:
   ```bash
-  ./einrichten.sh --neuer-schluessel
+  mb-logistics-heimserver --neuer-schluessel
   ```
   Danach den neuen Schlüssel auf allen Geräten unter **Synchronisieren** eintragen.
-- **Angaben anzeigen** (Adressen, Sync-Schlüssel, Zertifikat-Fingerabdruck): `./einrichten.sh --info`
+- **Angaben anzeigen** (Adressen, Sync-Schlüssel, Zertifikat-Fingerabdruck): `mb-logistics-heimserver --info`
 - **Fingerabdruck prüfen:** Der SHA-256-Fingerabdruck aus `--info` muss mit dem auf dem iPhone übereinstimmen
   (Einstellungen → Allgemein → VPN und Geräteverwaltung → Profil → Mehr Details → SHA-256).
-- **Zusätzlich die Firewall** auf das Heimnetz beschränken (optional, Befehle zeigt `./einrichten.sh` an).
+- **Zusätzlich die Firewall** auf das Heimnetz beschränken (optional, Befehle zeigt `mb-logistics-heimserver` an).
 
 ## Hilfe
 
 | Problem | Lösung |
 |---|---|
 | „Heimserver nicht erreichbar“ | PC an und angemeldet? Gerät im selben WLAN? Status prüfen: `systemctl --user status mb-logistics-heimserver` |
-| `<PC-Name>.local` geht nicht | Stattdessen die IP-Adresse des PCs verwenden (`hostname -I`), dann `./einrichten.sh --neues-zertifikat` |
+| `<PC-Name>.local` geht nicht | Stattdessen die IP-Adresse des PCs verwenden (`hostname -I`), dann `mb-logistics-heimserver --neues-zertifikat` |
 | Safari meldet „Verbindung nicht privat“ | Schritt 4 (Zertifikatsvertrauen) prüfen |
 | Heimserver von Hand starten/stoppen | `systemctl --user start mb-logistics-heimserver` bzw. `stop` |
 | Protokoll ansehen | `journalctl --user -u mb-logistics-heimserver -n 50` |
-| „Falscher Sync-Schlüssel“ | Aktuellen Schlüssel anzeigen: `./einrichten.sh --info` |
+| „Falscher Sync-Schlüssel“ | Aktuellen Schlüssel anzeigen: `mb-logistics-heimserver --info` |
 | „Zu viele falsche Sync-Schlüssel“ | 15 Minuten warten oder Heimserver neu starten: `systemctl --user restart mb-logistics-heimserver` |

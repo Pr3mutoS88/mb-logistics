@@ -1,5 +1,15 @@
 # Änderungen
 
+## 2.9.0 „Aktualisierungsverwaltung“ (26.12.2026)
+
+- Updates für Linux-App und Heimserver kommen über die Aktualisierungsverwaltung (signierte Paketquelle). Einrichtung mit einem
+  Befehl pro PC, auch für vorhandene Installationen.
+- Der Heimserver ist ein eigenes Paket `mb-logistics-heimserver` (1.6.0) und startet nach einem Update selbst neu. Lagerdaten,
+  Zertifikate und Sync-Schlüssel bleiben im bisherigen Ordner.
+- Neuer Befehl `mb-logistics-heimserver` (`--info`, `--neuer-schluessel`, …) und Eintrag im Startmenü statt `./einrichten.sh`.
+- Alle Linux-Downloads tragen die Paketquelle ein. Die Installer enthalten nur noch die fertigen Pakete und sind kleiner.
+- GitHub baut, prüft, signiert und veröffentlicht neue Versionen. `neue-version.sh` und `app-aktualisieren.sh` entfallen.
+
 ## 2.8.1 „Veröffentlichung“ (26.12.2026)
 
 - Veröffentlichung auf GitHub mit Produktseite.

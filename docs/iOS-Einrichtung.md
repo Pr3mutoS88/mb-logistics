@@ -7,18 +7,16 @@ Du richtest sie einmal pro Gerät ein, danach läuft sie auch offline.
 
 ## 1. Heimserver auf dem PC installieren
 
-Lade das Komplettpaket (mit Desktop-App) oder nur den Heimserver und starte den Installer im Terminal:
+Im Terminal, mit Desktop-App:
 
 ```bash
-bash ~/Downloads/MB-Logistics-Komplett.run
-# oder
-bash ~/Downloads/MB-Logistics-Heimserver.run
+wget -qO /tmp/mb-setup.sh https://pr3mutos88.github.io/mb-logistics/apt/setup.sh && sudo bash /tmp/mb-setup.sh komplett
 ```
 
-Am Ende zeigt der Installer die **Einrichtungsadresse** und den **Sync-Schlüssel**. Beides lässt sich später wieder anzeigen:
+Nur der Heimserver: am Ende `heimserver` statt `komplett` schreiben. Zum Schluss zeigt das Terminal die **Einrichtungsadresse** und den **Sync-Schlüssel**. Beides lässt sich später wieder anzeigen:
 
 ```bash
-cd ~/Dokumente/MB-Logistics-Heimserver && ./einrichten.sh --info
+mb-logistics-heimserver --info
 ```
 
 ## 2. Einrichtungsseite in Safari öffnen
@@ -32,7 +30,7 @@ Auf dem iPhone oder iPad in **Safari** `http://<PC-Name>.local:8080` öffnen, mi
 3. **Installieren**, Gerätecode eingeben und bestätigen.
 
 Das Zertifikat sorgt für eine verschlüsselte Verbindung. Es gilt nur für deinen PC und dein Heimnetz. Wer sichergehen will,
-vergleicht den SHA-256-Fingerabdruck in den Profildetails mit der Ausgabe von `./einrichten.sh --info`.
+vergleicht den SHA-256-Fingerabdruck in den Profildetails mit der Ausgabe von `mb-logistics-heimserver --info`.
 
 ## 4. Zertifikat vertrauen
 
@@ -56,5 +54,5 @@ antippen. Danach ist dein Lager auf dem Gerät. Beim ersten Scannen fragt iOS na
 | „Profil geladen“ fehlt | Unter **Allgemein → VPN und Geräteverwaltung** nachsehen. Ein nicht installiertes Profil verschwindet nach etwa acht Minuten, dann erneut herunterladen. |
 | Adresse mit `.local` lädt nicht | PC an und angemeldet? Selbes WLAN? Sonst die IP-Adresse des PCs verwenden (`hostname -I`): `http://192.168.x.x:8080` |
 | „Verbindung ist nicht privat“ | Schritt 4 fehlt: Schalter bei den Zertifikatsvertrauenseinstellungen einschalten. |
-| „Sync-Schlüssel ist falsch“ | Schlüssel mit `./einrichten.sh --info` anzeigen. Nach 10 Fehlversuchen ist das Gerät 15 Minuten gesperrt. |
-| Neue Version erscheint nicht | Installer auf dem PC ausführen, App im WLAN öffnen und **Jetzt aktualisieren** antippen. |
+| „Sync-Schlüssel ist falsch“ | Schlüssel mit `mb-logistics-heimserver --info` anzeigen. Nach 10 Fehlversuchen ist das Gerät 15 Minuten gesperrt. |
+| Neue Version erscheint nicht | Update auf dem PC in der Aktualisierungsverwaltung installieren, App im WLAN öffnen und **Jetzt aktualisieren** antippen. |

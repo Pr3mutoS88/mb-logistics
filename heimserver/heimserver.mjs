@@ -20,7 +20,7 @@ const CONFIG_FILE = join(DATA_DIR, "einstellungen.json");
 const STORE_FILE = join(DATA_DIR, "lager.json");
 const BACKUP_DIR = join(DATA_DIR, "sicherungen");
 const CERT_DIR = join(DATA_DIR, "zertifikate");
-const SERVER_VERSION = "1.5.0";
+const SERVER_VERSION = "1.6.0";
 const MAX_BODY = 50 * 1024 * 1024;
 
 function log(...args) {
@@ -29,7 +29,7 @@ function log(...args) {
 
 function loadConfig() {
   if (!existsSync(CONFIG_FILE)) {
-    console.error(`Keine Einstellungen gefunden (${CONFIG_FILE}). Bitte zuerst ./einrichten.sh ausführen.`);
+    console.error(`Keine Einstellungen gefunden (${CONFIG_FILE}). Bitte zuerst mb-logistics-heimserver ausführen.`);
     process.exit(1);
   }
   const config = JSON.parse(readFileSync(CONFIG_FILE, "utf8"));
@@ -185,7 +185,7 @@ function serveStatic(req, res) {
   if (path.includes("\0")) return send(res, 400, "Ungültige Adresse");
   if (path.endsWith("/")) path += "index.html";
   const file = normalize(join(APP_DIR, path));
-  // Nur Dateien innerhalb von app/ ausliefern (auch nicht „app-…“-Geschwister wie app-aktualisieren.sh).
+  // Nur Dateien innerhalb von app/ ausliefern (auch nicht aus Geschwister-Ordnern wie „app-…“).
   if (file !== APP_DIR && !file.startsWith(APP_DIR + sep)) return send(res, 403, "Verboten");
   let target = file;
   if (!existsSync(target) || !statSync(target).isFile()) {
@@ -193,7 +193,7 @@ function serveStatic(req, res) {
     if (extname(path)) return send(res, 404, "Nicht gefunden");
     target = join(APP_DIR, "index.html");
   }
-  if (!existsSync(target)) return send(res, 503, "Die App-Dateien fehlen. Bitte ./app-aktualisieren.sh ausführen.");
+  if (!existsSync(target)) return send(res, 503, "Die App-Dateien fehlen. Bitte das Paket mb-logistics-heimserver neu installieren.");
   const ext = extname(target);
   const noCache = ext === ".html" || target.endsWith("sw.js") || target.endsWith("registerSW.js") || ext === ".webmanifest";
   res.writeHead(200, {
@@ -326,7 +326,7 @@ Das Zertifikat gilt nur für deinen PC und dein Heimnetz und kann für keine and
 <li>App vom Home-Bildschirm starten → <b>Synchronisieren</b> → Sync-Schlüssel eingeben → <b>Jetzt synchronisieren</b>.</li></ol>
 <p>Adresse der App: <code>${appUrl}</code></p>
 <h2>Prüfen (optional)</h2>
-<p>Fingerabdruck des echten Zertifikats (SHA-256) – er muss mit der Anzeige im Terminal des PCs (<code>./einrichten.sh --info</code>)
+<p>Fingerabdruck des echten Zertifikats (SHA-256) – er muss mit der Anzeige im Terminal des PCs (<code>mb-logistics-heimserver --info</code>)
 und in den Profildetails auf dem iPhone (Profil → Mehr Details → SHA-256) übereinstimmen:</p>
 <p><code style="word-break:break-all">${fingerprint}</code></p></main></body></html>`;
 }
@@ -347,7 +347,7 @@ function main() {
   const caFile = join(CERT_DIR, "mb-logistics-ca.crt");
   for (const f of [keyFile, certFile, caFile])
     if (!existsSync(f)) {
-      console.error(`Zertifikat fehlt: ${f}. Bitte ./einrichten.sh ausführen.`);
+      console.error(`Zertifikat fehlt: ${f}. Bitte mb-logistics-heimserver ausführen.`);
       process.exit(1);
     }
   const networksFile = join(CERT_DIR, "erlaubte-netze.txt");
@@ -406,7 +406,7 @@ function main() {
   log(`App:         https://${config.hostname}:${config.httpsPort}/`);
   log(`Einrichtung: http://${config.hostname}:${config.httpPort}/  (oder http://${lanAddresses()[0] || "IP-des-PCs"}:${config.httpPort}/)`);
   log(`Desktop-App: http://127.0.0.1:${config.httpPort}`);
-  log(`Erlaubte Netze: ${networks.length ? networks.map((n) => n.text).join(", ") : "alle (keine Netzliste – ./einrichten.sh --neue-zertifizierungsstelle ausführen)"}`);
+  log(`Erlaubte Netze: ${networks.length ? networks.map((n) => n.text).join(", ") : "alle (keine Netzliste – mb-logistics-heimserver --neue-zertifizierungsstelle ausführen)"}`);
   log(`Zertifikat-Fingerabdruck (SHA-256): ${fingerprint}`);
   const shutdown = () => {
     log("Heimserver wird beendet.");

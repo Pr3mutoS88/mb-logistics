@@ -15,3 +15,7 @@ docs/img/*.png
 android/node_modules/
 keystore/
 *.jks
+
+# Signierschlüssel der Paketquelle
+*PRIVAT*
+*.asc

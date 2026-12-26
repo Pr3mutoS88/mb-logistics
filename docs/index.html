@@ -66,6 +66,11 @@
   code { font-family: var(--mono); font-size: 14.5px; overflow-wrap: anywhere; }
   .copy { position: absolute; top: 8px; right: 8px; background: var(--card); color: var(--muted); border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; font: inherit; font-size: 13px; cursor: pointer; }
   .copy:hover { color: var(--fg); }
+  .setup { max-width: none; margin-bottom: 40px; border-color: var(--deep); }
+  .setup .cmd { margin: 18px 0 8px; color: var(--muted); font-size: 15px; }
+  .setup details { border: 0; padding: 18px 0 0; }
+  .setup details p { font-size: 15px; }
+  .or { margin: 0 0 20px; }
   .note { color: var(--dim); font-size: 15px; margin: 24px 0 0; max-width: 760px; }
   .steps { list-style: none; counter-reset: step; margin: 0; padding: 0; display: grid; gap: 16px; max-width: 860px; }
   .steps > li { counter-increment: step; position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 22px 24px 22px 72px; }
@@ -114,7 +119,7 @@
       <a class="btn primary" href="#download">Herunterladen</a>
       <a class="btn ghost" href="#ios">Auf iPhone und iPad einrichten</a>
     </div>
-    <p class="version">Version 2.8.1 · kostenlos · keine Cloud, kein Konto</p>
+    <p class="version">Version <span data-version>2.9.0</span> · kostenlos · keine Cloud, kein Konto</p>
     <div class="devices">
       <img class="shot desk" src="img/desktop-dunkel.webp" width="2000" height="1400" alt="Desktop-App mit Kennzahlen, Reitern und Bestandsliste im Dunkelmodus">
       <img class="phone" src="img/handy-kaufen.webp" width="860" height="1800" alt="Kaufliste auf dem Handy mit Apfelsaft, Backpulver, Basmatireis und weiteren Artikeln">
@@ -186,14 +191,27 @@
 <section id="download">
   <div class="wrap">
     <h2>Herunterladen</h2>
-    <p class="sub">Vier Pakete, je nachdem, was du brauchst. Die Linux-Pakete laufen ab Linux Mint 22, Ubuntu 24.04 und Debian 13 (64 Bit).</p>
+    <p class="sub">Für Linux Mint 22, Ubuntu 24.04, Debian 13 und neuer (64 Bit), iPhone, iPad und Android-Tablet.</p>
+    <div class="dl setup">
+      <p class="for">Einmal pro PC, danach kommen Updates von selbst</p>
+      <h3>Einrichten im Terminal</h3>
+      <p>Installiert MB Logistics und trägt die signierte Paketquelle ein. Ab dann erscheint jede neue Version in der <b>Aktualisierungsverwaltung</b> von Linux Mint. Der Befehl passt auch, wenn MB Logistics auf dem PC schon läuft: Ein vorhandener Heimserver wird mit umgestellt, deine Lagerdaten bleiben, wo sie sind.</p>
+      <p class="cmd">Linux-App, dazu ein schon vorhandener Heimserver:</p>
+      <div class="code"><pre><code>wget -qO /tmp/mb-setup.sh https://pr3mutos88.github.io/mb-logistics/apt/setup.sh &amp;&amp; sudo bash /tmp/mb-setup.sh</code></pre><button class="copy" type="button">Kopieren</button></div>
+      <p class="cmd">Linux-App mit Heimserver für iPhone und iPad:</p>
+      <div class="code"><pre><code>wget -qO /tmp/mb-setup.sh https://pr3mutos88.github.io/mb-logistics/apt/setup.sh &amp;&amp; sudo bash /tmp/mb-setup.sh komplett</code></pre><button class="copy" type="button">Kopieren</button></div>
+      <p class="cmd">Nur der Heimserver:</p>
+      <div class="code"><pre><code>wget -qO /tmp/mb-setup.sh https://pr3mutos88.github.io/mb-logistics/apt/setup.sh &amp;&amp; sudo bash /tmp/mb-setup.sh heimserver</code></pre><button class="copy" type="button">Kopieren</button></div>
+      <details><summary>Schlüssel der Paketquelle prüfen</summary><p>Das Skript nimmt nur Pakete an, die mit diesem Schlüssel signiert sind. Fingerabdruck: <code data-fingerabdruck>wird beim Veröffentlichen eingesetzt</code></p></details>
+    </div>
+    <h3 class="or">Oder einzeln herunterladen</h3>
     <div class="downloads">
       <article class="dl">
         <p class="for">Nur dieser PC</p>
         <h3>Linux-App</h3>
         <p>Die Desktop-App für einen einzelnen Rechner. Alle Daten liegen lokal.</p>
         <a class="btn primary" href="https://github.com/Pr3mutoS88/mb-logistics/raw/downloads/MB-Logistics-Desktop.deb">Linux-App laden</a>
-        <p class="file">MB-Logistics-Desktop.deb · 7,8 MB</p>
+        <p class="file">MB-Logistics-Desktop.deb · <span data-groesse="MB-Logistics-Desktop.deb">6,9 MB</span></p>
         <div class="how"><p>Datei doppelklicken und installieren, oder im Terminal:</p>
           <div class="code"><pre><code>sudo apt install ~/Downloads/MB-Logistics-Desktop.deb</code></pre><button class="copy" type="button">Kopieren</button></div></div>
       </article>
@@ -202,7 +220,7 @@
         <h3>Heimserver</h3>
         <p>Stellt die App im WLAN bereit und gleicht die Geräte ab. Ohne Desktop-App.</p>
         <a class="btn primary" href="https://github.com/Pr3mutoS88/mb-logistics/raw/downloads/MB-Logistics-Heimserver.run">Heimserver laden</a>
-        <p class="file">MB-Logistics-Heimserver.run · 5,0 MB</p>
+        <p class="file">MB-Logistics-Heimserver.run · <span data-groesse="MB-Logistics-Heimserver.run">3,0 MB</span></p>
         <div class="how"><p>Im Terminal starten, der Installer führt durch die Einrichtung:</p>
           <div class="code"><pre><code>bash ~/Downloads/MB-Logistics-Heimserver.run</code></pre><button class="copy" type="button">Kopieren</button></div></div>
       </article>
@@ -211,7 +229,7 @@
         <h3>Linux-App mit Heimserver</h3>
         <p>Desktop-App und Heimserver in einem Schritt. Die richtige Wahl für mehrere Geräte.</p>
         <a class="btn primary" href="https://github.com/Pr3mutoS88/mb-logistics/raw/downloads/MB-Logistics-Komplett.run">Komplettpaket laden</a>
-        <p class="file">MB-Logistics-Komplett.run · 12,8 MB</p>
+        <p class="file">MB-Logistics-Komplett.run · <span data-groesse="MB-Logistics-Komplett.run">9,9 MB</span></p>
         <div class="how"><p>Im Terminal starten und auswählen, was installiert werden soll:</p>
           <div class="code"><pre><code>bash ~/Downloads/MB-Logistics-Komplett.run</code></pre><button class="copy" type="button">Kopieren</button></div></div>
       </article>
@@ -220,11 +238,11 @@
         <h3>Android-Tablet</h3>
         <p>MB Lager Tablet 1.0.1 mit eigenem Bestand, ab Android 7.</p>
         <a class="btn primary" href="https://github.com/Pr3mutoS88/mb-logistics/raw/downloads/MB-Lager-Tablet.apk">APK laden</a>
-        <p class="file">MB-Lager-Tablet.apk · 219 KB</p>
+        <p class="file">MB-Lager-Tablet.apk · <span data-groesse="MB-Lager-Tablet.apk">219 KB</span></p>
         <div class="how"><p>APK auf dem Tablet antippen. Android fragt einmalig, ob unbekannte Apps installiert werden dürfen: erlauben, dann <b>Installieren</b>.</p></div>
       </article>
     </div>
-    <p class="note">Für ein Update die neue Datei genauso installieren, deine Lagerdaten bleiben erhalten. Die Prüfsummen stehen in <a href="https://github.com/Pr3mutoS88/mb-logistics/raw/downloads/SHA256SUMS.txt">SHA256SUMS.txt</a>, alle Funktionen im <a href="https://github.com/Pr3mutoS88/mb-logistics/raw/downloads/MB-Logistics-Handbuch.pdf">Handbuch (PDF)</a>.</p>
+    <p class="note">Auch die einzelnen Linux-Pakete tragen die Paketquelle ein, Updates kommen danach über die Aktualisierungsverwaltung. Nur die Tablet-App aktualisierst du von Hand mit der neuen APK. Die Prüfsummen stehen in <a href="https://github.com/Pr3mutoS88/mb-logistics/raw/downloads/SHA256SUMS.txt">SHA256SUMS.txt</a>, alle Funktionen im <a href="https://github.com/Pr3mutoS88/mb-logistics/raw/downloads/MB-Logistics-Handbuch.pdf">Handbuch (PDF)</a>.</p>
   </div>
 </section>
 
@@ -234,8 +252,8 @@
     <p class="sub">Im App Store gibt es MB Logistics nicht. Die App kommt direkt von deinem Heimserver auf den Home-Bildschirm. Das richtest du einmal pro Gerät ein, danach läuft sie auch offline.</p>
     <ol class="steps">
       <li><h3>Heimserver auf dem PC installieren</h3>
-        <p>Lade das <a href="#download">Komplettpaket oder den Heimserver</a> und starte den Installer. Am Ende zeigt er die Einrichtungsadresse und den <b>Sync-Schlüssel</b>. Beides brauchst du gleich.</p>
-        <p>Später wieder anzeigen: im Ordner <code>~/Dokumente/MB-Logistics-Heimserver</code> den Befehl <code>./einrichten.sh --info</code> ausführen.</p></li>
+        <p>Installiere <a href="#download">Linux-App mit Heimserver oder nur den Heimserver</a>. Am Ende zeigt das Terminal die Einrichtungsadresse und den <b>Sync-Schlüssel</b>. Beides brauchst du gleich.</p>
+        <p>Später wieder anzeigen: im Startmenü <b>MB Logistics Heimserver</b> öffnen oder im Terminal <code>mb-logistics-heimserver --info</code> eingeben.</p></li>
       <li><h3>Einrichtungsseite in Safari öffnen</h3>
         <p>iPhone oder iPad ins selbe WLAN wie den PC bringen. In <b>Safari</b> die Adresse <code>http://&lt;PC-Name&gt;.local:8080</code> eingeben, mit dem Namen deines PCs.</p></li>
       <li><h3>Zertifikat laden und installieren</h3>
@@ -257,7 +275,7 @@
       <details><summary>„Profil geladen“ fehlt in den Einstellungen</summary><p>Unter <b>Allgemein → VPN und Geräteverwaltung</b> nachsehen. Ein nicht installiertes Profil verschwindet nach etwa acht Minuten, dann das Zertifikat einfach erneut herunterladen.</p></details>
       <details><summary>Die Adresse mit „.local“ lädt nicht</summary><p>Prüfe, ob der PC an ist, du dort angemeldet bist und beide Geräte im selben WLAN sind (kein Gastnetz). Sonst die IP-Adresse des PCs verwenden, sie steht nach <code>hostname -I</code> im Terminal: <code>http://192.168.x.x:8080</code>.</p></details>
       <details><summary>Safari meldet „Verbindung ist nicht privat“</summary><p>Dann fehlt Schritt 4: Der Schalter in den Zertifikatsvertrauenseinstellungen muss eingeschaltet sein.</p></details>
-      <details><summary>So kommt eine neue Version aufs Gerät</summary><p>Den neuen Installer auf dem PC ausführen, dann die App im WLAN öffnen. Oben erscheint <b>Neue Version verfügbar</b>, dort <b>Jetzt aktualisieren</b> antippen.</p></details>
+      <details><summary>So kommt eine neue Version aufs Gerät</summary><p>Auf dem PC das Update in der Aktualisierungsverwaltung installieren, dann die App im WLAN öffnen. Oben erscheint <b>Neue Version verfügbar</b>, dort <b>Jetzt aktualisieren</b> antippen.</p></details>
     </div>
   </div>
 </section>
