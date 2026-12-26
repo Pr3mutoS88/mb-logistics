@@ -1,0 +1,23 @@
+import type { Item, Location } from "../db";
+import { sameBarcode } from "./barcode";
+
+const LABEL_PREFIX = "MBL ";
+
+/** Kurze, eindeutige Kennung des Lagerplatzes für das Etikett (Codes wie „Keller“ kommen mehrfach vor). */
+const labelKey = (location: Location) => location.id.replace(/[^0-9a-zA-Z]/g, "").slice(0, 8).toUpperCase();
+
+/** Inhalt des Etiketts eines Lagerplatzes, z. B. „MBL 3F2A9C1B“. */
+export const locationLabelText = (location: Location) => `${LABEL_PREFIX}${labelKey(location)}`;
+
+/** Gescannten Etikett-Text einem Lagerplatz zuordnen. */
+export function findLocationByLabel(text: string, locations: readonly Location[]): Location | undefined {
+  if (!text.startsWith(LABEL_PREFIX)) return undefined;
+  const key = text.slice(LABEL_PREFIX.length).trim().toUpperCase();
+  return locations.find((l) => labelKey(l) === key);
+}
+
+export const isLocationLabel = (text: string) => text.startsWith(LABEL_PREFIX);
+
+export function findItemByBarcode(code: string, items: readonly Item[]): Item | undefined {
+  return items.find((i) => i.barcode && sameBarcode(i.barcode, code));
+}

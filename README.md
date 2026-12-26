@@ -1,0 +1,72 @@
+# MB Logistics
+
+Lagerverwaltung für zu Hause: Was liegt wo, was läuft bald ab, was muss auf den Einkaufszettel? Für Linux, iPhone, iPad und
+Android-Tablet. Ohne Cloud, ohne Konto, offline nutzbar.
+
+**[Produktseite mit allen Downloads](https://pr3mutos88.github.io/mb-logistics/)** · Version 2.8.1 · © 2026 Maximilian Baumbach
+
+![Desktop-App mit Kennzahlen, Reitern und Bestandsliste](docs/img/desktop-dunkel.webp)
+
+Alle Bildschirmfotos zeigen erfundene Beispieldaten.
+
+## Downloads
+
+| Paket | Datei | Für wen |
+|---|---|---|
+| Linux-App | [MB-Logistics-Desktop.deb](https://github.com/Pr3mutoS88/mb-logistics/releases/latest/download/MB-Logistics-Desktop.deb) | nur dieser PC |
+| Heimserver | [MB-Logistics-Heimserver.run](https://github.com/Pr3mutoS88/mb-logistics/releases/latest/download/MB-Logistics-Heimserver.run) | iPhone und iPad, ohne Desktop-App |
+| Linux-App mit Heimserver | [MB-Logistics-Komplett.run](https://github.com/Pr3mutoS88/mb-logistics/releases/latest/download/MB-Logistics-Komplett.run) | PC, iPhone und iPad zusammen |
+| Android-Tablet | [MB-Lager-Tablet.apk](https://github.com/Pr3mutoS88/mb-logistics/releases/latest/download/MB-Lager-Tablet.apk) | eigenständiges Lager, kein Abgleich mit dem PC |
+
+Die Linux-Pakete laufen ab Linux Mint 22, Ubuntu 24.04 und Debian 13 (64 Bit), die Tablet-App ab Android 7.
+
+```bash
+sudo apt install ~/Downloads/MB-Logistics-Desktop.deb     # nur die Linux-App
+bash ~/Downloads/MB-Logistics-Heimserver.run              # nur der Heimserver
+bash ~/Downloads/MB-Logistics-Komplett.run                # beides
+```
+
+Updates genauso installieren, die Lagerdaten bleiben erhalten.
+
+## iPhone und iPad
+
+Die App kommt vom eigenen Heimserver auf den Home-Bildschirm: **[Schritt-für-Schritt-Anleitung](docs/iOS-Einrichtung.md)**
+
+## Funktionen
+
+- Bestand je Artikel, Lagerplatz und Mindesthaltbarkeitsdatum, berechnet aus nachvollziehbaren Buchungen
+- Einlagern, Entnehmen (ältestes MHD zuerst), Umlagern, Inventur, Storno
+- Barcode-Scan mit der Kamera und Lagerplatz-Etiketten zum Ausdrucken, alles offline
+- Wareneingang mit mehreren Artikeln, auch aus dem Text eines Kassenzettels oder Lieferscheins
+- Gemeinsame Kaufliste und automatischer Nachkaufbedarf
+- Verbrauchsanalyse mit Vorschlägen für den Mindestbestand
+- Abgleich mehrerer Geräte und Personen im eigenen WLAN
+
+Ausführlich im [Handbuch (PDF)](https://github.com/Pr3mutoS88/mb-logistics/releases/latest/download/MB-Logistics-Handbuch.pdf),
+Neuerungen in [CHANGELOG.md](CHANGELOG.md).
+
+## Aufbau
+
+| Ordner | Inhalt |
+|---|---|
+| `src/`, `public/` | Web-App (React, TypeScript, Dexie), Handbuch |
+| `src-tauri/` | Linux-App (Tauri 2) |
+| `heimserver/` | Heimserver (Node.js, ohne Zusatzpakete) mit [Anleitung](heimserver/ANLEITUNG.md) |
+| `android/` | MB Lager Tablet, eigenständige Android-App ([README](android/README.md)) |
+| `installer/`, `scripts/` | Installer, Handbuch-PDF, Bildschirmfotos |
+| `docs/` | Produktseite und iOS-Anleitung |
+| `tests/` | Tests mit erfundenen Beispieldaten |
+
+## Entwicklung
+
+```bash
+npm ci
+npm run dev                          # Web-App unter http://localhost:5173
+npm run check                        # Typprüfung und Tests
+npm run build && npm run test:e2e    # Browser-Test mit Test-Heimserver
+npm run installer                    # Linux-Downloads nach installer/ausgabe/ (braucht Rust und libwebkit2gtk-4.1-dev)
+```
+
+## Rechtliches
+
+© 2026 Maximilian Baumbach. Alle Rechte vorbehalten. Für dieses Projekt wird keine Lizenz erteilt.

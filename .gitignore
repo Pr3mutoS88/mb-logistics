@@ -1,0 +1,17 @@
+node_modules
+dist/
+src-tauri/target/
+*.tsbuildinfo
+heimserver/daten/
+heimserver/app/
+heimserver/*.log
+
+# Installationsdateien (npm run installer)
+installer/ausgabe/
+
+# Zwischenstände der Bildschirmfotos (veröffentlicht werden die .webp-Dateien)
+docs/img/*.png
+!docs/img/favicon.png
+android/node_modules/
+keystore/
+*.jks

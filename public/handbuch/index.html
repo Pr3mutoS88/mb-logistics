@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>MB Logistics – Benutzerhandbuch</title>
+<!--
+  Pflege: Dieses Handbuch wird mit jeder neuen Version fortgeführt.
+  1. Versionsangaben unten (data-version) und in Kapitel 15 „Versionsgeschichte“ ergänzen.
+  2. Geänderte Funktionen im jeweiligen Kapitel beschreiben, neue Kapitel ins Inhaltsverzeichnis aufnehmen.
+  3. PDF erzeugen: npm run handbuch  (prüft auch, dass die Version zu package.json passt)
+-->
+<style>
+  :root { --green: #234633; --green2: #2f7650; --ink: #1f2b24; --muted: #5c6b60; --line: #d7e2d9; --soft: #f3f8f4; --warn: #9a5b12; }
+  * { box-sizing: border-box; }
+  html { background: #eef2ee; }
+  body { margin: 0; font-family: "Segoe UI", "Noto Sans", "DejaVu Sans", Arial, sans-serif; color: var(--ink); line-height: 1.55; font-size: 15px; }
+  .appbar { position: sticky; top: 0; z-index: 5; display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 10px 16px; background: var(--green); color: #fff; }
+  .appbar > span:first-child { font-weight: 700; }
+  .appbar > span:last-child { display: flex; gap: 6px; flex-shrink: 0; }
+  .appbar a { white-space: nowrap; color: #fff; font-weight: 700; text-decoration: none; padding: 6px 10px; border-radius: 8px; background: rgba(255,255,255,.12); }
+  main { max-width: 820px; margin: 0 auto; padding: 20px 18px 60px; background: #fff; }
+  .cover { text-align: center; padding: 70px 10px 40px; }
+  .cover img { width: 70%; max-width: 420px; }
+  .cover h1 { font-size: 34px; margin: 30px 0 4px; color: var(--green); }
+  .cover .sub { font-size: 20px; color: var(--muted); margin: 0 0 40px; }
+  .cover table { margin: 0 auto; border-collapse: collapse; font-size: 14px; }
+  .cover td { padding: 4px 12px; text-align: left; }
+  .cover .copy { margin-top: 60px; font-size: 12px; color: var(--muted); }
+  h2 { font-size: 24px; color: var(--green); border-bottom: 2px solid var(--green2); padding-bottom: 4px; margin: 34px 0 12px; }
+  h3 { font-size: 18px; color: var(--green); margin: 24px 0 8px; }
+  h4 { font-size: 15px; margin: 16px 0 6px; }
+  p { margin: 0 0 10px; }
+  ul, ol { margin: 0 0 10px; padding-left: 22px; }
+  li { margin: 3px 0; }
+  .toc ol { list-style: none; padding-left: 0; }
+  .toc ol ol { padding-left: 22px; }
+  .toc li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; margin: 2px 0; }
+  .toc li > ol { flex-basis: 100%; }
+  .toc a { color: var(--ink); text-decoration: none; }
+  .toc .dots { flex: 1; border-bottom: 1px dotted #9aa79e; transform: translateY(-4px); min-width: 20px; }
+  .toc .toc-page { min-width: 22px; text-align: right; font-variant-numeric: tabular-nums; }
+  .toc > ol > li > a { font-weight: 700; }
+  figure { margin: 12px auto 16px; text-align: center; break-inside: avoid; }
+  figure img { max-width: 100%; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+  figure.phone img { width: 300px; }
+  figure.narrow img { width: 380px; }
+  figure.wide img { width: 100%; }
+  figcaption { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .tip, .note, .warn { border-radius: 10px; padding: 10px 12px; margin: 10px 0 14px; font-size: 14px; break-inside: avoid; }
+  .tip { background: var(--soft); border: 1px solid #cfe1d4; }
+  .note { background: #f4f6fb; border: 1px solid #d7dcea; }
+  .warn { background: #fff8ec; border: 1px solid #ecd3a6; }
+  .tip b:first-child, .note b:first-child, .warn b:first-child { color: var(--green); }
+  .warn b:first-child { color: var(--warn); }
+  table.grid { width: 100%; border-collapse: collapse; margin: 8px 0 14px; font-size: 14px; break-inside: avoid; }
+  table.grid th, table.grid td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  table.grid th { background: var(--soft); }
+  code, kbd { font-family: "DejaVu Sans Mono", Consolas, monospace; font-size: 13px; background: #f1f4f1; padding: 1px 5px; border-radius: 5px; }
+  pre { background: #f1f4f1; padding: 10px 12px; border-radius: 8px; overflow-x: auto; font-size: 13px; }
+  .key { font-weight: 700; }
+  .copyright { margin-top: 40px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+  .pagebreak { break-before: page; }
+  /* Kopf- und Fußzeile beim Drucken (auch „Drucken“ im Browser); die Titelseite bleibt ohne */
+  @page {
+    size: A4; margin: 18mm 16mm 18mm 16mm;
+    @top-left { content: "MB Logistics – Benutzerhandbuch"; font: 8pt "DejaVu Sans", Arial, sans-serif; color: #5c6b60; border-bottom: .3pt solid #b9c7bd; }
+    @top-right { content: "Version 2.8.1"; font: 8pt "DejaVu Sans", Arial, sans-serif; color: #5c6b60; border-bottom: .3pt solid #b9c7bd; }
+    @bottom-left { content: "© 2026 Maximilian Baumbach · Alle Rechte vorbehalten"; font: 8pt "DejaVu Sans", Arial, sans-serif; color: #5c6b60; border-top: .3pt solid #b9c7bd; }
+    @bottom-right { content: "Seite " counter(page) " von " counter(pages); font: 8pt "DejaVu Sans", Arial, sans-serif; color: #5c6b60; border-top: .3pt solid #b9c7bd; }
+  }
+  @page :first { @top-left { content: none; } @top-right { content: none; } @bottom-left { content: none; } @bottom-right { content: none; } }
+  @media print {
+    html, body { background: #fff; }
+    .appbar, .screen-only { display: none !important; }
+    main { max-width: none; padding: 0; }
+    body { font-size: 10.5pt; }
+    h2 { break-before: page; break-after: avoid; margin-top: 0; }
+    h3, h4 { break-after: avoid; }
+    .cover { padding-top: 40mm; }
+    a { color: inherit; text-decoration: none; }
+    figure.phone img { width: 52mm; }
+    figure.narrow img { width: 75mm; }
+    figure.wide img { width: 150mm; }
+    figure { margin: 6px auto 10px; }
+    .toc li { margin: 0; line-height: 1.35; }
+    .toc h2 { margin-bottom: 8px; }
+    p, li { orphans: 3; widows: 3; }
+  }
+</style>
+</head>
+<body data-version="2.8.1" data-server-version="1.5.0" data-date="25.10.2026">
+<div class="appbar screen-only">
+  <span>Handbuch</span>
+  <span><a href="MB-Logistics-Handbuch.pdf" download>PDF</a> <a href="../index.html">← Zurück zur App</a></span>
+</div>
+<main>
+
+<section class="cover" id="titel">
+  <img src="bilder/logo.png" alt="MB Logistics" />
+  <h1>MB Logistics – Lagerverwaltung</h1>
+  <p class="sub">Benutzerhandbuch</p>
+  <table>
+    <tr><td>App-Version</td><td><b>2.8.1</b></td></tr>
+    <tr><td>Heimserver</td><td><b>1.5.0</b></td></tr>
+    <tr><td>Stand</td><td>26.12.2026</td></tr>
+    <tr><td>Geräte</td><td>Linux-Desktop-App, iPhone, iPad, Browser im Heimnetz</td></tr>
+  </table>
+  <p class="copy">© 2026 Maximilian Baumbach. Alle Rechte vorbehalten.<br />Private Software für den eigenen Haushalt. Weitergabe nur mit Zustimmung des Rechteinhabers.</p>
+</section>
+
+<section class="toc pagebreak" id="inhalt">
+  <h2 style="break-before: auto">Inhaltsverzeichnis</h2>
+  <ol>
+    <li><a href="#k1">1 Einführung</a><span class="dots"></span><span class="toc-page" data-for="k1"></span>
+      <ol>
+        <li><a href="#k1-1">1.1 Was MB Logistics kann</a><span class="dots"></span><span class="toc-page" data-for="k1-1"></span></li>
+        <li><a href="#k1-2">1.2 Wichtige Begriffe</a><span class="dots"></span><span class="toc-page" data-for="k1-2"></span></li>
+        <li><a href="#k1-3">1.3 Datenschutz und Unabhängigkeit</a><span class="dots"></span><span class="toc-page" data-for="k1-3"></span></li>
+      </ol>
+    </li>
+    <li><a href="#k2">2 Bedienung im Überblick</a><span class="dots"></span><span class="toc-page" data-for="k2"></span>
+      <ol>
+        <li><a href="#k2-1">2.1 Kopfbereich und Kennzahlen</a><span class="dots"></span><span class="toc-page" data-for="k2-1"></span></li>
+        <li><a href="#k2-2">2.2 Lesemodus und Schreibmodus</a><span class="dots"></span><span class="toc-page" data-for="k2-2"></span></li>
+        <li><a href="#k2-3">2.3 Hell und Dunkel, Handy und Desktop</a><span class="dots"></span><span class="toc-page" data-for="k2-3"></span></li>
+      </ol>
+    </li>
+    <li><a href="#k3">3 Bestand</a><span class="dots"></span><span class="toc-page" data-for="k3"></span>
+      <ol>
+        <li><a href="#k3-1">3.1 Bestandsliste, Suche und Filter</a><span class="dots"></span><span class="toc-page" data-for="k3-1"></span></li>
+        <li><a href="#k3-2">3.2 Einlagern</a><span class="dots"></span><span class="toc-page" data-for="k3-2"></span></li>
+        <li><a href="#k3-3">3.3 Entnehmen</a><span class="dots"></span><span class="toc-page" data-for="k3-3"></span></li>
+        <li><a href="#k3-4">3.4 Zuletzt gebucht</a><span class="dots"></span><span class="toc-page" data-for="k3-4"></span></li>
+      </ol>
+    </li>
+    <li><a href="#k4">4 Scannen</a><span class="dots"></span><span class="toc-page" data-for="k4"></span></li>
+    <li><a href="#k5">5 Wareneingang erfassen</a><span class="dots"></span><span class="toc-page" data-for="k5"></span>
+      <ol>
+        <li><a href="#k5-1">5.1 Artikel sammeln</a><span class="dots"></span><span class="toc-page" data-for="k5-1"></span></li>
+        <li><a href="#k5-2">5.2 Beleg einfügen</a><span class="dots"></span><span class="toc-page" data-for="k5-2"></span></li>
+        <li><a href="#k5-3">5.3 Lagerplatz, MHD und Buchen</a><span class="dots"></span><span class="toc-page" data-for="k5-3"></span></li>
+      </ol>
+    </li>
+    <li><a href="#k6">6 Stammdaten</a><span class="dots"></span><span class="toc-page" data-for="k6"></span>
+      <ol>
+        <li><a href="#k6-1">6.1 Artikel</a><span class="dots"></span><span class="toc-page" data-for="k6-1"></span></li>
+        <li><a href="#k6-2">6.2 Kategorien</a><span class="dots"></span><span class="toc-page" data-for="k6-2"></span></li>
+        <li><a href="#k6-3">6.3 Lagerplätze</a><span class="dots"></span><span class="toc-page" data-for="k6-3"></span></li>
+        <li><a href="#k6-4">6.4 Lagerplatz-Etiketten</a><span class="dots"></span><span class="toc-page" data-for="k6-4"></span></li>
+      </ol>
+    </li>
+    <li><a href="#k7">7 Umlagern</a><span class="dots"></span><span class="toc-page" data-for="k7"></span></li>
+    <li><a href="#k8">8 MHD-Übersicht</a><span class="dots"></span><span class="toc-page" data-for="k8"></span></li>
+    <li><a href="#k9">9 Inventur</a><span class="dots"></span><span class="toc-page" data-for="k9"></span></li>
+    <li><a href="#k10">10 Historie und Analyse</a><span class="dots"></span><span class="toc-page" data-for="k10"></span>
+      <ol>
+        <li><a href="#k10-1">10.1 Historie und Stornieren</a><span class="dots"></span><span class="toc-page" data-for="k10-1"></span></li>
+        <li><a href="#k10-2">10.2 Verbrauchsanalyse und Mindestbestand</a><span class="dots"></span><span class="toc-page" data-for="k10-2"></span></li>
+        <li><a href="#k10-3">10.3 Bestand nach Kategorie und Lagerplatzanalyse</a><span class="dots"></span><span class="toc-page" data-for="k10-3"></span></li>
+      </ol>
+    </li>
+    <li><a href="#k11">11 Kaufen</a><span class="dots"></span><span class="toc-page" data-for="k11"></span></li>
+    <li><a href="#k12">12 Synchronisieren und Heimserver</a><span class="dots"></span><span class="toc-page" data-for="k12"></span>
+      <ol>
+        <li><a href="#k12-1">12.1 So funktioniert der Abgleich</a><span class="dots"></span><span class="toc-page" data-for="k12-1"></span></li>
+        <li><a href="#k12-2">12.2 Sicherungen</a><span class="dots"></span><span class="toc-page" data-for="k12-2"></span></li>
+        <li><a href="#k12-3">12.3 Heimserver am PC</a><span class="dots"></span><span class="toc-page" data-for="k12-3"></span></li>
+      </ol>
+    </li>
+    <li><a href="#k13">13 Installieren und aktualisieren</a><span class="dots"></span><span class="toc-page" data-for="k13"></span>
+      <ol>
+        <li><a href="#k13-1">13.1 Der Installer</a><span class="dots"></span><span class="toc-page" data-for="k13-1"></span></li>
+        <li><a href="#k13-2">13.2 Was der Installer macht</a><span class="dots"></span><span class="toc-page" data-for="k13-2"></span></li>
+        <li><a href="#k13-3">13.3 Optionen und Deinstallieren</a><span class="dots"></span><span class="toc-page" data-for="k13-3"></span></li>
+      </ol>
+    </li>
+    <li><a href="#k14">14 Fragen und Lösungen</a><span class="dots"></span><span class="toc-page" data-for="k14"></span></li>
+    <li><a href="#k15">15 Versionsgeschichte</a><span class="dots"></span><span class="toc-page" data-for="k15"></span></li>
+  </ol>
+</section>
+
+<!-- ===================================================================== -->
+<h2 id="k1">1 Einführung</h2>
+
+<h3 id="k1-1">1.1 Was MB Logistics kann</h3>
+<p>MB Logistics ist eine private Lagerverwaltung für den Haushalt: Vorräte, Getränke, Haushaltswaren und alles, was an festen Lagerplätzen aufbewahrt wird. Die App zeigt jederzeit, was wo in welcher Menge liegt, welche Packungen bald ablaufen und was nachgekauft werden muss.</p>
+<ul>
+  <li><span class="key">Bestand</span> je Artikel und Lagerplatz, getrennt nach Mindesthaltbarkeitsdatum (MHD).</li>
+  <li><span class="key">Buchen</span>: Einlagern, Entnehmen, Umlagern, Inventur – jede Bewegung wird mit Datum und Person festgehalten.</li>
+  <li><span class="key">Scannen</span> von Produkt-Barcodes und Lagerplatz-Etiketten mit der Kamera.</li>
+  <li><span class="key">Wareneingang</span> nach dem Einkauf: mehrere Artikel auf einmal, auch aus dem Text eines Kassenzettels oder Lieferscheins.</li>
+  <li><span class="key">Einkaufen</span>: automatischer Nachkaufbedarf und eine gemeinsame Kaufliste für alle Geräte.</li>
+  <li><span class="key">Auswerten</span>: Verbrauch je Woche und Monat mit Vorschlägen für den Mindestbestand, Bestand nach Kategorie, Auslastung der Lagerplätze.</li>
+  <li><span class="key">Mehrere Geräte und Personen</span>: Linux-Desktop-App, iPhone, iPad – abgeglichen über den eigenen Heimserver im WLAN.</li>
+</ul>
+
+<h3 id="k1-2">1.2 Wichtige Begriffe</h3>
+<table class="grid">
+  <tr><th>Begriff</th><th>Bedeutung</th></tr>
+  <tr><td>Artikel</td><td>Ein Produkt mit Name, Artikelnummer, Einheit (z. B. Stück, Dose, VPE), optional Barcode, Kategorie, Mindest- und Zielbestand.</td></tr>
+  <tr><td>Lagerplatz</td><td>Ein Ort mit Code und Bezeichnung, z. B. „Keller – Vorratsregal, Links“. Ein Lagerplatz kann als „voll“ markiert werden.</td></tr>
+  <tr><td>Charge / MHD</td><td>Ware desselben Artikels mit demselben Mindesthaltbarkeitsdatum an einem Lagerplatz. Ware ohne Datum wird als „Ohne MHD“ geführt.</td></tr>
+  <tr><td>Buchung</td><td>Jede Bestandsänderung: Wareneingang, Entnahme, Umlagerung, Inventurkorrektur, Storno. Buchungen werden nie gelöscht.</td></tr>
+  <tr><td>Bestand</td><td>Wird immer aus allen Buchungen berechnet – er kann deshalb nicht „verrutschen“.</td></tr>
+  <tr><td>Mindestbestand</td><td>Ab dieser Menge gilt ein Artikel als „niedriger Bestand“.</td></tr>
+  <tr><td>Zielbestand</td><td>Auf diese Menge wird beim Einkaufen aufgefüllt (Nachkaufbedarf = Zielbestand − Bestand).</td></tr>
+  <tr><td>Heimserver</td><td>Kleines Programm auf dem PC, das die App im WLAN bereitstellt und die Geräte abgleicht.</td></tr>
+</table>
+
+<h3 id="k1-3">1.3 Datenschutz und Unabhängigkeit</h3>
+<p>Alle Daten liegen auf deinen Geräten und auf deinem PC. Es gibt keinen Anbieter, kein Konto und keine Cloud. Die App funktioniert vollständig offline; eine Verbindung zum Heimserver wird nur zum Abgleichen gebraucht. Auch die Barcode-Erkennung läuft auf dem Gerät selbst.</p>
+<div class="note"><b>Hinweis:</b> Der PC muss nicht dauernd laufen. Jedes Gerät arbeitet allein weiter und gleicht seine Buchungen ab, sobald der Heimserver wieder erreichbar ist.</div>
+
+<!-- ===================================================================== -->
+<h2 id="k2">2 Bedienung im Überblick</h2>
+
+<h3 id="k2-1">2.1 Kopfbereich und Kennzahlen</h3>
+<figure class="phone"><img src="bilder/kopfbereich.jpg" alt="Kopfbereich" /><figcaption>Abb. 1 – Kopfbereich mit Kennzahlen, Hinweiszeile und Reitern (Handy)</figcaption></figure>
+<p>Ganz oben stehen das Logo, der Umschalter <b>Hell/Dunkel</b> und die Umschaltung <b>Lesen/Schreiben</b>. Darunter vier Kacheln:</p>
+<table class="grid">
+  <tr><th>Kachel</th><th>Bedeutung</th></tr>
+  <tr><td>Letzter Abgleich</td><td>Wann dieses Gerät zuletzt erfolgreich mit dem Heimserver abgeglichen hat („heute 17:44“, „gestern …“ oder Datum).</td></tr>
+  <tr><td>Artikel</td><td>Anzahl der angelegten Artikel.</td></tr>
+  <tr><td>Niedrige Bestände</td><td>Artikel, deren Bestand den Mindestbestand erreicht oder unterschritten hat (nur Artikel mit Mindestbestand über 0). <b>Antippen öffnet den Reiter „Kaufen“.</b></td></tr>
+  <tr><td>Bestand gesamt</td><td>Summe aller eingelagerten Mengen und Zahl der Artikel mit Bestand. Am PC zeigt das Darüberfahren mit der Maus die Aufteilung je Einheit.</td></tr>
+</table>
+<p>Die <b>Hinweiszeile</b> darunter meldet das Ergebnis der letzten Aktion („Wareneingang gebucht …“) oder was als Nächstes zu tun ist. Darunter liegen die acht <b>Reiter</b>: Bestand, Stammdaten, Umlagern, MHD, Inventur, Historie &amp; Analyse, Kaufen, Synchronisieren. Halb ausgefüllte Eingaben bleiben erhalten, wenn man zwischen den Reitern wechselt.</p>
+<p>In der Fußzeile stehen der Verbindungsstatus (Online/Offline), die Versionsnummer, der Link zu diesem <b>Handbuch</b> und der Knopf <b>Neu laden</b> (liest die Daten des Geräts neu ein).</p>
+
+<h3 id="k2-2">2.2 Lesemodus und Schreibmodus</h3>
+<figure class="narrow"><img src="bilder/modus-lesen.jpg" alt="Lesen und Schreiben" /><figcaption>Abb. 2 – Umschaltung zwischen Lesen und Schreiben</figcaption></figure>
+<p>Im <b>Lesemodus</b> lassen sich alle Daten ansehen, aber nicht ändern – praktisch, um nichts versehentlich zu buchen. Zum Buchen, Anlegen und Ändern oben auf <b>Schreiben</b> tippen. Der Modus gilt je Gerät und bleibt nach einem Neustart erhalten. Abgleichen, die Kaufliste abhaken und eine Sicherung speichern geht in beiden Modi.</p>
+
+<h3 id="k2-3">2.3 Hell und Dunkel, Handy und Desktop</h3>
+<p>Mit <b>Dunkel</b> bzw. <b>Hell</b> oben rechts wechselt die Darstellung; die Wahl wird je Gerät gespeichert. Auf dem Handy stehen Kacheln und Felder untereinander, am PC nebeneinander.</p>
+<figure class="phone"><img src="bilder/dunkelmodus.jpg" alt="Dunkelmodus" /><figcaption>Abb. 3 – Dunkelmodus</figcaption></figure>
+<figure class="wide"><img src="bilder/desktop.jpg" alt="Desktop-Ansicht" /><figcaption>Abb. 4 – Desktop-App am PC</figcaption></figure>
+
+<!-- ===================================================================== -->
+<h2 id="k3">3 Bestand</h2>
+
+<h3 id="k3-1">3.1 Bestandsliste, Suche und Filter</h3>
+<figure class="phone"><img src="bilder/bestand.jpg" alt="Bestand" /><figcaption>Abb. 5 – Reiter Bestand</figcaption></figure>
+<p>Die Liste zeigt jeden Artikel mit Gesamtmenge, Mindest- und Zielbestand, Kategorie und – je Lagerplatz – die Mengen „Ohne MHD“ und je MHD-Charge. Standardmäßig erscheinen nur Artikel, die irgendwo Bestand haben.</p>
+<figure class="narrow"><img src="bilder/bestand-filter.jpg" alt="Filter" /><figcaption>Abb. 6 – Suche und Filter</figcaption></figure>
+<ul>
+  <li><b>Suche</b>: nach Name, Artikelnummer oder Barcode (auch mit einem USB-Handscanner).</li>
+  <li><b>Kategorie</b>: eine Kategorie oder „Ohne Kategorie“.</li>
+  <li><b>Lagerplatz</b>: einen oder mehrere Lagerplätze ankreuzen; „Ohne Lagerplatz“ zeigt Artikel ohne Bestand.</li>
+  <li><b>Gespeicherte Filter</b>: Die aktuelle Kombination unter einem Namen speichern und später wieder auswählen; „Filter zurücksetzen“ zeigt wieder alles. Gespeicherte Filter gelten je Gerät.</li>
+</ul>
+<div class="warn"><b>„Bestand widersprüchlich“:</b> Diese Meldung erscheint, wenn eine Charge rechnerisch unter null liegt – etwa weil zwei Geräte offline gleichzeitig dieselbe Ware entnommen haben. Abhilfe: den Lagerplatz im Reiter <b>Inventur</b> zählen (Kapitel 9).</div>
+
+<h3 id="k3-2">3.2 Einlagern</h3>
+<figure class="narrow"><img src="bilder/buchung-einlagern.jpg" alt="Einlagern" /><figcaption>Abb. 7 – Einlagern eines einzelnen Artikels</figcaption></figure>
+<ol>
+  <li>Beim Artikel auf <b>Einlagern</b> tippen (oder oben auf <b>Einlagern</b> und den Artikel auswählen).</li>
+  <li><b>Lagerplatz</b> prüfen: Vorgeschlagen ist ein Platz, an dem der Artikel schon liegt. Als voll markierte Plätze sind nicht möglich.</li>
+  <li><b>Menge</b> eingeben – Komma oder Punkt, z. B. „0,5“.</li>
+  <li>Optional <b>MHD</b> und eine <b>Notiz</b> eintragen.</li>
+  <li><b>Wareneingang buchen</b>. Eine Bestätigung fasst die Buchung zusammen.</li>
+</ol>
+<div class="tip"><b>Tipp:</b> Für mehrere Artikel nach dem Einkauf ist der Dialog <b>Wareneingang</b> (Kapitel 5) schneller.</div>
+
+<h3 id="k3-3">3.3 Entnehmen</h3>
+<figure class="narrow"><img src="bilder/buchung-entnehmen.jpg" alt="Entnehmen" /><figcaption>Abb. 8 – Entnehmen mit Auswahl der MHD-Charge</figcaption></figure>
+<ol>
+  <li>Beim Artikel auf <b>Entnehmen</b> tippen.</li>
+  <li>Lagerplatz wählen – liegt der Artikel nur an einem Platz, ist er vorausgewählt.</li>
+  <li><b>MHD-Charge</b> wählen: Vorgeschlagen wird die Charge, die zuerst abläuft. Ware ohne Datum ausdrücklich mit „Ohne MHD“ wählen.</li>
+  <li>Menge eingeben und <b>Entnahme buchen</b>.</li>
+</ol>
+<p>Mehr als vorhanden kann nicht entnommen werden; die App nennt die verfügbare Menge.</p>
+<figure class="narrow"><img src="bilder/buchung-ergebnis.jpg" alt="Buchungsbestätigung" /><figcaption>Abb. 9 – Bestätigung einer Buchung</figcaption></figure>
+
+<h3 id="k3-4">3.4 Zuletzt gebucht</h3>
+<figure class="narrow"><img src="bilder/zuletzt-gebucht.jpg" alt="Zuletzt gebucht" /><figcaption>Abb. 10 – Die fünf zuletzt gebuchten Artikel</figcaption></figure>
+<p>Im Schreibmodus stehen oben im Bestand die fünf zuletzt eingelagerten oder entnommenen Artikel – mit je einem Knopf zum Einlagern (Pfeil nach unten) und Entnehmen (Pfeil nach oben). Die Leiste ist ausgeblendet, solange gesucht oder nach Kategorie gefiltert wird.</p>
+
+<!-- ===================================================================== -->
+<h2 id="k4">4 Scannen</h2>
+<p>Die App liest mit der Kamera <b>EAN-13, EAN-8, UPC-A</b> (Produkt-Barcodes) und <b>Code 128</b> (Lagerplatz-Etiketten der App). Die Erkennung läuft offline auf dem Gerät. Beim ersten Scannen fragt das iPhone/iPad einmal nach der Kamera-Erlaubnis.</p>
+<h4>Im Bestand</h4>
+<ol>
+  <li>Oben auf <b>Scannen</b> tippen und den Barcode quer ins Bild halten (etwa eine Handbreit Abstand, roter Strich in der Mitte).</li>
+  <li><b>Bekannter Artikel:</b> Es erscheinen der Artikel mit Bestand und die Knöpfe <b>Einlagern</b> / <b>Entnehmen</b>.</li>
+  <li><b>Unbekannter Barcode – „Anlernen“:</b> Die App fragt „Welcher Artikel ist das?“. Artikel suchen, antippen, <b>Barcode … zuordnen</b>. Ab dann genügt ein Scan.</li>
+  <li><b>Lagerplatz-Etikett:</b> Die Bestandsliste zeigt nur noch diesen Lagerplatz.</li>
+</ol>
+<figure class="phone"><img src="bilder/scan-anlernen.jpg" alt="Barcode anlernen" /><figcaption>Abb. 11 – Unbekannten Barcode einem Artikel zuordnen</figcaption></figure>
+<figure class="phone"><img src="bilder/scan-aktion.jpg" alt="Nach dem Scan" /><figcaption>Abb. 12 – Nach dem Scan: Einlagern oder Entnehmen</figcaption></figure>
+<h4>In der Inventur</h4>
+<p>Erst das Etikett des Lagerplatzes scannen (<b>Lagerplatz-Etikett scannen</b>), dann die Artikel – die App zeigt jeweils die passenden Zeilen zum Zählen.</p>
+<div class="tip"><b>Tipps:</b> Bei wenig Licht den Knopf <b>Licht</b> nutzen (falls das Gerät eine Taschenlampe hat). Ist ein Barcode beschädigt, die Zahlen unten im Scan-Fenster von Hand eingeben. Ein USB-Handscanner funktioniert überall, wo man tippen kann.</div>
+<div class="note"><b>Hinweis:</b> Am Linux-PC hängt die Kamera-Unterstützung der Desktop-App vom System ab. Gescannt wird vor allem mit iPhone und iPad.</div>
+
+<!-- ===================================================================== -->
+<h2 id="k5">5 Wareneingang erfassen</h2>
+<p>Nach dem Einkauf werden alle Artikel in einem Dialog gesammelt, geprüft und dann <b>in einem Schritt gebucht</b>. Aufruf: <b>Bestand → Wareneingang</b> oder im Reiter <b>Kaufen → Einkauf einlagern</b> (Schreibmodus nötig).</p>
+
+<h3 id="k5-1">5.1 Artikel sammeln</h3>
+<table class="grid">
+  <tr><th>Knopf</th><th>Funktion</th></tr>
+  <tr><td>Scannen</td><td>Barcodes der Reihe nach scannen. Mit „Nach jedem Scan gleich weiter scannen“ öffnet sich der Scanner nach jedem Treffer erneut. Unbekannte Barcodes werden angelernt (Kapitel 4). Ein Lagerplatz-Etikett setzt den Platz für alle Positionen, die noch keinen haben.</td></tr>
+  <tr><td>Artikel suchen</td><td>Name, Artikelnummer oder Barcode eingeben und den Treffer antippen.</td></tr>
+  <tr><td>Beleg einfügen</td><td>Text eines Kassenzettels oder Lieferscheins einfügen und auswerten (5.2).</td></tr>
+  <tr><td>Aus Kaufliste</td><td>Übernimmt alle in der Kaufliste abgehakten Artikel mit ihrer Menge (nur sichtbar, wenn etwas abgehakt ist).</td></tr>
+</table>
+<p>Wird derselbe Artikel mehrfach erfasst, erhöht sich die Menge der vorhandenen Position. Der Entwurf bleibt auf dem Gerät erhalten, auch wenn der Dialog geschlossen wird – <b>Verwerfen</b> löscht ihn.</p>
+
+<h3 id="k5-2">5.2 Beleg einfügen</h3>
+<figure class="phone"><img src="bilder/wareneingang-beleg.jpg" alt="Beleg einfügen" /><figcaption>Abb. 13 – Text eines Kassenzettels eingefügt</figcaption></figure>
+<h4>Text vom Kassenzettel (iPhone/iPad)</h4>
+<ol>
+  <li>Kassenzettel mit der Kamera fotografieren.</li>
+  <li>Foto in der Fotos-App öffnen, auf den Text gedrückt halten → <b>Alles auswählen</b> → <b>Kopieren</b> (Live Text, läuft auf dem Gerät).</li>
+  <li>In der App <b>Beleg einfügen</b> → in das Feld tippen → <b>Einsetzen</b> → <b>Beleg auswerten</b>.</li>
+</ol>
+<h4>Lieferschein oder Rechnung als PDF</h4>
+<p>PDF öffnen, den Text der Positionen markieren und kopieren, dann wie oben einfügen und auswerten.</p>
+<h4>Was die App aus dem Beleg liest</h4>
+<ul>
+  <li>Positionen mit Bezeichnung und Menge, auch Mengenzeilen wie „2 Stk x 0,99“ und vorangestellte Mengen wie „3 x Batterien“.</li>
+  <li>Gewichte wie „0,512 kg x 1,99 EUR/kg“ – bei Artikeln mit der Einheit kg wird das Gewicht übernommen, sonst 1 Packung.</li>
+  <li>Übersprungen werden Summe, Pfand/Leergut, Rabatte, Steuer, Zahlungsart, Adresse, Datum und ähnliche Zeilen. Gleiche Positionen werden zusammengezählt.</li>
+</ul>
+<figure class="phone"><img src="bilder/wareneingang-zuordnen.jpg" alt="Belegzeilen zuordnen" /><figcaption>Abb. 14 – Belegzeilen zuordnen</figcaption></figure>
+<h4>Belegzeilen zuordnen und merken</h4>
+<p>Kassenzettel kürzen ab („JA! H-MILCH 1,5%“). Unbekannte Zeilen erscheinen unter <b>Belegzeilen zuordnen</b> – meist mit einem passenden Vorschlag:</p>
+<ul>
+  <li><b>Übernehmen</b>: Die Zeile wird als Position mit dem gewählten Artikel aufgenommen.</li>
+  <li><b>Ignorieren</b>: Die Zeile wird übersprungen (z. B. Tragetasche).</li>
+  <li><b>merken</b> (angehakt lassen): Die App erkennt die Zeile beim nächsten Beleg selbst – auch auf allen anderen Geräten, denn die Zuordnungen werden über den Heimserver abgeglichen.</li>
+</ul>
+<p>Gebucht werden kann erst, wenn keine Belegzeile mehr offen ist.</p>
+
+<h3 id="k5-3">5.3 Lagerplatz, MHD und Buchen</h3>
+<figure class="phone"><img src="bilder/wareneingang-positionen.jpg" alt="Positionen" /><figcaption>Abb. 15 – Positionen mit Lagerplatz und MHD</figcaption></figure>
+<ul>
+  <li><b>Lagerplatz:</b> Liegt der Artikel schon irgendwo, ist dieser Platz vorgeschlagen („Zulagerung“, in der Auswahl steht „liegt hier: …“). Sonst wird der Platz des letzten Wareneingangs vorgeschlagen. Hat der Artikel noch keinen Platz, muss einer gewählt werden. Volle Plätze sind gesperrt.</li>
+  <li><b>MHD:</b> Pflichtfeld (mit *) bei Artikeln, die ein MHD haben (Stammdaten-Häkchen „Artikel hat ein MHD“; ohne Häkchen erkennt die App es an bisherigen Buchungen mit MHD). Bei anderen Artikeln ist das MHD freiwillig.</li>
+  <li><b>Packung mit anderem MHD abteilen:</b> Teilt eine Position, wenn Packungen verschiedene Daten haben.</li>
+  <li>Jede Position zeigt „Bereit“ oder, was noch fehlt. <b>Wareneingang buchen</b> wird aktiv, sobald alles vollständig ist.</li>
+  <li>Kamen Artikel aus der Kaufliste, werden sie nach dem Buchen von der Kaufliste entfernt (abwählbar).</li>
+</ul>
+<figure class="narrow"><img src="bilder/wareneingang-ergebnis.jpg" alt="Ergebnis" /><figcaption>Abb. 16 – Zusammenfassung nach dem Buchen</figcaption></figure>
+
+<!-- ===================================================================== -->
+<h2 id="k6">6 Stammdaten</h2>
+
+<h3 id="k6-1">6.1 Artikel</h3>
+<figure class="phone"><img src="bilder/stammdaten-artikel.jpg" alt="Artikelverwaltung" /><figcaption>Abb. 17 – Artikelverwaltung</figcaption></figure>
+<p>Unter <b>Stammdaten → Artikel</b> werden Artikel angelegt (<b>Artikel anlegen</b>), bearbeitet (Stift) und gelöscht (Papierkorb). Felder:</p>
+<table class="grid">
+  <tr><th>Feld</th><th>Hinweis</th></tr>
+  <tr><td>Artikelname</td><td>Pflicht.</td></tr>
+  <tr><td>Artikelbeschreibung</td><td>Optional: Details, Größe, Marke, Verwendung.</td></tr>
+  <tr><td>Kategorie</td><td>„Automatisch erkennen“ ordnet anhand des Namens einer vorhandenen Kategorie zu; „Ohne Kategorie“ ist möglich.</td></tr>
+  <tr><td>Material / Verpackung, Bildmotiv</td><td>Bestimmen das kleine Artikelbild. „Automatisch“ wählt passend zum Namen.</td></tr>
+  <tr><td>Artikelnummer</td><td>Pflicht, eindeutig.</td></tr>
+  <tr><td>Einheit</td><td>Z. B. Stück, Dose, VPE, kg.</td></tr>
+  <tr><td>Barcode</td><td>Optional, eindeutig. Wird auch beim Scannen angelernt.</td></tr>
+  <tr><td>Mindest- / Zielbestand</td><td>Zahlen ab 0, Komma erlaubt. Siehe Kapitel 10.2 für Vorschläge aus dem Verbrauch.</td></tr>
+  <tr><td>Artikel hat ein MHD</td><td>Macht das MHD beim Wareneingang zur Pflicht.</td></tr>
+</table>
+<figure class="phone"><img src="bilder/artikel-bearbeiten.jpg" alt="Artikel bearbeiten" /><figcaption>Abb. 18 – Artikel bearbeiten</figcaption></figure>
+<p>Unter jedem Artikel steht, wann und von wem er zuletzt geändert wurde. <b>Löschen</b> ist nur möglich, solange keine Buchungen auf den Artikel verweisen – damit Historie und MHD-Zuordnungen erhalten bleiben. Nicht mehr genutzte Artikel stattdessen umbenennen oder Mindest-/Zielbestand auf 0 setzen.</p>
+
+<h3 id="k6-2">6.2 Kategorien</h3>
+<p>Unter <b>Artikelkategorien</b> lassen sich Kategorien anlegen, umbenennen und löschen. Beim Umbenennen werden alle Artikel mitgeändert; beim Löschen bleiben die Artikel erhalten und stehen danach unter „Ohne Kategorie“.</p>
+
+<h3 id="k6-3">6.3 Lagerplätze</h3>
+<figure class="phone"><img src="bilder/stammdaten-lagerplaetze.jpg" alt="Lagerplätze" /><figcaption>Abb. 19 – Lagerplätze</figcaption></figure>
+<p>Ein Lagerplatz hat einen <b>Code</b> (z. B. „Keller“) und eine <b>Bezeichnung</b> (z. B. „Vorratsregal, Links“). Ist ein Platz <b>voll</b>, das Häkchen „Lagerplatz ist voll“ setzen – dann wird dort nicht mehr eingelagert oder hin umgelagert. Löschen geht nur, solange keine Buchungen auf den Platz verweisen.</p>
+
+<h3 id="k6-4">6.4 Lagerplatz-Etiketten</h3>
+<figure class="narrow"><img src="bilder/etiketten.jpg" alt="Etiketten" /><figcaption>Abb. 20 – Etiketten auswählen und drucken</figcaption></figure>
+<ol>
+  <li><b>Stammdaten → Lagerplätze → Etiketten</b>.</li>
+  <li>Lagerplätze anhaken (alle oder einzelne), Vorschau prüfen.</li>
+  <li><b>… Etiketten drucken</b> – die Etiketten werden zweispaltig schwarz auf weiß gedruckt.</li>
+  <li>Ausschneiden und an Regal oder Fach kleben.</li>
+</ol>
+<p>Jedes Etikett trägt Code und Bezeichnung sowie einen Strichcode „MBL …“ mit einer eindeutigen Kennung des Platzes – auch wenn mehrere Plätze denselben Code haben (z. B. fünfmal „Keller“).</p>
+
+<!-- ===================================================================== -->
+<h2 id="k7">7 Umlagern</h2>
+<figure class="phone"><img src="bilder/umlagern.jpg" alt="Umlagern" /><figcaption>Abb. 21 – Umlagerung</figcaption></figure>
+<p>Verschiebt Ware von einem Lagerplatz zu einem anderen, ohne den Gesamtbestand zu ändern.</p>
+<ol>
+  <li><b>Artikel</b> wählen.</li>
+  <li><b>Von Lagerplatz</b> (nur Plätze mit Bestand) und <b>Nach Lagerplatz</b> wählen – sie müssen verschieden sein; volle Plätze sind als Ziel gesperrt.</li>
+  <li><b>MHD / Charge</b> wählen oder „Ohne MHD“.</li>
+  <li><b>Menge</b> eingeben und <b>Umlagerung buchen</b>.</li>
+</ol>
+<p>Es entstehen zwei zusammengehörige Buchungen (Abgang und Zugang), das MHD wird mitgenommen.</p>
+
+<!-- ===================================================================== -->
+<h2 id="k8">8 MHD-Übersicht</h2>
+<figure class="phone"><img src="bilder/mhd.jpg" alt="MHD-Übersicht" /><figcaption>Abb. 22 – MHD-Übersicht</figcaption></figure>
+<p>Alle Chargen mit Restbestand, sortiert nach Ablaufdatum, mit Lagerplatz und Restmenge:</p>
+<ul>
+  <li><b>Abgelaufen</b> (rot) – seit wie vielen Tagen.</li>
+  <li><b>Bald fällig</b> – läuft in 30 Tagen oder früher ab.</li>
+  <li><b>In Ordnung</b>.</li>
+</ul>
+<h4>Zahl am App-Symbol (iPhone/iPad)</h4>
+<p>Die Zahl der Chargen, die in 30 Tagen oder früher ablaufen, kann als roter Punkt am App-Symbol auf dem Home-Bildschirm erscheinen. Einschalten: im Reiter MHD auf <b>Einschalten</b> tippen und Mitteilungen erlauben (ab iOS 16.4, App vom Home-Bildschirm gestartet). Die Zahl wird aktualisiert, wenn die App geöffnet ist; es wird nichts ins Internet gesendet. Ausschalten: <b>Einstellungen → Mitteilungen → MB Logistics</b>.</p>
+
+<!-- ===================================================================== -->
+<h2 id="k9">9 Inventur</h2>
+<figure class="phone"><img src="bilder/inventur.jpg" alt="Inventur" /><figcaption>Abb. 23 – Inventur mit Zählung und neuer Charge</figcaption></figure>
+<p>Bei der Inventur wird der tatsächliche Bestand eines Lagerplatzes gezählt; Abweichungen werden als nachvollziehbare Korrekturbuchungen gebucht.</p>
+<ol>
+  <li><b>Lagerplatz auswählen</b> – oder <b>Lagerplatz-Etikett scannen</b>.</li>
+  <li>Artikel suchen (Name, Artikelnummer, Barcode) oder <b>Scannen</b>.</li>
+  <li>Je Zeile die <b>Ist-Menge</b> eintragen: „Ohne MHD“ und jede MHD-Charge getrennt. Leere Felder bleiben unverändert, <b>0</b> zählt als bewusst gezählter Nullbestand. Die Differenz zum Soll wird sofort angezeigt.</li>
+  <li><b>Neue Charge mit MHD</b>: Für gefundene Ware mit einem Datum, das hier noch nicht geführt wird – MHD und Menge eintragen.</li>
+  <li><b>Inventur abschließen</b> und bestätigen.</li>
+</ol>
+<p>Auch rechnerisch negative Bestände (siehe Hinweis in 3.1) werden durch die Zählung korrigiert. Jede abgeschlossene Inventur erscheint in der Inventurhistorie (Kapitel 10.3).</p>
+
+<!-- ===================================================================== -->
+<h2 id="k10">10 Historie und Analyse</h2>
+
+<h3 id="k10-1">10.1 Historie und Stornieren</h3>
+<figure class="phone"><img src="bilder/historie.jpg" alt="Historie" /><figcaption>Abb. 24 – Bewegungen und letzte Buchungen</figcaption></figure>
+<p>Oben stehen Kennzahlen (Buchungen gesamt, heute, Zugänge, Abgänge), darunter die 100 neuesten Buchungen mit Artikel, Lagerplatz, Art bzw. Notiz, Zeitpunkt und Person.</p>
+<h4>Fehlbuchung stornieren</h4>
+<p>Im Schreibmodus steht neben jeder Buchung der Knopf <b>↶</b>. Stornieren erzeugt eine <b>Gegenbuchung</b>; die ursprüngliche Buchung bleibt sichtbar und wird als „storniert“ markiert. Umlagerungen werden als Ganzes zurückgebucht. Nicht möglich ist ein Storno, wenn der Bestand dadurch negativ würde (z. B. ein Wareneingang, der bereits entnommen wurde) – dann den Lagerplatz per Inventur zählen.</p>
+<figure class="narrow"><img src="bilder/storno-frage.jpg" alt="Storno" /><figcaption>Abb. 25 – Rückfrage beim Stornieren</figcaption></figure>
+
+<h3 id="k10-2">10.2 Verbrauchsanalyse und Mindestbestand</h3>
+<figure class="phone"><img src="bilder/analyse-verbrauch.jpg" alt="Verbrauchsanalyse" /><figcaption>Abb. 26 – Verbrauch je Woche mit Vorschlägen für den Mindestbestand</figcaption></figure>
+<p>Unter <b>Historie &amp; Analyse → Analyse</b> steht oben die Verbrauchsanalyse. Als Verbrauch zählen nur Entnahmen; stornierte Entnahmen, Umlagerungen und Inventurkorrekturen zählen nicht.</p>
+<ul>
+  <li><b>Wochen / Monate</b> umschalten; Zeitraum: letzte 8, 12 oder 26 Wochen bzw. 3, 6 oder 12 Monate; nach Kategorie filtern.</li>
+  <li>Das <b>Diagramm</b> zeigt die Zahl der Entnahmen je Zeitraum. Einen Artikel in der Liste antippen zeigt dessen Mengen.</li>
+  <li><b>Meistverbraucht</b>: Rangliste mit Anzahl der Entnahmen, Menge, <b>Ø</b> (Durchschnitt je Woche bzw. Monat) und Trend (↑ steigend, → gleich, ↓ fallend).</li>
+</ul>
+<figure class="narrow"><img src="bilder/analyse-verbrauch-artikel.jpg" alt="Verlauf eines Artikels" /><figcaption>Abb. 27 – Verlauf eines einzelnen Artikels</figcaption></figure>
+<h4>Mindestbestand anpassen</h4>
+<p><b>Vorschlag = durchschnittlicher Wochenverbrauch × „Mindestbestand reicht für“</b> (1 bis 8 Wochen, Standard 2), aufgerundet. Neue Artikel werden nur über die Zeit gerechnet, seit es sie gibt.</p>
+<ul>
+  <li>Je Artikel <b>anheben</b> oder <b>senken</b>, oder <b>Alle Vorschläge übernehmen</b> – jeweils mit Rückfrage.</li>
+  <li>Liegt der Zielbestand unter dem neuen Mindestbestand, wird er mit angehoben.</li>
+  <li>Ein Vorschlag erscheint erst ab 3 Entnahmen über mindestens 2 Wochen („zu wenig Daten“).</li>
+  <li>Artikel mit Mindestbestand, aber ohne Entnahme im Zeitraum stehen gesondert und werden nur einzeln („auf 0 senken“) geändert – sie könnten saisonal oder Reserve sein.</li>
+</ul>
+<div class="tip"><b>Tipp:</b> Die Vorschläge werden mit jeder Woche Buchungen genauer. Am Anfang lieber einzelne Artikel anpassen.</div>
+
+<h3 id="k10-3">10.3 Bestand nach Kategorie und Lagerplatzanalyse</h3>
+<figure class="phone"><img src="bilder/analyse-kategorien.jpg" alt="Bestand nach Kategorie" /><figcaption>Abb. 28 – Bestand nach Artikelkategorie</figcaption></figure>
+<ul>
+  <li><b>Bestand nach Artikelkategorie</b>: Kreisdiagramm und Anteile je Kategorie, filterbar nach Kategorie und Lagerplatz; Mengen verschiedener Einheiten werden je Einheit ausgewiesen.</li>
+  <li><b>Lagerplatzanalyse</b>: belegte, freie und als voll markierte Lagerplätze, Auslastung, Platzverteilung und Lagerplatzdetails.</li>
+  <li><b>Inventurauswertung / Inventurhistorie</b>: gezählte Lagerplätze, Inventuren mit und ohne Differenz, alle abgeschlossenen Inventurvorgänge.</li>
+</ul>
+<p>Jeder Bereich lässt sich mit + / − auf- und zuklappen.</p>
+
+<!-- ===================================================================== -->
+<h2 id="k11">11 Kaufen</h2>
+<figure class="phone"><img src="bilder/kaufen.jpg" alt="Kaufliste" /><figcaption>Abb. 29 – Kaufliste</figcaption></figure>
+<h4>Kaufliste</h4>
+<ul>
+  <li><b>Kaufliste erstellen / aktualisieren</b> übernimmt alle Artikel mit Nachkaufbedarf und deren Mengen. Bereits abgehakte Einträge bleiben abgehakt.</li>
+  <li><b>Abhaken</b> im Laden, <b>Menge</b> anpassen (Komma erlaubt), Eintrag mit <b>×</b> entfernen, <b>Alle abhaken</b> / <b>Alle zurücksetzen</b>.</li>
+  <li>Die Kaufliste ist <b>gemeinsam</b>: Sie wird mit allen Geräten abgeglichen und funktioniert auch im Lesemodus. Abhaken verändert den Lagerbestand nicht.</li>
+  <li><b>Als Text</b> oder <b>als Tabelle (CSV)</b> exportieren, z. B. zum Versenden.</li>
+  <li><b>Einkauf einlagern</b> (sobald etwas abgehakt ist): öffnet den Wareneingang mit den abgehakten Artikeln (Kapitel 5).</li>
+</ul>
+<figure class="phone"><img src="bilder/kaufen-nachkaufbedarf.jpg" alt="Nachkaufbedarf" /><figcaption>Abb. 30 – Nachkaufbedarf, aufgeklappt</figcaption></figure>
+<h4>Nachkaufbedarf</h4>
+<p>Unter der Kaufliste steht – auf- und zuklappbar – der <b>Nachkaufbedarf</b>: alle Artikel unter ihrem Zielbestand mit der Menge „Zu kaufen“ (Zielbestand − Bestand). Artikel, die ihren Mindestbestand erreicht haben, sind mit „Mindestbestand erreicht“ markiert. Ob der Bereich offen oder zu ist, merkt sich jedes Gerät.</p>
+<div class="note"><b>Warum stimmen „Niedrige Bestände“ und Nachkaufbedarf nicht immer überein?</b> Die Kachel zählt Artikel, die ihren <i>Mindest</i>bestand erreicht haben; der Nachkaufbedarf listet Artikel unter ihrem <i>Ziel</i>bestand. Liegt ein Artikel genau auf dem Mindestbestand und Mindest- und Zielbestand sind gleich, ist er „niedrig“, muss aber nicht gekauft werden.</div>
+
+<!-- ===================================================================== -->
+<h2 id="k12">12 Synchronisieren und Heimserver</h2>
+
+<h3 id="k12-1">12.1 So funktioniert der Abgleich</h3>
+<figure class="narrow"><img src="bilder/sync-heimserver.jpg" alt="WLAN-Synchronisation" /><figcaption>Abb. 31 – WLAN-Synchronisation</figcaption></figure>
+<p>Jedes Gerät speichert alle Daten selbst. Beim Abgleich sendet es seine Änderungen an den Heimserver und übernimmt die der anderen Geräte.</p>
+<ul>
+  <li><b>Heimserver-Adresse</b> und <b>Sync-Schlüssel</b> einmal eintragen, dann <b>Jetzt synchronisieren</b>. iPhone/iPad: Adresse <code>https://&lt;PC-Name&gt;.local:8443</code>; Desktop-App: <code>http://127.0.0.1:8080</code> (vorbelegt).</li>
+  <li><b>Automatisch synchronisieren</b>: gleicht regelmäßig ab, solange der Heimserver erreichbar ist (in der Desktop-App alle 2 Minuten).</li>
+  <li><b>Bedienername</b>: wird bei Buchungen und Änderungen festgehalten und als Gerätename angezeigt.</li>
+  <li><b>Regeln</b>: Buchungen aller Geräte werden zusammengeführt – keine geht verloren. Ändern zwei Geräte denselben Artikel oder Lagerplatz, gilt die jüngere Änderung. Artikel und Plätze mit Buchungen werden nicht gelöscht.</li>
+  <li><b>Nicht übernommene Änderungen</b>: Wurde eine Änderung dieses Geräts nicht übernommen, steht unter Synchronisieren welcher Eintrag, warum und was jetzt gilt („Deine Fassung: …“). <b>Liste leeren</b> entfernt die Meldungen.</li>
+  <li>Der Heimserver prüft jeden eingehenden Datensatz und weist fehlerhafte ab.</li>
+</ul>
+<div class="warn"><b>Sync-Schlüssel:</b> Nur an Personen weitergeben, die buchen sollen. Neuer Schlüssel: am PC <code>./einrichten.sh --neuer-schluessel</code>.</div>
+
+<h3 id="k12-2">12.2 Sicherungen</h3>
+<figure class="narrow"><img src="bilder/sicherung-laden.jpg" alt="Sicherung" /><figcaption>Abb. 32 – Sicherung als Datei</figcaption></figure>
+<ul>
+  <li><b>Automatisch</b>: Der Heimserver legt bei jedem Abgleich eine Tagessicherung an und behält die letzten 30 Tage (<code>daten/sicherungen/</code>).</li>
+  <li><b>Sicherung speichern</b>: Alle Daten dieses Geräts als JSON-Datei (iPhone/iPad: „In Dateien sichern“). Geht auch im Lesemodus.</li>
+  <li><b>Sicherung laden</b> (Schreibmodus): Die Datei wird geprüft und angezeigt. <b>Einspielen</b> ergänzt alles, was auf dem Gerät fehlt, und ersetzt nur Älteres – es geht nichts verloren. <b>Gerät ersetzen</b> ersetzt bewusst alle Daten des Geräts durch die Sicherung.</li>
+  <li><b>Selbstheilung</b>: Ist die Datei des Heimservers beschädigt (z. B. Stromausfall), lädt er beim Start den vorherigen Stand bzw. die neueste Tagessicherung; die Geräte senden danach automatisch alles, was fehlt.</li>
+</ul>
+
+<h3 id="k12-3">12.3 Heimserver am PC</h3>
+<p>Der Heimserver liegt im Ordner <code>~/Dokumente/MB-Logistics-Heimserver</code> und startet automatisch mit der Anmeldung am PC.</p>
+<table class="grid">
+  <tr><th>Befehl (im Heimserver-Ordner)</th><th>Wirkung</th></tr>
+  <tr><td><code>./einrichten.sh --info</code></td><td>Adressen, Sync-Schlüssel, Zertifikat-Fingerabdruck und alle Geräte mit letztem Abgleich (Hinweis bei Geräten, die seit 14 Tagen nicht abgeglichen haben).</td></tr>
+  <tr><td><code>./einrichten.sh --neuer-schluessel</code></td><td>Neuen Sync-Schlüssel erzeugen.</td></tr>
+  <tr><td><code>journalctl --user -u mb-logistics-heimserver -n 30 --no-pager</code></td><td>Protokoll des Heimservers anzeigen.</td></tr>
+  <tr><td><code>systemctl --user restart mb-logistics-heimserver</code></td><td>Heimserver neu starten.</td></tr>
+</table>
+<p>Auf einem neuen PC richtet der Installer den Heimserver ein (Kapitel 13).</p>
+<h4>Neues iPhone oder iPad einrichten</h4>
+<ol>
+  <li>Im WLAN in Safari <code>http://&lt;PC-Name&gt;.local:8080</code> öffnen und der Anleitung folgen (Zertifikat laden, in den Einstellungen installieren und vertrauen).</li>
+  <li>App öffnen, <b>Teilen → Zum Home-Bildschirm</b>.</li>
+  <li>In der App <b>Synchronisieren</b> → Sync-Schlüssel eingeben → <b>Jetzt synchronisieren</b>.</li>
+</ol>
+<div class="warn"><b>Wichtig:</b> Den Ordner <code>daten/</code> des Heimservers (Lagerdaten und Zertifikatsschlüssel) nicht weitergeben und nicht in eine Cloud laden.</div>
+
+<!-- ===================================================================== -->
+<h2 id="k13">13 Installieren und aktualisieren</h2>
+
+<h3 id="k13-1">13.1 Der Installer</h3>
+<p>Alle Downloads stehen auf der Produktseite <b>https://pr3mutos88.github.io/mb-logistics/</b>. Für den Linux-PC gibt es drei Dateien:</p>
+<table class="grid">
+  <tr><th>Datei</th><th>Inhalt</th></tr>
+  <tr><td><code>MB-Logistics-Komplett.run</code></td><td>Desktop-App und Heimserver (empfohlen, wenn auch iPhone oder iPad genutzt werden)</td></tr>
+  <tr><td><code>MB-Logistics-Heimserver.run</code></td><td>Nur der Heimserver mit der Web-App für iPhone/iPad</td></tr>
+  <tr><td><code>MB-Logistics-Desktop.deb</code></td><td>Nur die Desktop-App: Doppelklick öffnet die Paketverwaltung, oder <code>sudo apt install ./MB-Logistics-Desktop.deb</code></td></tr>
+</table>
+<p>Die beiden <code>.run</code>-Dateien sind Installer – für die Erstinstallation genauso wie für ein Update:</p>
+<ol>
+  <li>Die Datei in einen beliebigen Ordner legen, z. B. in den Projektordner oder „Downloads“.</li>
+  <li><b>Einmalig erlauben, dass sie startet:</b> Rechtsklick → <b>Eigenschaften</b> → <b>Zugriffsrechte</b> → Häkchen bei <b>„Datei als Programm ausführen“</b> (heruntergeladene Dateien sind aus Sicherheitsgründen zunächst gesperrt).</li>
+  <li><b>Doppelklick</b> auf die Datei. Fragt die Dateiverwaltung nach, <b>„Ausführen“</b> wählen.</li>
+  <li>Im Fenster ankreuzen, was gemacht werden soll (normalerweise alles vorausgewählt), und <b>Installieren</b> klicken.</li>
+  <li>Ein Fortschrittsbalken zeigt den aktuellen Schritt. Für die Desktop-App wird einmal das <b>Passwort</b> abgefragt.</li>
+  <li>Zum Schluss fasst ein Fenster zusammen, was installiert wurde. <b>Handbuch öffnen</b> zeigt dieses Handbuch.</li>
+</ol>
+<p>Ohne Doppelklick geht es im Terminal: <code>bash MB-Logistics-Komplett.run</code> (dann muss die Datei nicht freigegeben werden).</p>
+<div class="tip"><b>iPhone/iPad</b> danach: App im WLAN öffnen – oben erscheint <b>Neue Version verfügbar</b>. Auf <b>Jetzt aktualisieren</b> tippen, sobald gerade nichts eingegeben wird; <b>Später</b> arbeitet ungestört weiter.</div>
+
+<h3 id="k13-2">13.2 Was der Installer macht</h3>
+<table class="grid">
+  <tr><th>Aufgabe</th><th>Ablauf</th></tr>
+  <tr><td>Heimserver aktualisieren</td><td>Programmdateien und Web-App werden ersetzt, der Heimserver wird neu gestartet und geprüft. Der Ordner <code>daten/</code> mit Lagerdaten, Sicherungen, Zertifikaten und Sync-Schlüssel bleibt <b>unverändert</b>. Dauert wenige Sekunden.</td></tr>
+  <tr><td>Heimserver neu einrichten</td><td>Gibt es noch keinen Heimserver (neuer PC), legt der Installer ihn in <code>~/Dokumente/MB-Logistics-Heimserver</code> an: Zertifikate, Sync-Schlüssel und Autostart. Das letzte Fenster zeigt Adressen und Sync-Schlüssel für iPhone/iPad (weiter mit Kapitel 12.3).</td></tr>
+  <tr><td>Desktop-App</td><td>Wird als fertiges Paket <code>mb-logistics</code> installiert (Linux Mint 22, Ubuntu 24.04 oder neuer, 64 Bit). Ist dieselbe Version schon installiert, ist die Aufgabe nicht vorausgewählt.</td></tr>
+  <tr><td>Fehlende Programme</td><td>Fehlen Node.js (ab Version 18) oder openssl, bietet der Installer an, sie zu installieren (Passwort und Internetverbindung nötig).</td></tr>
+</table>
+<p>Die Dateien jeder Version liegen in <code>~/.local/share/mb-logistics/versionen/</code> (die letzten zwei werden aufgehoben), das Protokoll in <code>~/.local/state/mb-logistics/installer-&lt;Version&gt;.log</code>. Geht etwas schief, zeigt der Installer die letzten Zeilen des Protokolls – die Lagerdaten bleiben in jedem Fall unverändert.</p>
+<div class="note"><b>Neue App-Symbole</b> übernimmt Linux Mint erst nach einem Neustart des PCs; iPhone/iPad erst, wenn die App vom Home-Bildschirm entfernt und neu hinzugefügt wird (die Daten bleiben erhalten).</div>
+
+<h3 id="k13-3">13.3 Optionen und Deinstallieren</h3>
+<table class="grid">
+  <tr><th>Aufruf im Terminal</th><th>Wirkung</th></tr>
+  <tr><td><code>bash MB-Logistics-Komplett.run --text</code></td><td>Ohne Fenster, alle Schritte im Terminal.</td></tr>
+  <tr><td><code>… --ohne-desktop</code></td><td>Nur den Heimserver (Web-App für iPhone/iPad) aktualisieren.</td></tr>
+  <tr><td><code>… --heimserver=/pfad/zum/ordner</code></td><td>Anderer Heimserver-Ordner (normalerweise wird er automatisch gefunden).</td></tr>
+  <tr><td><code>… --deinstallieren</code></td><td>Desktop-App entfernen und den Autostart des Heimservers beenden. Die Lagerdaten bleiben erhalten.</td></tr>
+  <tr><td><code>… --hilfe</code></td><td>Alle Optionen anzeigen.</td></tr>
+</table>
+<p>Für Entwickler: Die Downloads werden mit <code>npm run installer</code> gebaut. Weitere Befehle: <code>npm run check</code> (Typprüfung und Tests), <code>npm run test:e2e</code> (Browser-Test mit Test-Heimserver), <code>npm run handbuch</code> (dieses Handbuch als PDF), Webversion starten mit <code>npm install</code> und <code>npm run dev</code>. Der bisherige Weg über das Quellcode-Zip und <code>bash neue-version.sh</code> funktioniert weiterhin.</p>
+
+<!-- ===================================================================== -->
+<h2 id="k14">14 Fragen und Lösungen</h2>
+<table class="grid">
+  <tr><th>Problem</th><th>Lösung</th></tr>
+  <tr><td>„Heimserver nicht erreichbar“</td><td>Ist der PC an und das Gerät im selben WLAN? Am PC das Protokoll prüfen (12.3). Weiterarbeiten geht trotzdem – der Abgleich folgt später.</td></tr>
+  <tr><td>„Der Sync-Schlüssel ist falsch“</td><td>Am PC <code>./einrichten.sh --info</code> ausführen und den Schlüssel neu eintragen. Nach 10 Fehlversuchen sperrt der Server das Gerät 15 Minuten.</td></tr>
+  <tr><td>Knöpfe zum Buchen sind grau</td><td>Oben auf <b>Schreiben</b> tippen.</td></tr>
+  <tr><td>„Bestand widersprüchlich“ / „Datenfehler“</td><td>Lagerplatz im Reiter Inventur zählen (Kapitel 9).</td></tr>
+  <tr><td>Barcode wird nicht erkannt</td><td>Barcode quer und mittig halten, Abstand ändern, Licht einschalten, sonst Zahlen von Hand eingeben.</td></tr>
+  <tr><td>Belegzeile falsch gelesen</td><td>Menge in der Position korrigieren oder Zeile ignorieren. Den Belegtext gern an den Entwickler senden, damit die Erkennung verbessert wird.</td></tr>
+  <tr><td>Entwurf im Wareneingang ist weg</td><td>Der Entwurf gilt je Gerät – auf einem anderen Gerät ist er nicht sichtbar.</td></tr>
+  <tr><td>Es erscheint eine Fehlerseite</td><td><b>Neu laden</b>. Die Lagerdaten sind gespeichert. Wiederholt sich der Fehler, <b>Sicherung speichern</b> und die „Technischen Details“ an den Entwickler senden.</td></tr>
+  <tr><td>Installer startet nicht per Doppelklick</td><td>Einmalig „Datei als Programm ausführen“ erlauben (13.1) oder im Terminal <code>bash MB-Logistics-Komplett.run</code> eingeben.</td></tr>
+  <tr><td>Installer meldet einen Fehler</td><td>Die Meldung nennt den Schritt und das Protokoll (<code>~/.local/state/mb-logistics/</code>). Fehlen noch Programme, ist eine Internetverbindung nötig. Die Lagerdaten sind nicht betroffen; den Installer einfach erneut starten.</td></tr>
+  <tr><td>Neue Version erscheint nicht auf dem iPhone</td><td>App im WLAN öffnen und kurz warten; beim Wechsel von Version 2.2 einmal ganz schließen und neu öffnen.</td></tr>
+</table>
+
+<!-- ===================================================================== -->
+<h2 id="k15">15 Versionsgeschichte</h2>
+<table class="grid" id="versionen">
+  <tr><th>Version</th><th>Datum</th><th>Neu und geändert</th></tr>
+  <tr><td>2.8.1</td><td>26.12.2026</td><td>Veröffentlichung auf GitHub mit eigener Produktseite. Desktop-App als fertiges Paket (kein Bauen auf dem PC mehr), drei Linux-Downloads: Desktop, Heimserver, Komplett. Bildschirmfotos im Handbuch mit Beispieldaten.</td></tr>
+  <tr><td>2.8.0</td><td>25.10.2026</td><td>Installer: eine Datei für Erstinstallation und Update mit Fenstern, Fortschrittsanzeige und grafischer Passwortabfrage, schnellerer Bau der Desktop-App, Deinstallieren. Schnellerer Start (Programmteile werden erst bei Bedarf geladen, kleinere Logos) und flüssigere Bedienung bei vielen Buchungen.</td></tr>
+  <tr><td>2.7.1</td><td>24.10.2026</td><td>Benutzerhandbuch in der App (Link „Handbuch“ in der Fußzeile, offline lesbar) und als PDF.</td></tr>
+  <tr><td>2.7.0</td><td>23.10.2026</td><td>Wareneingang erfassen: mehrere Artikel per Scan, Suche, Kaufliste oder Beleg (Kassenzettel per Live Text, PDF-Text) in einem Schritt buchen; gelernte Belegzuordnungen auf allen Geräten; Lagerplatz-Vorschlag; MHD-Pflicht und Stammdaten-Merkmal „Artikel hat ein MHD“. Heimserver 1.5.0.</td></tr>
+  <tr><td>2.6.3</td><td>23.10.2026</td><td>Dunkle App-Symbole, dunkler Startbildschirm, helles Logo im Dunkelmodus.</td></tr>
+  <tr><td>2.6.2</td><td>20.10.2026</td><td>Kaufen: Kaufliste oben, Nachkaufbedarf aufklappbar, Markierung „Mindestbestand erreicht“.</td></tr>
+  <tr><td>2.6.1</td><td>20.10.2026</td><td>Kachel „Bestand gesamt“; „Niedrige Bestände“ öffnet den Reiter Kaufen.</td></tr>
+  <tr><td>2.6.0</td><td>20.10.2026</td><td>Verbrauchsanalyse je Woche/Monat mit Vorschlägen für den Mindestbestand.</td></tr>
+  <tr><td>2.5.0</td><td>20.10.2026</td><td>Barcode-Scan mit Anlernen, Lagerplatz-Etiketten, „Zuletzt gebucht“, Zahl am App-Symbol.</td></tr>
+  <tr><td>2.4.0</td><td>20.10.2026</td><td>Gemeinsame Kaufliste, Stornieren, Prüfung durch den Heimserver, „Nicht übernommene Änderungen“, Geräteübersicht. Heimserver 1.4.0.</td></tr>
+  <tr><td>2.3.0</td><td>20.10.2026</td><td>Inventur „Neue Charge mit MHD“, Fehlerseite, Update-Hinweis, Selbstheilung des Heimservers, „Zuletzt geändert von“, <code>neue-version.sh</code>. Heimserver 1.3.0.</td></tr>
+  <tr><td>2.2.0 – 2.2.3</td><td>18.10.2026</td><td>Heimserver und WLAN-Abgleich mehrerer Geräte ohne Internet-Anbieter, Sicherheitsschutz, vereinfachte Sicherung.</td></tr>
+  <tr><td>2.1.0</td><td>17.10.2026</td><td>Überarbeiteter Programmaufbau, Analyse je Einheit, Kategorie-Verbesserungen.</td></tr>
+</table>
+
+<p class="copyright">© 2026 Maximilian Baumbach. Alle Rechte vorbehalten. MB Logistics – Benutzerhandbuch, Version 2.8.1, Stand 26.12.2026.</p>
+</main>
+</body>
+</html>

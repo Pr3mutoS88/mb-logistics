@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=MB Logistics – Lagerverwaltung
+Comment=Private Lagerverwaltung
+Exec={{exec}}
+Icon={{icon}}
+Terminal=false
+Categories=Utility;
+StartupWMClass=mb-logistics

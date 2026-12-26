@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MB Logistics – Lagerverwaltung für zu Hause</title>
+<meta name="description" content="Vorräte, Mindesthaltbarkeit und Einkaufsliste im Griff: Lagerverwaltung für Linux, iPhone, iPad und Android-Tablet. Ohne Cloud, ohne Konto, offline nutzbar.">
+<meta property="og:title" content="MB Logistics – Lagerverwaltung für zu Hause">
+<meta property="og:description" content="Was liegt wo, was läuft ab, was fehlt? Für Linux, iPhone, iPad und Android-Tablet – ohne Cloud und ohne Konto.">
+<meta property="og:image" content="https://pr3mutos88.github.io/mb-logistics/img/vorschau.jpg">
+<meta name="theme-color" content="#0b120e">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<style>
+  :root {
+    --bg: #0b120e; --bg2: #101a14; --card: #17231c; --line: #2a4335;
+    --fg: #eef5f0; --muted: #bccdc2; --dim: #8ba395; --accent: #7fd09c; --deep: #2f7d50; --orange: #f0a25a;
+    --mono: ui-monospace, "DejaVu Sans Mono", "Liberation Mono", monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 20px; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.6 system-ui, "Ubuntu", "Cantarell", "Noto Sans", sans-serif; }
+  a { color: var(--accent); }
+  a:focus-visible, button:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+  header.hero { background: radial-gradient(circle at 82% 12%, #1f4a33 0%, var(--bg) 58%); padding: 44px 0 72px; }
+  .logo { display: block; width: 210px; height: auto; margin-bottom: 40px; }
+  h1 { font-size: clamp(38px, 6.4vw, 68px); line-height: 1.06; margin: 0 0 18px; letter-spacing: -.02em; max-width: 15ch; text-wrap: balance; }
+  .lead { font-size: clamp(18px, 2.3vw, 21px); color: var(--muted); max-width: 640px; margin: 0 0 28px; }
+  .buttons { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn { display: inline-block; padding: 12px 22px; border-radius: 999px; font-weight: 600; text-decoration: none; }
+  .btn.primary { background: var(--deep); color: #fff; }
+  .btn.ghost { border: 1px solid #4a6a58; color: var(--fg); }
+  .btn:hover { filter: brightness(1.15); }
+  .version { color: var(--dim); font-size: 15px; margin: 18px 0 0; }
+  .devices { position: relative; margin-top: 56px; padding: 0 0 40px; }
+  .shot { display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--line); box-shadow: 0 30px 80px rgba(0,0,0,.55); }
+  .devices .desk { width: 84%; }
+  .phone { border-radius: 26px; border: 6px solid #050907; outline: 1px solid var(--line); box-shadow: 0 24px 60px rgba(0,0,0,.6); display: block; height: auto; }
+  .devices .phone { position: absolute; right: 0; bottom: 0; width: 25%; }
+  section { padding: 76px 0; }
+  section.alt { background: var(--bg2); }
+  h2 { font-size: clamp(28px, 4vw, 40px); line-height: 1.15; margin: 0 0 12px; letter-spacing: -.01em; text-wrap: balance; }
+  h3 { font-size: 20px; line-height: 1.3; margin: 0 0 6px; }
+  .sub { color: var(--muted); margin: 0 0 36px; max-width: 680px; }
+  .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px 40px; }
+  .features div { border-top: 2px solid var(--deep); padding-top: 16px; }
+  .features p { margin: 0; color: var(--muted); }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
+  .split + .split { margin-top: 80px; }
+  .split ul { margin: 0; padding-left: 20px; color: var(--muted); }
+  .split li { margin-bottom: 8px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .pair .phone { width: 100%; }
+  .pair .phone:last-child { margin-top: 36px; }
+  .downloads { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .dl { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 26px; display: flex; flex-direction: column; }
+  .dl .for { color: var(--accent); font-size: 15px; font-weight: 600; margin: 0 0 4px; }
+  .dl h3 { font-size: 24px; }
+  .dl > p { color: var(--muted); margin: 0 0 16px; }
+  .dl .btn { align-self: flex-start; }
+  .dl .file { color: var(--dim); font-size: 14px; margin: 10px 0 18px; }
+  .dl .how { margin-top: auto; }
+  .dl .how p { margin: 0 0 8px; color: var(--muted); font-size: 15px; }
+  .code { position: relative; }
+  pre { margin: 0; background: #070c09; border: 1px solid var(--line); border-radius: 10px; padding: 14px 104px 14px 16px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  code { font-family: var(--mono); font-size: 14.5px; overflow-wrap: anywhere; }
+  .copy { position: absolute; top: 8px; right: 8px; background: var(--card); color: var(--muted); border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; font: inherit; font-size: 13px; cursor: pointer; }
+  .copy:hover { color: var(--fg); }
+  .note { color: var(--dim); font-size: 15px; margin: 24px 0 0; max-width: 760px; }
+  .steps { list-style: none; counter-reset: step; margin: 0; padding: 0; display: grid; gap: 16px; max-width: 860px; }
+  .steps > li { counter-increment: step; position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 22px 24px 22px 72px; }
+  .steps > li::before { content: counter(step); position: absolute; left: 24px; top: 21px; width: 32px; height: 32px; border-radius: 50%; background: var(--deep); color: #fff; font-weight: 600; display: grid; place-items: center; }
+  .steps p, .steps ol, .steps ul { margin: 0; color: var(--muted); }
+  .steps p + p, .steps p + ol, .steps ol + p { margin-top: 8px; }
+  .steps ol, .steps ul { padding-left: 22px; }
+  .steps b, .features b, .split b { color: var(--fg); }
+  .help { max-width: 860px; margin-top: 40px; }
+  .help h3 { margin-bottom: 12px; }
+  details { border-top: 1px solid var(--line); padding: 14px 0; }
+  details:last-child { border-bottom: 1px solid var(--line); }
+  summary { cursor: pointer; font-weight: 600; }
+  details p { color: var(--muted); margin: 8px 0 0; }
+  footer { padding: 40px 0 56px; color: var(--dim); font-size: 14px; border-top: 1px solid var(--line); }
+  footer p { margin: 4px 0; }
+  .split > *, .downloads > *, .features > *, .steps > * { min-width: 0; }
+  @media (max-width: 860px) {
+    .features { grid-template-columns: 1fr 1fr; }
+    .split, .downloads { grid-template-columns: 1fr; }
+    .split { gap: 32px; }
+    .media-first { order: -1; }
+  }
+  @media (max-width: 560px) {
+    section { padding: 56px 0; }
+    .features { grid-template-columns: 1fr; gap: 24px; }
+    .devices .desk { width: 100%; }
+    .devices .phone { position: static; width: 62%; margin: -56px 0 0 auto; }
+    .devices { padding-bottom: 0; }
+    pre { padding: 48px 16px 14px; }
+    .steps > li { padding: 66px 20px 20px; }
+    .steps > li::before { left: 20px; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <img class="logo" src="img/logo.webp" width="720" height="324" alt="MB Logistics">
+    <h1>Weißt du, was im Keller liegt?</h1>
+    <p class="lead">MB Logistics ist die Lagerverwaltung für zu Hause. Sie zeigt, was wo steht, was bald abläuft und was auf den Einkaufszettel gehört. Auf dem Linux-PC, iPhone, iPad und Android-Tablet.</p>
+    <div class="buttons">
+      <a class="btn primary" href="#download">Herunterladen</a>
+      <a class="btn ghost" href="#ios">Auf iPhone und iPad einrichten</a>
+    </div>
+    <p class="version">Version 2.8.1 · kostenlos · keine Cloud, kein Konto</p>
+    <div class="devices">
+      <img class="shot desk" src="img/desktop-dunkel.webp" width="2000" height="1400" alt="Desktop-App mit Kennzahlen, Reitern und Bestandsliste im Dunkelmodus">
+      <img class="phone" src="img/handy-kaufen.webp" width="860" height="1800" alt="Kaufliste auf dem Handy mit Apfelsaft, Backpulver, Basmatireis und weiteren Artikeln">
+    </div>
+  </div>
+</header>
+
+<main>
+<section>
+  <div class="wrap">
+    <h2>Vom Einkauf bis zur letzten Dose</h2>
+    <p class="sub">Jede Bewegung wird gebucht, der Bestand ergibt sich daraus von selbst. So stimmt die Liste, egal wer etwas aus dem Regal nimmt.</p>
+    <div class="features">
+      <div><h3>Bestand je Lagerplatz</h3><p>Keller, Küche, Gefrierschrank: Menge und Mindesthaltbarkeit für jeden Ort getrennt.</p></div>
+      <div><h3>Barcode scannen</h3><p>Mit der Kamera, offline auf dem Gerät. Unbekannte Codes einmal zuordnen, danach genügt ein Scan.</p></div>
+      <div><h3>Ablauf im Blick</h3><p>Alle Packungen nach Datum sortiert. Beim Entnehmen wird die älteste zuerst vorgeschlagen.</p></div>
+      <div><h3>Gemeinsame Kaufliste</h3><p>Was unter dem Zielbestand liegt, kommt mit einem Tipp auf die Liste.</p></div>
+      <div><h3>Kassenzettel einlesen</h3><p>Text vom Foto kopieren und einfügen. Die App erkennt Artikel und Mengen und merkt sich Abkürzungen.</p></div>
+      <div><h3>Inventur und Umlagern</h3><p>Zählen, vergleichen, korrigieren. Fehlbuchungen lassen sich stornieren.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <div class="split">
+      <div>
+        <h2>Verbrauch verstehen, passend einkaufen</h2>
+        <p class="sub">Die Auswertung zeigt, was pro Woche oder Monat wirklich verbraucht wird.</p>
+        <ul>
+          <li>Rangliste der meistverbrauchten Artikel mit Trend</li>
+          <li>Vorschläge für den Mindestbestand, einzeln oder alle auf einmal übernehmen</li>
+          <li>Bestand nach Kategorie und Belegung der Lagerplätze</li>
+        </ul>
+      </div>
+      <img class="shot media-first" src="img/analyse-dunkel.webp" width="2000" height="1400" loading="lazy" alt="Verbrauchsanalyse: Balken je Kalenderwoche und Rangliste mit Vorschlägen für den Mindestbestand">
+    </div>
+    <div class="split">
+      <div class="pair">
+        <img class="phone" src="img/handy-dunkel.webp" width="860" height="1800" loading="lazy" alt="Startseite auf dem iPhone mit Kennzahlen und Reitern">
+        <img class="phone" src="img/handy-mhd.webp" width="860" height="1800" loading="lazy" alt="Übersicht der Mindesthaltbarkeitsdaten auf dem iPhone">
+      </div>
+      <div>
+        <h2>Ein Lager, mehrere Geräte</h2>
+        <p class="sub">Der Heimserver läuft auf deinem Linux-PC und gleicht Desktop-App, iPhone und iPad im eigenen WLAN ab.</p>
+        <ul>
+          <li>Buchen geht auch ohne Netz, der Abgleich folgt später</li>
+          <li>Buchungen aller Personen werden zusammengeführt</li>
+          <li>Der PC muss nur zum Abgleichen an sein</li>
+          <li>Tägliche Sicherung auf dem PC, 30 Tage lang</li>
+        </ul>
+      </div>
+    </div>
+    <div class="split">
+      <div>
+        <h2>Eigenes Lager auf dem Android-Tablet</h2>
+        <p class="sub">MB Lager Tablet ist eine eigenständige App mit eigenem Bestand. Sie braucht keinen PC und gleicht nicht mit ihm ab.</p>
+        <ul>
+          <li>Artikel, Buchungen, Inventur und Barcode-Scan</li>
+          <li>Einkaufsliste per Quick Share oder Messenger teilen</li>
+          <li>Keine Internet-Berechtigung, die App kann nichts senden</li>
+        </ul>
+      </div>
+      <img class="shot media-first" src="img/tablet.webp" width="2360" height="1480" loading="lazy" alt="Bestandsliste der Android-Tablet-App als Karten mit Menge, Lagerplatz und Mindesthaltbarkeit">
+    </div>
+  </div>
+</section>
+
+<section id="download">
+  <div class="wrap">
+    <h2>Herunterladen</h2>
+    <p class="sub">Vier Pakete, je nachdem, was du brauchst. Die Linux-Pakete laufen ab Linux Mint 22, Ubuntu 24.04 und Debian 13 (64 Bit).</p>
+    <div class="downloads">
+      <article class="dl">
+        <p class="for">Nur dieser PC</p>
+        <h3>Linux-App</h3>
+        <p>Die Desktop-App für einen einzelnen Rechner. Alle Daten liegen lokal.</p>
+        <a class="btn primary" href="https://github.com/Pr3mutoS88/mb-logistics/releases/latest/download/MB-Logistics-Desktop.deb">Linux-App laden</a>
+        <p class="file">MB-Logistics-Desktop.deb · 7,7 MB</p>
+        <div class="how"><p>Datei doppelklicken und installieren, oder im Terminal:</p>
+          <div class="code"><pre><code>sudo apt install ~/Downloads/MB-Logistics-Desktop.deb</code></pre><button class="copy" type="button">Kopieren</button></div></div>
+      </article>
+      <article class="dl">
+        <p class="for">Für iPhone und iPad</p>
+        <h3>Heimserver</h3>
+        <p>Stellt die App im WLAN bereit und gleicht die Geräte ab. Ohne Desktop-App.</p>
+        <a class="btn primary" href="https://github.com/Pr3mutoS88/mb-logistics/releases/latest/download/MB-Logistics-Heimserver.run">Heimserver laden</a>
+        <p class="file">MB-Logistics-Heimserver.run · 4,9 MB</p>
+        <div class="how"><p>Im Terminal starten, der Installer führt durch die Einrichtung:</p>
+          <div class="code"><pre><code>bash ~/Downloads/MB-Logistics-Heimserver.run</code></pre><button class="copy" type="button">Kopieren</button></div></div>
+      </article>
+      <article class="dl">
+        <p class="for">PC, iPhone und iPad zusammen</p>
+        <h3>Linux-App mit Heimserver</h3>
+        <p>Desktop-App und Heimserver in einem Schritt. Die richtige Wahl für mehrere Geräte.</p>
+        <a class="btn primary" href="https://github.com/Pr3mutoS88/mb-logistics/releases/latest/download/MB-Logistics-Komplett.run">Komplettpaket laden</a>
+        <p class="file">MB-Logistics-Komplett.run · 12,6 MB</p>
+        <div class="how"><p>Im Terminal starten und auswählen, was installiert werden soll:</p>
+          <div class="code"><pre><code>bash ~/Downloads/MB-Logistics-Komplett.run</code></pre><button class="copy" type="button">Kopieren</button></div></div>
+      </article>
+      <article class="dl">
+        <p class="for">Eigenständig, ohne PC</p>
+        <h3>Android-Tablet</h3>
+        <p>MB Lager Tablet 1.0.0 mit eigenem Bestand, ab Android 7.</p>
+        <a class="btn primary" href="https://github.com/Pr3mutoS88/mb-logistics/releases/latest/download/MB-Lager-Tablet.apk">APK laden</a>
+        <p class="file">MB-Lager-Tablet.apk · 211 KB</p>
+        <div class="how"><p>APK auf dem Tablet antippen. Android fragt einmalig, ob unbekannte Apps installiert werden dürfen: erlauben, dann <b>Installieren</b>.</p></div>
+      </article>
+    </div>
+    <p class="note">Für ein Update die neue Datei genauso installieren, deine Lagerdaten bleiben erhalten. Prüfsummen und ältere Versionen findest du bei den <a href="https://github.com/Pr3mutoS88/mb-logistics/releases">GitHub-Releases</a>, alle Funktionen im <a href="https://github.com/Pr3mutoS88/mb-logistics/releases/latest/download/MB-Logistics-Handbuch.pdf">Handbuch (PDF)</a>.</p>
+  </div>
+</section>
+
+<section class="alt" id="ios">
+  <div class="wrap">
+    <h2>Auf iPhone und iPad einrichten</h2>
+    <p class="sub">Im App Store gibt es MB Logistics nicht. Die App kommt direkt von deinem Heimserver auf den Home-Bildschirm. Das richtest du einmal pro Gerät ein, danach läuft sie auch offline.</p>
+    <ol class="steps">
+      <li><h3>Heimserver auf dem PC installieren</h3>
+        <p>Lade das <a href="#download">Komplettpaket oder den Heimserver</a> und starte den Installer. Am Ende zeigt er die Einrichtungsadresse und den <b>Sync-Schlüssel</b>. Beides brauchst du gleich.</p>
+        <p>Später wieder anzeigen: im Ordner <code>~/Dokumente/MB-Logistics-Heimserver</code> den Befehl <code>./einrichten.sh --info</code> ausführen.</p></li>
+      <li><h3>Einrichtungsseite in Safari öffnen</h3>
+        <p>iPhone oder iPad ins selbe WLAN wie den PC bringen. In <b>Safari</b> die Adresse <code>http://&lt;PC-Name&gt;.local:8080</code> eingeben, mit dem Namen deines PCs.</p></li>
+      <li><h3>Zertifikat laden und installieren</h3>
+        <ol>
+          <li><b>Zertifikat herunterladen</b> antippen und <b>Erlauben</b> wählen.</li>
+          <li>Die <b>Einstellungen</b> öffnen und oben <b>Profil geladen</b> antippen.</li>
+          <li><b>Installieren</b>, Gerätecode eingeben und bestätigen.</li>
+        </ol>
+        <p>Das Zertifikat sorgt für eine verschlüsselte Verbindung. Es gilt nur für deinen PC und dein Heimnetz.</p></li>
+      <li><h3>Zertifikat vertrauen</h3>
+        <p><b>Einstellungen → Allgemein → Info → Zertifikatsvertrauenseinstellungen</b> öffnen und den Schalter bei <b>MB Logistics Heimnetz</b> einschalten.</p></li>
+      <li><h3>App auf den Home-Bildschirm legen</h3>
+        <p>Zurück auf der Einrichtungsseite <b>MB Logistics öffnen</b> antippen. Dann in Safari <b>Teilen → Zum Home-Bildschirm → Hinzufügen</b>. Gibt es den Schalter <b>Als Web-App öffnen</b>, lass ihn eingeschaltet.</p></li>
+      <li><h3>Zum ersten Mal abgleichen</h3>
+        <p>Die App vom Home-Bildschirm starten, <b>Synchronisieren</b> öffnen, den Sync-Schlüssel eingeben und <b>Jetzt synchronisieren</b> antippen. Danach ist dein Lager auf dem Gerät.</p></li>
+    </ol>
+    <div class="help">
+      <h3>Wenn etwas nicht klappt</h3>
+      <details><summary>„Profil geladen“ fehlt in den Einstellungen</summary><p>Unter <b>Allgemein → VPN und Geräteverwaltung</b> nachsehen. Ein nicht installiertes Profil verschwindet nach etwa acht Minuten, dann das Zertifikat einfach erneut herunterladen.</p></details>
+      <details><summary>Die Adresse mit „.local“ lädt nicht</summary><p>Prüfe, ob der PC an ist, du dort angemeldet bist und beide Geräte im selben WLAN sind (kein Gastnetz). Sonst die IP-Adresse des PCs verwenden, sie steht nach <code>hostname -I</code> im Terminal: <code>http://192.168.x.x:8080</code>.</p></details>
+      <details><summary>Safari meldet „Verbindung ist nicht privat“</summary><p>Dann fehlt Schritt 4: Der Schalter in den Zertifikatsvertrauenseinstellungen muss eingeschaltet sein.</p></details>
+      <details><summary>So kommt eine neue Version aufs Gerät</summary><p>Den neuen Installer auf dem PC ausführen, dann die App im WLAN öffnen. Oben erscheint <b>Neue Version verfügbar</b>, dort <b>Jetzt aktualisieren</b> antippen.</p></details>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Deine Daten bleiben bei dir</h2>
+    <p class="sub">MB Logistics kennt keinen Anbieter. Es gibt kein Konto, keine Werbung und keine Statistik.</p>
+    <div class="features">
+      <div><h3>Nur im Heimnetz</h3><p>Der Heimserver antwortet nur Geräten aus deinem WLAN, verschlüsselt und mit Sync-Schlüssel.</p></div>
+      <div><h3>Offline nutzbar</h3><p>Jedes Gerät hat den ganzen Bestand. Ein ausgeschalteter PC hält dich nicht auf.</p></div>
+      <div><h3>Sicherung inklusive</h3><p>Der Heimserver sichert beim Abgleich täglich. Eine Kopie lässt sich jederzeit als Datei speichern.</p></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>© 2026 Maximilian Baumbach. Alle Rechte vorbehalten.</p>
+    <p><a href="https://github.com/Pr3mutoS88/mb-logistics">Projekt auf GitHub</a> · <a href="https://github.com/Pr3mutoS88/mb-logistics/blob/main/CHANGELOG.md">Änderungen</a> · <a href="https://github.com/Pr3mutoS88/mb-logistics/issues">Fehler melden</a></p>
+    <p>Die Bildschirmfotos zeigen erfundene Beispieldaten. iPhone, iPad und Safari sind Marken der Apple Inc., Android ist eine Marke der Google LLC.</p>
+    <p>Diese Seite lädt keine externen Schriften oder Skripte und setzt keine Cookies.</p>
+  </div>
+</footer>
+
+<script>
+  document.querySelectorAll('.copy').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var text = btn.parentElement.querySelector('code').textContent;
+      if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () {
+        btn.textContent = 'Kopiert ✓'; setTimeout(function () { btn.textContent = 'Kopieren'; }, 1800);
+      }, function () {});
+    });
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { useInventory } from "../state/InventoryContext";
+import { readText, writeText } from "../state/storage";
+import {
+  defaultServerAddress,
+  loadLastSync,
+  loadLastOkSync,
+  loadSyncSettings,
+  saveSyncSettings,
+  synchronize,
+  type LastSync,
+  type SyncSettings,
+} from "./homeSync";
+
+const AUTO_KEY = "mb-logistics-sync-auto";
+const AUTO_INTERVAL_MS = 2 * 60 * 1000;
+
+type SyncContextValue = {
+  settings: SyncSettings;
+  setSettings: (value: SyncSettings) => void;
+  auto: boolean;
+  setAuto: (value: boolean) => void;
+  running: boolean;
+  last: LastSync | null;
+  lastOk: string;
+  syncNow: (options?: { silent?: boolean; settings?: SyncSettings }) => Promise<void>;
+};
+
+const SyncContext = createContext<SyncContextValue | null>(null);
+
+export function useHomeSync() {
+  const value = useContext(SyncContext);
+  if (!value) throw new Error("useHomeSync muss innerhalb von SyncProvider verwendet werden.");
+  return value;
+}
+
+export function SyncProvider({ children }: { children: ReactNode }) {
+  const { person, refresh, notifyOtherTabs, setNotice, askConfirm } = useInventory();
+  const [settings, setSettingsState] = useState(loadSyncSettings);
+  const [auto, setAutoState] = useState(() => {
+    const stored = readText(AUTO_KEY);
+    // Auf dem PC (Desktop-App) standardmäßig automatisch, auf iPhone/iPad nur auf Knopfdruck.
+    return stored ? stored === "1" : defaultServerAddress().startsWith("http://127.0.0.1");
+  });
+  const [running, setRunning] = useState(false);
+  const [last, setLast] = useState(loadLastSync);
+  const [lastOk, setLastOk] = useState(loadLastOkSync);
+  const runningRef = useRef(false);
+
+  const setSettings = (value: SyncSettings) => {
+    setSettingsState(value);
+    saveSyncSettings(value);
+  };
+  const setAuto = (value: boolean) => {
+    setAutoState(value);
+    writeText(AUTO_KEY, value ? "1" : "0");
+  };
+
+  async function syncNow({
+    silent = false,
+    settings: override,
+  }: { silent?: boolean; settings?: SyncSettings } = {}) {
+    const active = override || settings;
+    if (runningRef.current) return;
+    runningRef.current = true;
+    setRunning(true);
+    try {
+      const deviceName = person.trim() || navigator.platform || "Gerät";
+      let result = await synchronize(active, { deviceName });
+      if (result.status === "conflict") {
+        if (silent) return;
+        if (!(await askConfirm(result.message))) {
+          setNotice("Synchronisierung abgebrochen. Die Daten dieses Geräts wurden nicht verändert.");
+          return;
+        }
+        result = await synchronize(active, { deviceName, replaceLocal: true });
+      }
+      if (result.status === "ok") {
+        notifyOtherTabs();
+        await refresh();
+      }
+      setLast(loadLastSync());
+      setLastOk(loadLastOkSync());
+      if (!silent || result.status === "ok") {
+        if (!silent || ("received" in result && result.received > 0)) setNotice(result.message);
+      }
+    } finally {
+      runningRef.current = false;
+      setRunning(false);
+    }
+  }
+
+  // Automatischer Abgleich: beim Start, beim Zurückkehren zur App und alle zwei Minuten – nur wenn eingeschaltet.
+  const syncRef = useRef(syncNow);
+  syncRef.current = syncNow;
+  useEffect(() => {
+    if (!auto || !settings.server || !settings.key) return;
+    const run = () => void syncRef.current({ silent: true });
+    run();
+    const timer = window.setInterval(run, AUTO_INTERVAL_MS);
+    const onVisible = () => document.visibilityState === "visible" && run();
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [auto, settings.server, settings.key]);
+
+  return (
+    <SyncContext.Provider value={{ settings, setSettings, auto, setAuto, running, last, lastOk, syncNow }}>
+      {children}
+    </SyncContext.Provider>
+  );
+}
