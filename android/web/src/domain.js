@@ -317,7 +317,7 @@ const isObj = (x) => x && typeof x === 'object' && !Array.isArray(x);
 
 /**
  * Prüft einen eingelesenen Stand gründlich, bevor er den aktuellen ersetzt.
- * @returns {{ok:true, db}|{ok:false, error:string}}
+ * @returns {{ok:true, db}|{ok:false, error:string, newer?:boolean}} newer: unbeschädigt, aber für diese App-Version zu neu
  */
 export function validateDb(raw) {
   let data = raw;
@@ -329,7 +329,7 @@ export function validateDb(raw) {
     return { ok: false, error: 'Diese Datei stammt nicht aus der MB-Lager-Tablet-App. (Sicherungen der PC-App haben ein anderes Format.)' };
   }
   if (typeof data.schema !== 'number' || data.schema > SCHEMA) {
-    return { ok: false, error: 'Die Sicherung stammt aus einer neueren App-Version. Bitte zuerst die App aktualisieren.' };
+    return { ok: false, newer: data.schema > SCHEMA, error: 'Die Daten stammen aus einer neueren App-Version. Bitte zuerst die App aktualisieren.' };
   }
   for (const key of ['items', 'categories', 'locations', 'bookings', 'shopping']) {
     if (!Array.isArray(data[key])) return { ok: false, error: `Teil „${key}“ fehlt oder ist beschädigt.` };

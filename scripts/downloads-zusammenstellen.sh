@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Legt fertige Pakete, Handbuch und Prüfsummen in den Zweig „downloads“.
 #   scripts/downloads-zusammenstellen.sh PAKET-ORDNER DOWNLOADS-ORDNER
-# Die Tablet-App bleibt, wie sie ist: Sie wird getrennt gebaut und signiert.
+# Die Tablet-App bleibt, wie sie ist: Sie wird getrennt gebaut und signiert (Job tablet-signieren).
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 VON="$1"; NACH="$2"

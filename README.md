@@ -37,8 +37,8 @@ bash ~/Downloads/MB-Logistics-Heimserver.run              # nur der Heimserver
 bash ~/Downloads/MB-Logistics-Komplett.run                # beides
 ```
 
-Auch diese Pakete tragen die signierte Paketquelle ein. Lagerdaten bleiben bei jedem Update erhalten. Nur die Tablet-App wird von
-Hand aktualisiert.
+Auch diese Pakete tragen die signierte Paketquelle ein. Lagerdaten bleiben bei jedem Update erhalten. Die Tablet-App
+meldet neue Versionen ab 1.1.0 selbst.
 
 ## iPhone und iPad
 

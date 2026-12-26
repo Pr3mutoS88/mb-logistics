@@ -34,6 +34,14 @@ export function saveDbText(json) {
   }
 }
 
+/** Legt den gespeicherten Stand als Kopie beiseite. Rückgabe: '' bei Erfolg, sonst Fehlermeldung */
+export function preserveDb() {
+  if (native) return native.preserveDb() || '';
+  const cur = localStorage.getItem(LS_KEY);
+  if (cur) localStorage.setItem(`${LS_KEY}-beschaedigt`, cur);
+  return '';
+}
+
 export function listBackups() {
   if (!native) return [];
   try { return JSON.parse(native.listBackups()); } catch { return []; }
@@ -121,3 +129,18 @@ export function openFile() {
     input.click();
   });
 }
+
+// ------------------------------------------------------------------ Update
+
+export const canUpdate = !!(native && native.checkUpdate);
+
+export function appVersionCode() { return canUpdate ? native.appVersionCode() : 0; }
+
+/** Meldungen der Android-Seite: { state: 'info'|'laden'|'installieren'|'erlaubnis'|'fehler', … } */
+export function onUpdate(fn) {
+  window.mblUpdate = (json) => { try { fn(JSON.parse(json)); } catch { /* unlesbare Meldung */ } };
+}
+
+export function checkUpdate() { native.checkUpdate(); }
+
+export function installUpdate(u) { native.installUpdate(u.versionCode, u.versionName, u.sha256); }

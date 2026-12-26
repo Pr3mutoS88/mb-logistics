@@ -28,10 +28,15 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.lang.ref.WeakReference;
 import java.nio.charset.Charset;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.Date;
+import java.util.List;
 import java.util.Locale;
 
 /**
@@ -44,8 +49,9 @@ import java.util.Locale;
  *  - Text teilen (Android-Teilen-Menü: Quick Share, Messenger, Notizen …)
  *  - Datei speichern / öffnen (Datensicherung)
  *  - Kamera-Freigabe für den Barcode-Scan, Vibration
+ *  - Update suchen und installieren (Updater.java)
  *
- * Die App hat keine Internet-Berechtigung und lädt nur Seiten aus dem eigenen Paket.
+ * Die Oberfläche lädt nur Seiten aus dem eigenen Paket. Ins Netz geht allein der Updater, und er liest nur.
  */
 public class MainActivity extends Activity {
 
@@ -53,13 +59,23 @@ public class MainActivity extends Activity {
     private static final int REQ_OPEN = 12;
     private static final int REQ_CAMERA = 13;
     private static final int KEEP_DAILY_BACKUPS = 14;
+    private static final int KEEP_COPIES = 5;
+    /** Kein gültiges JSON: Die Oberfläche erkennt daran einen beschädigten Stand statt eines Erststarts. */
+    private static final String UNREADABLE = "!nicht lesbar";
     private static final String START_URL = "file:///android_asset/www/index.html";
     private static final Charset UTF8 = Charset.forName("UTF-8");
 
     private WebView web;
     private String pendingSaveContent;
     private PermissionRequest pendingPermission;
-    private final Object dbLock = new Object();
+    private static final Comparator<File> NEWEST_FIRST = new Comparator<File>() {
+        @Override
+        public int compare(File a, File b) { return Long.compare(b.lastModified(), a.lastModified()); }
+    };
+    private static WeakReference<MainActivity> current = new WeakReference<MainActivity>(null);
+    private Updater updater;
+    // für alle Instanzen gemeinsam: Es gibt nur eine Datenbankdatei
+    private static final Object dbLock = new Object();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -67,6 +83,11 @@ public class MainActivity extends Activity {
         if ((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
             WebView.setWebContentsDebuggingEnabled(true);
         }
+        current = new WeakReference<MainActivity>(this);
+        updater = new Updater(this, new Updater.Listener() {
+            @Override
+            public void onUpdate(JSONObject state) { reportUpdate(state); }
+        });
         web = new WebView(this);
         web.setBackgroundColor(0xFF0F2A1F);
         WebSettings s = web.getSettings();
@@ -80,6 +101,7 @@ public class MainActivity extends Activity {
         s.setSupportZoom(false);
         s.setBuiltInZoomControls(false);
         s.setCacheMode(WebSettings.LOAD_NO_CACHE);
+        s.setBlockNetworkLoads(true);          // die Oberfläche selbst bleibt offline
 
         web.addJavascriptInterface(new Bridge(), "MBL");
         web.setWebViewClient(new WebViewClient() {
@@ -183,6 +205,11 @@ public class MainActivity extends Activity {
 
     // ---------------------------------------------------------------- Hilfen
 
+    static void reportUpdate(JSONObject state) {
+        MainActivity a = current.get();
+        if (a != null) a.callJs("mblUpdate", state.toString());
+    }
+
     private void callJs(final String fn, final String arg) {
         runOnUiThread(new Runnable() {
             @Override
@@ -248,6 +275,40 @@ public class MainActivity extends Activity {
         return d;
     }
 
+    /** Kopien, die nicht mit den Tagessicherungen verfallen: Stand vor einem Update, beschädigte Dateien. */
+    private File copiesDir() {
+        File d = new File(getFilesDir(), "aufbewahrt");
+        if (!d.exists()) d.mkdirs();
+        return d;
+    }
+
+    /** Kopiert lager.json unverändert, Byte für Byte. Gibt es keine Datei, ist nichts zu tun. */
+    private void keepCopy(String label) throws Exception {
+        synchronized (dbLock) {
+            File main = new File(dataDir(), "lager.json");
+            if (!main.exists()) return;
+            String stamp = new SimpleDateFormat("yyyy-MM-dd-HHmmss", Locale.GERMANY).format(new Date());
+            File copy = new File(copiesDir(), label + "-" + stamp + ".json");
+            InputStream in = new FileInputStream(main);
+            FileOutputStream out = new FileOutputStream(copy);
+            try {
+                byte[] buf = new byte[65536];
+                int n;
+                while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                out.getFD().sync();
+            } finally {
+                in.close();
+                out.close();
+            }
+            if (copy.length() != main.length()) throw new Exception("Kopie unvollständig");
+            String group = label.startsWith("vor-update-") ? "vor-update-" : label;
+            List<File> same = new ArrayList<File>();
+            for (File f : copiesDir().listFiles()) if (f.getName().startsWith(group)) same.add(f);
+            Collections.sort(same, NEWEST_FIRST);
+            for (int i = KEEP_COPIES; i < same.size(); i++) same.get(i).delete();
+        }
+    }
+
     // ---------------------------------------------------------------- Brücke für die Oberfläche
 
     private class Bridge {
@@ -265,10 +326,11 @@ public class MainActivity extends Activity {
         public String loadDb() {
             synchronized (dbLock) {
                 File main = new File(dataDir(), "lager.json");
-                if (main.exists()) return readFile(main);
                 // Abbruch mitten im Umbenennen: fertig geschriebene Zwischendatei verwenden
-                File tmp = new File(dataDir(), "lager.json.tmp");
-                return readFile(tmp);
+                File file = main.exists() ? main : new File(dataDir(), "lager.json.tmp");
+                if (!file.exists()) return "";
+                String text = readFile(file);
+                return text.trim().isEmpty() ? UNREADABLE : text;
             }
         }
 
@@ -276,6 +338,17 @@ public class MainActivity extends Activity {
         public String loadPrevious() {
             synchronized (dbLock) {
                 return readFile(new File(dataDir(), "lager.prev.json"));
+            }
+        }
+
+        /** Legt den gespeicherten Stand als Kopie beiseite, bevor er ersetzt wird. "" bei Erfolg. */
+        @JavascriptInterface
+        public String preserveDb() {
+            try {
+                keepCopy("beschaedigt");
+                return "";
+            } catch (Exception e) {
+                return "Kopie fehlgeschlagen: " + e.getMessage();
             }
         }
 
@@ -318,17 +391,19 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public String listBackups() {
             JSONArray arr = new JSONArray();
-            File[] all = backupDir().listFiles();
-            if (all != null) {
-                Arrays.sort(all);
-                for (int i = all.length - 1; i >= 0; i--) {
-                    try {
-                        JSONObject o = new JSONObject();
-                        o.put("name", all[i].getName());
-                        o.put("size", all[i].length());
-                        arr.put(o);
-                    } catch (Exception ignored) { }
-                }
+            List<File> all = new ArrayList<File>();
+            File[] daily = backupDir().listFiles();
+            if (daily != null) all.addAll(Arrays.asList(daily));
+            File[] copies = copiesDir().listFiles();
+            if (copies != null) for (File f : copies) if (f.getName().startsWith("vor-update-")) all.add(f);
+            Collections.sort(all, NEWEST_FIRST);
+            for (File f : all) {
+                try {
+                    JSONObject o = new JSONObject();
+                    o.put("name", f.getName());
+                    o.put("size", f.length());
+                    arr.put(o);
+                } catch (Exception ignored) { }
             }
             return arr.toString();
         }
@@ -336,7 +411,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public String readBackup(String name) {
             if (name == null || name.contains("/") || name.contains("..")) return "";
-            return readFile(new File(backupDir(), name));
+            return readFile(new File(name.startsWith("vor-update-") ? copiesDir() : backupDir(), name));
         }
 
         @JavascriptInterface
@@ -394,6 +469,33 @@ public class MainActivity extends Activity {
                     }
                 }
             });
+        }
+
+        @JavascriptInterface
+        public int appVersionCode() { return updater.ownVersionCode(); }
+
+        @JavascriptInterface
+        public void checkUpdate() { updater.check(); }
+
+        /** Sichert die Datenbank und startet dann das Update. Ohne Sicherung kein Update. */
+        @JavascriptInterface
+        public void installUpdate(int versionCode, String versionName, String sha256) {
+            if (!updater.mayInstall()) {
+                reportUpdate(Updater.state("erlaubnis", null, null));
+                try {
+                    startActivity(updater.permissionSettings());
+                } catch (Exception e) {
+                    reportUpdate(Updater.state("fehler", "text", "Bitte in den Android-Einstellungen erlauben, dass MB Lager Tablet Apps installieren darf."));
+                }
+                return;
+            }
+            try {
+                keepCopy("vor-update-" + String.valueOf(versionName).replaceAll("[^0-9.]", ""));
+            } catch (Exception e) {
+                reportUpdate(Updater.state("fehler", "text", "Die Sicherung vor dem Update ist fehlgeschlagen, deshalb wurde nichts installiert: " + e.getMessage()));
+                return;
+            }
+            updater.install(versionCode, sha256);
         }
 
         @JavascriptInterface

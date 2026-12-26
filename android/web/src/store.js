@@ -1,7 +1,7 @@
 // Datenhaltung: ein kompletter Stand im Speicher, nach jeder Änderung sofort dauerhaft gesichert.
 
 import { emptyDb, validateDb } from './domain.js';
-import { loadDbText, loadPreviousText, saveDbText, listBackups, readBackup } from './platform.js';
+import { loadDbText, loadPreviousText, preserveDb, saveDbText, listBackups, readBackup } from './platform.js';
 
 let db = null;
 let status = { saveError: '', recovery: null }; // recovery: { reason } wenn der gespeicherte Stand nicht lesbar war
@@ -18,35 +18,45 @@ function emit() {
 export function getDb() { return db; }
 export function getStatus() { return status; }
 
-/** Lädt den Stand beim Start. Ist die Hauptdatei beschädigt, wird der vorherige Stand bzw. die neueste
- *  automatische Sicherung genommen. Gelingt nichts davon, startet die App im Wiederherstellungsmodus
- *  und überschreibt nichts, bis der Nutzer entscheidet. */
+/** Lädt den Stand beim Start. Ist die Hauptdatei beschädigt oder leer, wird der vorherige Stand bzw. die neueste
+ *  automatische Sicherung genommen; die beschädigte Datei bleibt als Kopie erhalten. Gelingt nichts davon oder stammen
+ *  die Daten aus einer neueren App-Version, startet die App im Wiederherstellungsmodus und überschreibt nichts, bis der
+ *  Nutzer entscheidet. Ein leeres Lager entsteht nur, wenn es wirklich noch keine Daten gibt. */
 export function load() {
   const main = loadDbText();
-  if (!main) {
+  const prev = loadPreviousText();
+  const backups = listBackups();
+  if (!main && !prev && !backups.length) {
     db = emptyDb();
     persist();
     return { fresh: true };
   }
-  let r = validateDb(main);
-  if (r.ok) { db = r.db; return {}; }
-  const firstError = r.error;
-  const prev = loadPreviousText();
-  if (prev) {
-    r = validateDb(prev);
-    if (r.ok) { db = r.db; persist(); return { notice: 'Der letzte Speicherstand war beschädigt. Der Stand davor wurde wiederhergestellt – bitte die letzte Buchung prüfen.' }; }
+  const first = validateDb(main);
+  if (first.ok) { db = first.db; return {}; }
+  if (first.newer) return recover(first.error, 'Diese App-Version ist älter als deine Daten. Es wurde nichts verändert – bitte unter „Verwaltung“ die App aktualisieren.');
+  let r = prev ? validateDb(prev) : { ok: false };
+  if (r.ok) {
+    return useInstead(r.db, 'Der letzte Speicherstand war beschädigt. Der Stand davor wurde wiederhergestellt – bitte die letzte Buchung prüfen.');
   }
-  for (const b of listBackups()) {
+  for (const b of backups) {
     r = validateDb(readBackup(b.name));
-    if (r.ok) {
-      db = r.db;
-      persist();
-      return { notice: `Der Speicherstand war beschädigt. Die automatische Sicherung ${b.name} wurde wiederhergestellt – Buchungen danach fehlen.` };
-    }
+    if (r.ok) return useInstead(r.db, `Der Speicherstand war beschädigt. Die automatische Sicherung ${b.name} wurde wiederhergestellt – Buchungen danach fehlen.`);
   }
+  return recover(first.error, 'Der Speicherstand konnte nicht gelesen werden. Bitte unter „Verwaltung → Datensicherung“ eine Sicherung einlesen.');
+}
+
+function useInstead(good, notice) {
+  db = good;
+  preserveDb();
+  persist();
+  persist(); // zweimal, damit auch der Vorstand wieder ein guter Stand ist
+  return { notice };
+}
+
+function recover(reason, notice) {
   db = emptyDb();
-  status = { ...status, recovery: { reason: firstError } };
-  return { notice: 'Der Speicherstand konnte nicht gelesen werden. Bitte unter „Verwaltung → Datensicherung“ eine Sicherung einlesen.' };
+  status = { ...status, recovery: { reason } };
+  return { notice };
 }
 
 function persist() {
@@ -79,6 +89,7 @@ export function commit(fn) {
 
 /** Ersetzt den kompletten Stand (Wiederherstellung). */
 export function replaceDb(newDb) {
+  if (status.recovery) preserveDb(); // der unlesbare Stand bleibt als Kopie erhalten
   db = newDb;
   status = { ...status, recovery: null };
   persist();

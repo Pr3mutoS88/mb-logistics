@@ -5,6 +5,9 @@ name: Veröffentlichen
 # andere Zweige,    Nur bauen und prüfen, mit einem Wegwerf-Schlüssel. Es wird nichts veröffentlicht.
 # Pull Requests:
 #
+# Die Tablet-App (android/) hat eine eigene Version und wird unabhängig davon gebaut, auf einem Android-Emulator
+# geprüft und signiert. Dafür nötig: Secrets ANDROID_KEYSTORE und ANDROID_KEYSTORE_PASSWORT.
+#
 # Einmalig nötig: Secret APT_SIGNING_KEY und Settings → Pages → Source „GitHub Actions“, siehe VEROEFFENTLICHEN.md.
 on:
   push:
@@ -29,6 +32,7 @@ jobs:
       live: ${{ steps.plan.outputs.live }}
       version: ${{ steps.plan.outputs.version }}
       fingerabdruck: ${{ steps.schluessel.outputs.fingerabdruck }}
+      tablet: ${{ steps.tablet.outputs.bauen }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -46,6 +50,24 @@ jobs:
             echo "Veröffentlicht: $alt, im Quellcode: $version"
           fi
           printf 'version=%s\nlive=%s\nbauen=%s\n' "$version" "$live" "$bauen" | tee -a "$GITHUB_OUTPUT"
+      - name: Tablet-App neu?
+        id: tablet
+        env:
+          LIVE: ${{ steps.plan.outputs.live }}
+          SCHLUESSEL_DA: ${{ secrets.ANDROID_KEYSTORE != '' && secrets.ANDROID_KEYSTORE_PASSWORT != '' }}
+        run: |
+          neu="$(node -p 'require("./android/package.json").version')"
+          bauen=true
+          if [ "$LIVE" = true ]; then
+            alt="$(git show FETCH_HEAD:MB-Lager-Tablet.json 2>/dev/null | node -p 'JSON.parse(require("fs").readFileSync(0)).versionName' 2>/dev/null || echo 1.0.1)"
+            if dpkg --compare-versions "$neu" le "$alt"; then bauen=false
+            elif [ "$SCHLUESSEL_DA" != true ]; then
+              bauen=false
+              echo "::warning::Tablet-App $neu wird nicht veröffentlicht: Secrets ANDROID_KEYSTORE und ANDROID_KEYSTORE_PASSWORT fehlen, siehe VEROEFFENTLICHEN.md"
+            fi
+            echo "Tablet-App veröffentlicht: $alt, im Quellcode: $neu"
+          fi
+          echo "bauen=$bauen" | tee -a "$GITHUB_OUTPUT"
       # Der Bau bekommt nur den öffentlichen Teil des Schlüssels zu sehen
       - name: Öffentlichen Schlüssel ableiten
         id: schluessel
@@ -110,6 +132,111 @@ jobs:
           path: installer/ausgabe
           retention-days: 7
 
+  tablet-bauen:
+    needs: plan
+    if: needs.plan.outputs.tablet == 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - name: Bauwerkzeuge
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y android-sdk-platform-23 aapt zipalign dalvik-exchange python3-pil ffmpeg
+      - run: npm ci --no-audit --no-fund
+      - run: npm test
+      - name: Bauen
+        run: ANDROID_SDK=/usr/lib/android-sdk bash scripts/build-apk.sh --unsigniert
+      - name: Oberfläche im Browser prüfen
+        run: npm run e2e
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tablet-unsigniert
+          path: android/build/apk/aligned.apk
+          retention-days: 7
+
+  tablet-update:
+    needs: plan
+    if: needs.plan.outputs.tablet == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [30, 34]
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - name: Bauwerkzeuge
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y android-sdk-platform-23 aapt apksigner zipalign dalvik-exchange
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - run: npm ci --no-audit --no-fund
+      - name: Android ${{ matrix.api }} starten
+        run: API=${{ matrix.api }} bash tests/emulator.sh
+      - name: Update prüfen, Daten müssen erhalten bleiben
+        run: |
+          export PATH="$ANDROID_HOME/platform-tools:$PATH" ANDROID_SDK=/usr/lib/android-sdk
+          bash tests/update-probe.sh || { adb logcat -d -t 400 | grep -iE "mblogistics|PackageInstaller|AndroidRuntime|chromium" | tail -60; exit 1; }
+
+  tablet-signieren:
+    needs: [plan, tablet-bauen, tablet-update, downloads]
+    # auch wenn sich an den Linux-Paketen nichts geändert hat
+    if: ${{ !cancelled() && needs.plan.outputs.live == 'true' && needs.tablet-bauen.result == 'success' && needs.tablet-update.result == 'success' && needs.downloads.result != 'failure' }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write # Zweig „downloads“ aktualisieren
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: tablet-unsigniert
+          path: tablet
+      - run: sudo apt-get update && sudo apt-get install -y apksigner aapt
+      - name: Signieren
+        env:
+          ANDROID_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+          ANDROID_KEYSTORE_PASSWORT: ${{ secrets.ANDROID_KEYSTORE_PASSWORT }}
+        run: |
+          export KEYSTORE_DIR="$RUNNER_TEMP/keystore"
+          mkdir -m 700 "$KEYSTORE_DIR"
+          printf '%s' "$ANDROID_KEYSTORE" | base64 -di >"$KEYSTORE_DIR/mb-lager-tablet.jks"
+          printf '%s\n' "$ANDROID_KEYSTORE_PASSWORT" >"$KEYSTORE_DIR/passwort.txt"
+          VEROEFFENTLICHEN=ja bash android/scripts/signieren.sh tablet/aligned.apk MB-Lager-Tablet.apk
+          rm -r "$KEYSTORE_DIR"
+          node android/scripts/version-json.mjs MB-Lager-Tablet.apk >MB-Lager-Tablet.json
+      - name: Downloads aktualisieren
+        run: |
+          git fetch -q --depth=1 origin downloads
+          git worktree add -q -B downloads ../downloads FETCH_HEAD
+          cp MB-Lager-Tablet.apk MB-Lager-Tablet.json ../downloads/
+          cd ../downloads
+          sha256sum *.apk *.deb *.pdf *.run THIRD-PARTY-NOTICES.md >SHA256SUMS.txt
+          git config user.name "Maximilian Baumbach"
+          git config user.email "Pr3mutoS88@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || { git commit -qm "Tablet-App $(node -p 'require("./MB-Lager-Tablet.json").versionName')"; git push origin HEAD:downloads; }
+
   downloads:
     needs: [plan, bauen]
     if: needs.plan.outputs.live == 'true'
@@ -136,7 +263,7 @@ jobs:
           git diff --cached --quiet || { git commit -qm "Downloads $VERSION"; git push origin HEAD:downloads; }
 
   seite:
-    needs: [plan, bauen, downloads]
+    needs: [plan, bauen, downloads, tablet-signieren]
     # auch wenn nichts zu bauen war (nur die Produktseite geändert)
     if: ${{ !cancelled() && needs.plan.outputs.live == 'true' && needs.bauen.result != 'failure' && (needs.downloads.result == 'success' || needs.plan.outputs.bauen == 'false') }}
     runs-on: ubuntu-24.04

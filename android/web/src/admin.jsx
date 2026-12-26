@@ -4,7 +4,8 @@ import { Icon, useApp } from './ui.jsx';
 import { backupFileName, byName, norm, summary, uid, validateDb } from './domain.js';
 import { commit, exportJson, getStatus, replaceDb, startFresh } from './store.js';
 import lizenzen from './lizenzen.txt';
-import { appVersion, isNative, listBackups, openFile, readBackup, saveFile } from './platform.js';
+import { getUpdate, install, search } from './update.js';
+import { appVersion, canUpdate, isNative, listBackups, openFile, readBackup, saveFile } from './platform.js';
 
 function NameList({ title, list, usage, onAdd, onRename, onDelete, what }) {
   const [name, setName] = useState('');
@@ -54,6 +55,41 @@ function NameList({ title, list, usage, onAdd, onRename, onDelete, what }) {
     </div>
   );
 }
+
+function UpdatePanel() {
+  const { db } = useApp();
+  const u = getUpdate();
+  const busy = ['suchen', 'laden', 'installieren'].includes(u.state);
+  return (
+    <div class="panel update-panel">
+      <h2>App-Version {appVersion()}</h2>
+      {u.available && (
+        <div class="notice warn">
+          <Icon name="save" />
+          <div>
+            <strong>Version {u.available.versionName} ist verfügbar</strong>
+            {u.available.notes.length > 0 && <ul>{u.available.notes.map((n) => <li key={n}>{n}</li>)}</ul>}
+            <p class="small">Vor dem Update sichert die App deine Daten. Sie schließt sich dabei kurz, danach einfach wieder öffnen.</p>
+          </div>
+        </div>
+      )}
+      <div class="action-row">
+        {u.available && <button class="btn primary" disabled={busy} onClick={install}><Icon name="save" />Installieren</button>}
+        <button class={u.available ? 'btn ghost' : 'btn'} disabled={busy} onClick={search}>Nach Update suchen</button>
+      </div>
+      {u.text && <p class={u.state === 'fehler' ? 'notice error' : 'muted small'} role="status">{u.text}</p>}
+      <label class="check-row">
+        <input type="checkbox" checked={db.settings.updateCheck !== false} onChange={(e) => { const on = e.currentTarget.checked; commit((d) => { d.settings.updateCheck = on; }); }} />
+        <span>Einmal am Tag automatisch suchen. Dabei wird nur gelesen, Lagerdaten verlassen das Gerät nicht.</span>
+      </label>
+    </div>
+  );
+}
+
+const backupLabel = (name) => {
+  const m = name.match(/^vor-update-([\d.]+)-(\d{4})-(\d{2})-(\d{2})/);
+  return m ? `${m[4]}.${m[3]}.${m[2]} vor Update auf ${m[1]}` : name.replace('lager-', '').replace('.json', '').split('-').reverse().join('.');
+};
 
 export function AdminView() {
   const app = useApp();
@@ -110,6 +146,8 @@ export function AdminView() {
       )}
       {status.saveError && <div class="notice error"><Icon name="alert" />{status.saveError}</div>}
 
+      {canUpdate && <UpdatePanel />}
+
       <div class="split three">
         <NameList title="Lagerplätze" what="Lagerplatz" list={db.locations} usage={locUsage}
           onAdd={(name) => commit((d) => { d.locations.push({ id: uid(), name }); })}
@@ -132,7 +170,7 @@ export function AdminView() {
             <dt>Version</dt><dd>{appVersion()}</dd>
             <dt>Daten</dt><dd>{summary(db)}</dd>
             <dt>Speicherort</dt><dd>nur auf diesem Tablet (App-Speicher)</dd>
-            <dt>Internet</dt><dd>keine Berechtigung – die App sendet nichts</dd>
+            <dt>Internet</dt><dd>nur für die Suche nach Updates, Lagerdaten werden nicht gesendet</dd>
           </dl>
           <button class="btn ghost" onClick={() => app.go('help')}><Icon name="book" />Anleitung</button>
         </div>
@@ -152,7 +190,7 @@ export function AdminView() {
               <ul class="name-list">
                 {backups.map((b) => (
                   <li key={b.name}>
-                    <span class="grow">{b.name.replace('lager-', '').replace('.json', '').split('-').reverse().join('.')}</span>
+                    <span class="grow">{backupLabel(b.name)}</span>
                     <span class="muted small">{Math.max(1, Math.round(b.size / 1024))} KB</span>
                     <button class="btn small ghost" onClick={() => restoreFrom(readBackup(b.name), `Automatische Sicherung ${b.name}`)}>wiederherstellen</button>
                   </li>
@@ -173,7 +211,7 @@ export function HelpView() {
       <div class="view-head"><h1>Anleitung</h1><button class="btn ghost" onClick={() => go('admin')}>zurück</button></div>
       <div class="panel prose">
         <h2>Grundidee</h2>
-        <p>MB Lager Tablet ist ein eigenständiges Lager auf diesem Tablet. Es gibt keine Verbindung zum PC oder Heimserver und keine Internet-Berechtigung. Der Bestand wird – wie in der PC-App – nur aus Buchungen berechnet. Falsche Buchungen werden im <em>Verlauf</em> storniert, nicht gelöscht.</p>
+        <p>MB Lager Tablet ist ein eigenständiges Lager auf diesem Tablet. Es gibt keine Verbindung zum PC oder Heimserver. Ins Internet geht die App nur, um nach Updates zu suchen; Lagerdaten sendet sie nicht. Der Bestand wird – wie in der PC-App – nur aus Buchungen berechnet. Falsche Buchungen werden im <em>Verlauf</em> storniert, nicht gelöscht.</p>
 
         <h2>Artikel anlegen</h2>
         <p><strong>Bestand → + Artikel</strong> oder schneller: <strong>Scannen</strong>, unbekannten Barcode scannen, „Neuer Artikel“. Angaben: Name, Kategorie, Einheit, Mindestbestand (für den Nachkaufbedarf), Standard-Lagerplatz, MHD-Pflicht und beliebig viele Barcodes. Ein unbekannter Barcode kann auch einem vorhandenen Artikel zugeordnet werden (z. B. andere Packungsgröße).</p>
@@ -199,7 +237,10 @@ export function HelpView() {
         <p>Nach dem Einkauf Einträge abhaken und <strong>Abgehakte einbuchen</strong>: Menge, Lagerplatz und MHD prüfen – die Einträge verschwinden dann von der Liste.</p>
 
         <h2>Datensicherung</h2>
-        <p>Jede Änderung wird sofort gespeichert; täglich entsteht eine automatische Sicherung (14 Tage). Unter <em>Verwaltung → Sicherung speichern</em> eine Datei außerhalb der App ablegen. Wichtig vor einer Neuinstallation oder einem Tablet-Wechsel. „Sicherung einlesen“ ersetzt den Stand komplett.</p>
+        <p>Jede Änderung wird sofort gespeichert; täglich entsteht eine automatische Sicherung (14 Tage), dazu eine vor jedem Update. Unter <em>Verwaltung → Sicherung speichern</em> eine Datei außerhalb der App ablegen. Wichtig vor einer Neuinstallation oder einem Tablet-Wechsel. „Sicherung einlesen“ ersetzt den Stand komplett.</p>
+
+        <h2>Update</h2>
+        <p>Gibt es eine neue Version, erscheint oben ein Hinweis. Unter <em>Verwaltung</em> auf <strong>Installieren</strong> tippen: Die App sichert die Daten, lädt die neue Version und übergibt sie an Android. Beim ersten Mal fragt Android, ob MB Lager Tablet Apps installieren darf. Artikel, Buchungen und Einkaufsliste bleiben erhalten. <strong>Die App dafür nie deinstallieren</strong>, denn dabei löscht Android alle Daten.</p>
 
         <h2>Unabhängigkeit vom PC</h2>
         <p>Die Tablet-App hat eine eigene App-Kennung (de.mblogistics.tablet) und ein eigenes Datenformat. Sie verändert nichts an der PC-App, dem Heimserver oder der iPhone/iPad-Anbindung – und umgekehrt.</p>

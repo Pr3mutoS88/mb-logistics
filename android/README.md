@@ -1,7 +1,8 @@
-# MB Lager Tablet (Android) – Version 1.0.1
+# MB Lager Tablet (Android) – Version 1.1.0
 
 Eigenständige Lager-App für Android-Tablets ab Android 7. **Unabhängig** von Desktop-App und Heimserver: eigene App-ID
-(`de.mblogistics.tablet`), eigenes Datenformat, kein Abgleich mit dem PC. Die App hat keine Internet-Berechtigung.
+(`de.mblogistics.tablet`), eigenes Datenformat, kein Abgleich mit dem PC. Ins Internet geht die App
+nur, um nach Updates zu suchen; Lagerdaten sendet sie nicht.
 
 ## Funktionen
 
@@ -10,7 +11,7 @@ Eigenständige Lager-App für Android-Tablets ab Android 7. **Unabhängig** von 
 - Übersicht: niedrige Bestände, bald ablaufend, abgelaufen, zuletzt gebucht
 - Barcode-Scan mit der Kamera, offline (EAN/UPC, Code 128/39, ITF, QR, Data Matrix)
 - Einkaufsliste mit Nachkaufbedarf, Teilen als Text, „Abgehakte einbuchen“
-- Tägliche automatische Sicherungen (14 Tage), Sicherung als Datei speichern und einlesen
+- Tägliche automatische Sicherungen (14 Tage) und vor jedem Update, Sicherung als Datei speichern und einlesen
 
 ## Installation
 
@@ -18,7 +19,8 @@ Eigenständige Lager-App für Android-Tablets ab Android 7. **Unabhängig** von 
 2. Datei antippen. Android fragt einmalig, ob der Browser bzw. die Dateien-App unbekannte Apps installieren darf → erlauben → **Installieren**.
 3. **MB Lager Tablet** öffnen, beim ersten Scannen die Kamera erlauben.
 
-**Update:** neue APK genauso installieren, die Daten bleiben erhalten. Vorher sicherheitshalber **Verwaltung → Sicherung speichern**.
+**Update:** Ab 1.1.0 meldet die App neue Versionen selbst: **Verwaltung → Installieren**. Vorher legt sie eine Sicherung an, die Daten
+bleiben erhalten. Von 1.0.x auf 1.1.0 einmal die neue APK wie oben installieren, ohne die alte App zu deinstallieren.
 
 ## Selbst bauen (Linux Mint / Ubuntu, ohne Android Studio)
 
@@ -28,6 +30,8 @@ npm ci
 npm test
 KEYSTORE_DIR=/pfad/zum/schluessel bash scripts/build-apk.sh
 ```
+
+Veröffentlicht wird über GitHub, siehe [VEROEFFENTLICHEN.md](../VEROEFFENTLICHEN.md). Neuigkeiten stehen in [CHANGELOG.md](CHANGELOG.md).
 
 Der Signaturschlüssel ist nicht Teil des Repositorys. Mit einem anderen Schlüssel gebaute Versionen lassen sich nicht über
 die veröffentlichte App installieren.

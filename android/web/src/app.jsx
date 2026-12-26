@@ -1,7 +1,9 @@
 import { render } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { AppCtx, ConfirmDialog, Icon, useToasts } from './ui.jsx';
-import { computeStock } from './domain.js';
+import { computeStock, summary } from './domain.js';
+import { autoCheck, getUpdate, subscribeUpdate, updatedFrom } from './update.js';
+import { appVersion } from './platform.js';
 import { flush, getDb, getStatus, load, subscribe } from './store.js';
 import { StartView, HistoryView } from './start.jsx';
 import { StockView, ItemDialog, ItemFormDialog, PickItemDialog } from './items.jsx';
@@ -37,6 +39,11 @@ function App() {
 
   useEffect(() => subscribe(() => { setDb(getDb()); setStatusTick((n) => n + 1); }), []);
   useEffect(() => { if (startInfo.notice) toast(startInfo.notice, { kind: 'warn', ms: 15000 }); }, []);
+  useEffect(() => subscribeUpdate(() => setStatusTick((n) => n + 1)), []);
+  useEffect(() => {
+    if (updatedFrom() && !startInfo.notice) toast(`Aktualisiert auf Version ${appVersion()}. Deine Daten: ${summary(getDb())}.`, { ms: 12000 });
+    if (getDb().settings.updateCheck !== false) autoCheck();
+  }, []);
 
   const stock = useMemo(() => computeStock(db), [db]);
   const itemsById = useMemo(() => new Map(db.items.map((i) => [i.id, i])), [db.items]);
@@ -89,6 +96,11 @@ function App() {
           {(status.saveError || status.recovery) && view !== 'admin' && (
             <button class="notice error banner" onClick={() => go('admin')}>
               <Icon name="alert" />{status.recovery ? 'Gespeicherter Stand nicht lesbar – bitte unter Verwaltung entscheiden.' : status.saveError}
+            </button>
+          )}
+          {getUpdate().available && view !== 'admin' && (
+            <button class="notice warn banner" onClick={() => go('admin')}>
+              <Icon name="save" />Version {getUpdate().available.versionName} ist verfügbar. Antippen zum Installieren.
             </button>
           )}
           <View />

@@ -30,6 +30,10 @@ await context.addInitScript(() => {
     loadDb: () => ls.getItem('native-db') || '',
     loadPrevious: () => ls.getItem('native-prev') || '',
     saveDb: (json) => { const c = ls.getItem('native-db'); if (c) ls.setItem('native-prev', c); ls.setItem('native-db', json); window.__saves++; return ''; },
+    preserveDb: () => { ls.setItem('native-kopie', ls.getItem('native-db') || ''); return ''; },
+    appVersionCode: () => 10000,
+    checkUpdate: () => { setTimeout(() => window.mblUpdate(JSON.stringify(window.__update || { state: 'fehler', text: 'Keine Verbindung' })), 10); },
+    installUpdate: (code, name, sha) => { window.__install = { code, name, sha }; window.mblUpdate(JSON.stringify({ state: 'laden', percent: 40 })); },
     listBackups: () => '[]',
     readBackup: () => '',
     shareText: (subject, text) => { window.__shared.push({ subject, text }); },
@@ -259,6 +263,32 @@ await step('Beschädigter Speicherstand → vorheriger Stand wird genommen', asy
   await page.evaluate(() => localStorage.setItem('native-db', '{kaputt'));
   await page.reload();
   await expectText('Stand davor wurde wiederhergestellt');
+});
+
+await step('Leere Datenbankdatei → kein leeres Lager', async () => {
+  await page.evaluate(() => localStorage.setItem('native-db', ''));
+  await page.reload();
+  await expectText('Stand davor wurde wiederhergestellt');
+  await page.locator('.nav-btn', { hasText: 'Bestand' }).click();
+  await page.locator('.item-card', { hasText: 'Mineralwasser' }).waitFor();
+});
+
+await step('Update: Hinweis, Neuigkeiten, Installieren, Meldung', async () => {
+  if (await page.getByText('Keine Verbindung').count()) throw new Error('automatische Suche darf offline nicht stören');
+  await page.locator('.nav-btn', { hasText: 'Verwaltung' }).click();
+  await page.getByRole('button', { name: 'Nach Update suchen' }).click();
+  await expectText('Keine Verbindung');
+  await page.evaluate(() => { window.__update = { state: 'info', info: { versionCode: 10200, versionName: '1.2.0', sha256: 'ab'.repeat(32), notes: ['Fehler beim Scannen behoben'] } }; });
+  await page.getByRole('button', { name: 'Nach Update suchen' }).click();
+  await expectText('Fehler beim Scannen behoben');
+  await page.locator('main').evaluate((m) => { m.scrollTop = 0; });
+  await shot('16-update');
+  await page.reload(); // Hinweis bleibt nach einem Neustart
+  await page.locator('.banner', { hasText: 'Version 1.2.0 ist verfügbar' }).click();
+  await page.getByRole('button', { name: 'Installieren', exact: true }).click();
+  await expectText('40 %');
+  const i = await page.evaluate(() => window.__install);
+  if (i.code !== 10200 || i.name !== '1.2.0' || i.sha.length !== 64) throw new Error(JSON.stringify(i));
 });
 
 await step('Hochformat / Handy-Breite', async () => {
