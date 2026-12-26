@@ -13,10 +13,10 @@ Alle Bildschirmfotos zeigen erfundene Beispieldaten.
 
 | Paket | Datei | Für wen |
 |---|---|---|
-| Linux-App | [MB-Logistics-Desktop.deb](https://github.com/Pr3mutoS88/mb-logistics/releases/latest/download/MB-Logistics-Desktop.deb) | nur dieser PC |
-| Heimserver | [MB-Logistics-Heimserver.run](https://github.com/Pr3mutoS88/mb-logistics/releases/latest/download/MB-Logistics-Heimserver.run) | iPhone und iPad, ohne Desktop-App |
-| Linux-App mit Heimserver | [MB-Logistics-Komplett.run](https://github.com/Pr3mutoS88/mb-logistics/releases/latest/download/MB-Logistics-Komplett.run) | PC, iPhone und iPad zusammen |
-| Android-Tablet | [MB-Lager-Tablet.apk](https://github.com/Pr3mutoS88/mb-logistics/releases/latest/download/MB-Lager-Tablet.apk) | eigenständiges Lager, kein Abgleich mit dem PC |
+| Linux-App | [MB-Logistics-Desktop.deb](https://github.com/Pr3mutoS88/mb-logistics/raw/downloads/MB-Logistics-Desktop.deb) | nur dieser PC |
+| Heimserver | [MB-Logistics-Heimserver.run](https://github.com/Pr3mutoS88/mb-logistics/raw/downloads/MB-Logistics-Heimserver.run) | iPhone und iPad, ohne Desktop-App |
+| Linux-App mit Heimserver | [MB-Logistics-Komplett.run](https://github.com/Pr3mutoS88/mb-logistics/raw/downloads/MB-Logistics-Komplett.run) | PC, iPhone und iPad zusammen |
+| Android-Tablet | [MB-Lager-Tablet.apk](https://github.com/Pr3mutoS88/mb-logistics/raw/downloads/MB-Lager-Tablet.apk) | eigenständiges Lager, kein Abgleich mit dem PC |
 
 Die Linux-Pakete laufen ab Linux Mint 22, Ubuntu 24.04 und Debian 13 (64 Bit), die Tablet-App ab Android 7.
 
@@ -42,7 +42,7 @@ Die App kommt vom eigenen Heimserver auf den Home-Bildschirm: **[Schritt-für-Sc
 - Verbrauchsanalyse mit Vorschlägen für den Mindestbestand
 - Abgleich mehrerer Geräte und Personen im eigenen WLAN
 
-Ausführlich im [Handbuch (PDF)](https://github.com/Pr3mutoS88/mb-logistics/releases/latest/download/MB-Logistics-Handbuch.pdf),
+Ausführlich im [Handbuch (PDF)](https://github.com/Pr3mutoS88/mb-logistics/raw/downloads/MB-Logistics-Handbuch.pdf),
 Neuerungen in [CHANGELOG.md](CHANGELOG.md).
 
 ## Aufbau

@@ -14,7 +14,7 @@ Eigenständige Lager-App für Android-Tablets ab Android 7. **Unabhängig** von 
 
 ## Installation
 
-1. [`MB-Lager-Tablet.apk`](https://github.com/Pr3mutoS88/mb-logistics/releases/latest/download/MB-Lager-Tablet.apk) auf dem Tablet laden.
+1. [`MB-Lager-Tablet.apk`](https://github.com/Pr3mutoS88/mb-logistics/raw/downloads/MB-Lager-Tablet.apk) auf dem Tablet laden.
 2. Datei antippen. Android fragt einmalig, ob der Browser bzw. die Dateien-App unbekannte Apps installieren darf → erlauben → **Installieren**.
 3. **MB Lager Tablet** öffnen, beim ersten Scannen die Kamera erlauben.
 
