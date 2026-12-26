@@ -74,18 +74,18 @@ for p in mb-logistics mb-logistics-heimserver; do
 done
 ok "Desktop-App und vorhandener Heimserver umgestellt"
 warten || nein "Heimserver läuft nach dem Umstieg nicht"
-systemctl --user show -p ExecStart --value "$DIENST" | grep -q /usr/share/mb-logistics-heimserver/heimserver.mjs || nein "läuft nicht aus dem Paket"
+grep -q /usr/share/mb-logistics-heimserver/heimserver.mjs <<<"$(systemctl --user show -p ExecStart --value "$DIENST")" || nein "läuft nicht aus dem Paket"
 [ "$(summe)" = "$VORHER" ] || nein "Lagerdaten verändert"
 [ ! -e "$HS/heimserver.mjs" ] && [ -f "$HS/altes-programm/heimserver.mjs" ] || nein "alte Programmdateien nicht verschoben"
-curl -fsS --cacert "$HS/daten/zertifikate/mb-logistics-ca.crt" https://localhost:8443/ | grep -q "MB Logistics" || nein "Web-App nicht über HTTPS"
-mb-logistics-heimserver --info | grep -q "Sync-Schlüssel" || nein "--info"
+grep -q "MB Logistics" <<<"$(curl -fsS --cacert "$HS/daten/zertifikate/mb-logistics-ca.crt" https://localhost:8443/)" || nein "Web-App nicht über HTTPS"
+grep -q "Sync-Schlüssel" <<<"$(mb-logistics-heimserver --info)" || nein "--info"
 ok "Lagerdaten, Zertifikate und Sync-Schlüssel unverändert"
 
 # ---------------------------------------------------------------- Update über apt
 ALT_PID="$(kennung)"
 quelle "$NEU"
 sudo apt-get update >/dev/null
-apt-get -s upgrade | grep -q "Inst mb-logistics-heimserver .*$NEU" || nein "Update wird nicht angeboten"
+grep -qF "($NEU" <<<"$(apt-get -s upgrade | grep "^Inst mb-logistics-heimserver")" || nein "Update wird nicht angeboten"
 sudo apt-get upgrade -y >"$T/upgrade.log" 2>&1 || { cat "$T/upgrade.log"; nein "Update fehlgeschlagen"; }
 [ "$(dpkg-query -W -f='${Version}' mb-logistics-heimserver)" = "$NEU" ] || nein "Heimserver nicht aktualisiert"
 [ "$(dpkg-query -W -f='${Version}' mb-logistics)" = "$NEU" ] || nein "Desktop-App nicht aktualisiert"
