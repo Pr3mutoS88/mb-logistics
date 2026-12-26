@@ -9,7 +9,6 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { _android } from 'playwright-core';
 
 const { ALT, NEU, NEUER_ORDNER, WEGWERF_GERAET } = process.env;
 if (WEGWERF_GERAET !== 'ja' || !ALT || !NEU || !NEUER_ORDNER) { console.log('Aufruf siehe Kopf der Datei. Löscht die App auf dem Gerät!'); process.exit(2); }
@@ -76,36 +75,61 @@ const server = createServer((req, res) => {
   res.statusCode = 404; return res.end();
 }).listen(8000);
 
-const [geraet] = await _android.devices();
-async function seite() {
-  const w = await warten('Oberfläche', () => geraet.webView({ pkg: APP }, { timeout: 5000 }));
-  return w.page();
+// Oberfläche über die Entwicklerschnittstelle der WebView bedienen (nur in Testfassungen offen). Bewusst ohne Playwright,
+// dessen Skripte in der alten WebView von Android 11 nicht laufen.
+let js;
+async function verbinden() {
+  js = await warten('Oberfläche', async () => {
+    const pid = sh(`pidof ${APP}`).trim();
+    adb('forward', 'tcp:9222', `localabstract:webview_devtools_remote_${pid}`);
+    const [ziel] = await (await fetch('http://127.0.0.1:9222/json')).json();
+    const ws = new WebSocket(ziel.webSocketDebuggerUrl.replace(/^ws:\/\/[^/]*/, 'ws://127.0.0.1:9222'));
+    await new Promise((ja, nein) => { ws.onopen = ja; ws.onerror = nein; });
+    let nr = 0;
+    return (expression) => new Promise((ja, nein) => {
+      const id = ++nr;
+      const t = setTimeout(() => nein(new Error('keine Antwort der Oberfläche')), 5000);
+      ws.addEventListener('message', function horcher(m) {
+        const d = JSON.parse(m.data);
+        if (d.id !== id) return;
+        clearTimeout(t); ws.removeEventListener('message', horcher);
+        if (d.result.exceptionDetails) nein(new Error(d.result.exceptionDetails.text)); else ja(d.result.result.value);
+      });
+      ws.send(JSON.stringify({ id, method: 'Runtime.evaluate', params: { expression, returnByValue: true } }));
+    });
+  });
 }
-let page = await seite();
-await page.locator('.nav-btn', { hasText: 'Verwaltung' }).click();
-await page.getByRole('button', { name: 'Nach Update suchen' }).click();
-await page.getByText(`Version ${info.versionName} ist verfügbar`).waitFor();
+const sehen = (text, s = 15) => warten(`Text „${text}“`, () => js(`document.body.innerText.includes(${JSON.stringify(text)})`), s);
+const tippen = (text) => warten(`Knopf „${text}“`, () => js(`(() => {
+  const b = [...document.querySelectorAll('button')].find((e) => e.innerText.trim() === ${JSON.stringify(text)} && !e.disabled);
+  if (b) b.click();
+  return !!b;
+})()`), 15);
+
+await verbinden();
+await tippen('Verwaltung');
+await tippen('Nach Update suchen');
+await sehen(`Version ${info.versionName} ist verfügbar`);
 ok('Neue Version wird angezeigt');
 
 sh(`appops set ${APP} REQUEST_INSTALL_PACKAGES deny`);
-await page.getByRole('button', { name: 'Installieren', exact: true }).click();
+await tippen('Installieren');
 await warten('Android-Einstellung', () => /MANAGE_UNKNOWN_APP_SOURCES|ManageExternalSources|ManageAppExternalSources|settings/i.test(sh('dumpsys activity activities | grep -E "ResumedActivity"')));
 ok('Ohne Erlaubnis öffnet sich die passende Android-Einstellung');
 sh('input keyevent BACK');
 sh(`appops set ${APP} REQUEST_INSTALL_PACKAGES allow`);
-start(); page = await seite();
-await page.locator('.nav-btn', { hasText: 'Verwaltung' }).click();
+start(); await verbinden();
+await tippen('Verwaltung');
 
-await page.getByRole('button', { name: 'Installieren', exact: true }).click();
-await page.getByText('Prüfsumme stimmt nicht').waitFor();
+await tippen('Installieren');
+await sehen('Prüfsumme stimmt nicht');
 assert.notEqual(version(), info.versionName);
 ok('Falsche Prüfsumme: nichts installiert');
 
 faelschen = false;
-await page.getByRole('button', { name: 'Nach Update suchen' }).click();
-await page.getByText('neueste Version').or(page.getByText(`Version ${info.versionName} ist verfügbar`)).first().waitFor();
-await pause(1500);
-await page.getByRole('button', { name: 'Installieren', exact: true }).click();
+await tippen('Nach Update suchen');
+await pause(3000);
+await tippen('Installieren');
 let rueckfrage = false;
 await warten('Installation', () => {
   if (version() === info.versionName) return true;
@@ -120,9 +144,8 @@ await warten('Installation', () => {
 }, 90);
 ok(`Aus der App heraus aktualisiert auf ${version()} (${rueckfrage ? 'mit' : 'ohne'} Rückfrage von Android)`);
 
-await pause(2000); start();
-page = await seite();
-await page.getByText(`Aktualisiert auf Version ${info.versionName}`).waitFor();
+await pause(2000); start(); await verbinden();
+await sehen(`Aktualisiert auf Version ${info.versionName}`);
 gleich('nach dem Update aus der App');
 const kopien = sh(`ls ${FILES}/aufbewahrt`).split('\n');
 const kopie = kopien.filter((n) => n.startsWith(`vor-update-${info.versionName}-`)).at(-1);
@@ -138,6 +161,5 @@ gleich('nach leerer Datenbankdatei aus dem Vorstand wiederhergestellt');
 assert.match(sh(`ls ${FILES}/aufbewahrt`), /beschaedigt-/);
 
 server.close();
-await geraet.close();
 console.log('Update-Probe bestanden.');
 process.exit(0);
