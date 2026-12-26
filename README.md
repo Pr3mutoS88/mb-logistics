@@ -1,6 +1,6 @@
 # Downloads zu MB Logistics
 
-Fertige Pakete der Version 2.8.1, Tablet-App 1.0.1. Beschreibung und Anleitung: https://pr3mutos88.github.io/mb-logistics/
+Fertige Pakete der Version 2.9.0 und die Tablet-App. Beschreibung und Anleitung: https://pr3mutos88.github.io/mb-logistics/
 
 Prüfsummen: `SHA256SUMS.txt`
 
