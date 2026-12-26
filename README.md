@@ -67,6 +67,8 @@ npm run build && npm run test:e2e    # Browser-Test mit Test-Heimserver
 npm run installer                    # Linux-Downloads nach installer/ausgabe/ (braucht Rust und libwebkit2gtk-4.1-dev)
 ```
 
-## Rechtliches
+---
 
-© 2026 Maximilian Baumbach. Alle Rechte vorbehalten. Für dieses Projekt wird keine Lizenz erteilt.
+© 2026 Maximilian Baumbach · Alle Rechte vorbehalten.
+
+Eigentümer und Ersteller von Programm, Skripten, Protokollvorlagen, Handbuch und Produktseite ist Maximilian Baumbach. Der Quellcode ist zur Ansicht veröffentlicht; es wird keine Lizenz erteilt. Vervielfältigung, Weitergabe oder Veränderung – auch auszugsweise – nur mit schriftlicher Zustimmung des Eigentümers.

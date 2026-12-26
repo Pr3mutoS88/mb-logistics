@@ -31,3 +31,9 @@ KEYSTORE_DIR=/pfad/zum/schluessel bash scripts/build-apk.sh
 
 Der Signaturschlüssel ist nicht Teil des Repositorys. Mit einem anderen Schlüssel gebaute Versionen lassen sich nicht über
 die veröffentlichte App installieren.
+
+---
+
+© 2026 Maximilian Baumbach · Alle Rechte vorbehalten.
+
+Eigentümer und Ersteller von Programm, Skripten, Protokollvorlagen, Handbuch und Produktseite ist Maximilian Baumbach. Der Quellcode ist zur Ansicht veröffentlicht; es wird keine Lizenz erteilt. Vervielfältigung, Weitergabe oder Veränderung – auch auszugsweise – nur mit schriftlicher Zustimmung des Eigentümers.
