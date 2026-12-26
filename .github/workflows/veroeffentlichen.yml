@@ -169,3 +169,26 @@ jobs:
           path: site
       - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
         id: pages
+
+  live-probe:
+    needs: [plan, seite]
+    if: ${{ !cancelled() && needs.seite.result == 'success' }}
+    runs-on: ubuntu-24.04
+    permissions: {}
+    steps:
+      - name: Einrichtungsbefehl der Produktseite auf einem frischen Rechner ausführen
+        env:
+          VERSION: ${{ needs.plan.outputs.version }}
+        run: |
+          sudo loginctl enable-linger "$USER"
+          for _ in $(seq 20); do [ -S "/run/user/$(id -u)/bus" ] && break; sleep 1; done
+          for _ in $(seq 10); do
+            wget -qO /tmp/mb-setup.sh https://pr3mutos88.github.io/mb-logistics/apt/setup.sh &&
+              sudo bash /tmp/mb-setup.sh komplett && break
+            sleep 60
+          done
+          for paket in mb-logistics mb-logistics-heimserver; do
+            [ "$(dpkg-query -W -f='${Version}' $paket)" = "$VERSION" ] || { echo "::error::$paket nicht in Version $VERSION"; exit 1; }
+          done
+          sleep 3
+          curl -fsS -o /dev/null http://127.0.0.1:8080/ && echo "✔ $VERSION installiert, Heimserver läuft"
