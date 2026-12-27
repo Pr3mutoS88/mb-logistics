@@ -1,6 +1,11 @@
-/** Parse a quantity entered with either German or international decimal notation. */
+/**
+ * Parse a quantity entered with either German or international decimal notation.
+ * „1.500“ is read as 1500, exactly as the app itself displays it.
+ */
 export function parseQuantity(raw: string): number {
-  const normalized = raw.trim().replace(",", ".");
+  const text = raw.trim();
+  const grouped = /^[1-9]\d{0,2}(?:\.\d{3})+(?:,\d*)?$/.test(text);
+  const normalized = (grouped ? text.replaceAll(".", "") : text).replace(",", ".");
   if (!normalized || !/^\d*(?:\.\d*)?$/.test(normalized) || !/\d/.test(normalized)) return Number.NaN;
   const value = Number(normalized);
   return Number.isFinite(value) ? roundQuantity(value) : Number.NaN;

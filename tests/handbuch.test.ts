@@ -11,6 +11,7 @@ test("Handbuch passt zur App-Version", () => {
   assert.match(html, new RegExp(`App-Version</td><td><b>${version.replace(/\./g, "\\.")}</b>`), "Titelseite");
   assert.match(html, new RegExp(`@top-right \\{ content: "Version ${version.replace(/\./g, "\\.")}"`), "Kopfzeile");
   assert.match(html, new RegExp(`<tr><td>${version.replace(/\./g, "\\.")}</td>`), "Eintrag in der Versionsgeschichte");
+  assert.ok(html.includes(`MB-Logistics-Handbuch.pdf?v=${version}"`), "PDF-Link mit Version, damit kein altes PDF angezeigt wird");
   assert.match(html, new RegExp(`Benutzerhandbuch, Version ${version.replace(/\./g, "\\.")},`), "Copyright-Zeile");
 });
 

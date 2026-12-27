@@ -213,6 +213,64 @@ try {
   });
   const parse = (t) => Number(String(t).replace(/[^\d,.-]/g, "").replace(/\./g, "").replace(",", "."));
   let before = 0;
+  await check("Buchen: MHD wandert nicht zum nächsten Artikel, Doppeltippen bucht einmal, ohne MHD richtig gemeldet", async () => {
+    await A.tab("Bestand");
+    const v = A.visible();
+    const modal = A.page.locator(".booking-modal");
+    const open = async (n, button) => {
+      await v.locator("article.item").nth(n).getByRole("button", { name: button }).click();
+    };
+    const bookings = () => A.page.evaluate(async () => {
+      const db = await new Promise((ok) => { const r = indexedDB.open("private-inventory-variante-a"); r.onsuccess = () => ok(r.result); });
+      return new Promise((ok) => { const r = db.transaction("movements").objectStore("movements").count(); r.onsuccess = () => { db.close(); ok(r.result); }; });
+    });
+    await v.getByRole("button", { name: /Komplette Liste anzeigen/ }).click();
+    await open(0, "Einlagern");
+    await modal.locator("input[type=date]").fill("2027-12-24");
+    await modal.getByRole("button", { name: "Abbrechen" }).click();
+    await open(1, "Einlagern");
+    expect((await modal.locator("input[type=date]").inputValue()) === "", "MHD des vorigen Artikels übernommen");
+    const place = modal.locator("select").nth(1);
+    if (!(await place.inputValue())) await place.selectOption({ index: 1 });
+    const start = await bookings();
+    await modal.getByRole("button", { name: /buchen/ }).evaluate((b) => { b.click(); b.click(); });
+    await A.page.getByRole("button", { name: "OK", exact: true }).click();
+    expect((await bookings()) === start + 1, `${(await bookings()) - start} Buchungen nach Doppeltippen`);
+    await open(1, "Entnehmen");
+    if (!(await place.inputValue())) await place.selectOption({ index: 1 });
+    await modal.locator("select").nth(2).selectOption("__NO_EXPIRY__");
+    await modal.getByRole("button", { name: /buchen/ }).click();
+    const text = await A.page.locator(".result-message").innerText();
+    expect(!/Invalid/.test(text), text);
+    await A.page.getByRole("button", { name: "OK", exact: true }).click();
+    await v.getByRole("button", { name: "Komplette Liste ausblenden" }).click();
+  });
+  await check("Bestand: aufgeräumter Start, Suche, komplette Liste und Filter ein- und ausblenden", async () => {
+    await A.tab("Bestand");
+    const v = A.visible();
+    const cards = v.locator("article.item");
+    const count = async (test, what) => {
+      await A.page.waitForTimeout(200);
+      const n = await cards.count();
+      expect(test(n), `${what}: ${n} Artikel`);
+      return n;
+    };
+    await count((n) => n === 0, "Start");
+    await v.locator(".search input").fill(itemName);
+    await count((n) => n >= 1, "Suche");
+    await v.getByRole("button", { name: /Komplette Liste anzeigen/ }).click();
+    const all = await count((n) => n > 5, "Komplette Liste");
+    expect((await v.locator(".search input").inputValue()) === "", "Suche nicht geleert");
+    await v.getByRole("button", { name: "Komplette Liste ausblenden" }).click();
+    await count((n) => n === 0, "Ausgeblendet");
+    expect(!(await v.locator(".stock-filters").isVisible()), "Filter schon sichtbar");
+    await v.getByRole("button", { name: "Filter", exact: true }).click();
+    await v.locator(".stock-filters select").first().selectOption({ index: 2 });
+    await count((n) => n > 0 && n < all, "Kategorie");
+    await v.getByRole("button", { name: "Filter zurücksetzen" }).click();
+    await count((n) => n === 0, "Zurückgesetzt");
+    await v.getByRole("button", { name: "Filter", exact: true }).click();
+  });
   await check("Einlagern mit Komma-Menge", async () => {
     before = parse(await A.qty(itemName));
     await A.book(itemName, "in", "2,5");
@@ -290,6 +348,7 @@ try {
     await A.visible().locator("#addItemSku").fill("ZZZ-1");
     await A.visible().getByRole("button", { name: "Artikel speichern" }).click();
     await A.visible().locator("article", { hasText: "Zzz Probe" }).waitFor();
+    expect(parse(await A.qty("Zzz Probe")) === 0, "Suche findet Artikel ohne Bestand nicht");
     await A.sync();
     await B.sync();
     await A.tab("Stammdaten");

@@ -1,16 +1,33 @@
 import { Suspense, useDeferredValue, useEffect, useRef, useState } from "react";
-import { ArrowDownToLine, ArrowUpFromLine, History, PackageCheck, RefreshCw, ScanLine, Search, Trash2, X, Save } from "lucide-react";
+import {
+  ArrowDownToLine,
+  ArrowUpFromLine,
+  History,
+  List,
+  PackageCheck,
+  RefreshCw,
+  ScanLine,
+  Search,
+  SlidersHorizontal,
+  Trash2,
+  X,
+  Save,
+} from "lucide-react";
 import { ScanFlow } from "../../scan/ScanFlow";
 import { itemBarcodes } from "../../scan/labels";
 import { lazyNamed } from "../../lazy";
 
-const ReceivingDialog = lazyNamed<{ onClose: () => void }>(() => import("../receiving/ReceivingDialog"), "ReceivingDialog");
+const ReceivingDialog = lazyNamed<{ onClose: () => void }>(
+  () => import("../receiving/ReceivingDialog"),
+  "ReceivingDialog",
+);
 import { ItemIllustration } from "../../components/ItemIllustration";
 import { formatQuantity, parseQuantity } from "../../quantity";
 import { formatDateOnly } from "../../domain/stock";
 import { uid, iso } from "../../state/InventoryContext";
 import { db, type Movement } from "../../db";
 import { useInventory } from "../../state/InventoryContext";
+import { useOnce } from "../../ui/useOnce";
 
 export function StockPage() {
   const {
@@ -28,12 +45,16 @@ export function StockPage() {
     withWriteTransaction,
     movements,
   } = useInventory();
+  const once = useOnce();
   const [scanOpen, setScanOpen] = useState(false);
   const [receivingOpen, setReceivingOpen] = useState(false);
   const { totalFor, byLocation, availableLots, undatedBalance, lotIntegrityMessage } = stock;
   const [query, setQuery] = useState("");
   // Liste erst nach dem Tippen neu aufbauen – das Suchfeld bleibt auch bei vielen Artikeln flüssig.
   const listQuery = useDeferredValue(query);
+  // Die Seite startet aufgeräumt: Artikel erscheinen erst bei einer Suche, einem Filter oder auf Wunsch als komplette Liste.
+  const [listOpen, setListOpen] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [stockCategoryFilter, setStockCategoryFilter] = useState("all");
   const [stockLocationFilters, setStockLocationFilters] = useState<string[]>([]);
   const [locationFilterOpen, setLocationFilterOpen] = useState(false);
@@ -120,10 +141,15 @@ export function StockPage() {
     chooseBookingItem(itemId, kind);
     setAmount("1");
     setNote("");
-    setExpiryDate("");
+    // Liegt der Artikel nur an einem Platz, ist dieser schon gewählt: dann auch gleich das älteste MHD vorschlagen.
+    const stocked = kind === "issue" ? locations.filter((l) => byLocation(itemId, l.id) > 0) : [];
+    if (stocked.length === 1) suggestExpiryForIssue(itemId, stocked[0].id);
+    else setExpiryDate("");
     setBookingMessage("");
     setBookingModalOpen(true);
-    setNotice(`${kind === "receipt" ? "Wareneingang" : "Entnahme"} für ${item?.name || "Artikel"} vorbereitet.`);
+    setNotice(
+      `${kind === "receipt" ? "Wareneingang" : "Entnahme"} für ${item?.name || "Artikel"} vorbereitet.`,
+    );
   }
   // Die zuletzt gebuchten Artikel (Wareneingang/Entnahme) für den schnellen Zugriff.
   const recentItems = (() => {
@@ -193,19 +219,34 @@ export function StockPage() {
     setActiveSavedStockFilterId("");
     setLocationFilterOpen(false);
   }
-  const visibleItems = items.filter(
-    (i) =>
-      (stockLocationFilters.length === 0
-        ? locations.some((l) => byLocation(i.id, l.id) > 0)
-        : stockLocationFilters.includes("none")
-          ? !locations.some((l) => byLocation(i.id, l.id) > 0)
-          : stockLocationFilters.some((locationId) => byLocation(i.id, locationId) > 0)) &&
-      `${i.name} ${i.sku} ${itemBarcodes(i).join(" ")}`
-        .toLocaleLowerCase("de-DE")
-        .includes(listQuery.trim().toLocaleLowerCase("de-DE")) &&
-      (stockCategoryFilter === "all" ||
-        (stockCategoryFilter === "__none__" ? !i.category : i.category === stockCategoryFilter)),
-  );
+  const searchText = listQuery.trim().toLocaleLowerCase("de-DE");
+  const activeFilterCount = (stockCategoryFilter === "all" ? 0 : 1) + (stockLocationFilters.length ? 1 : 0);
+  const narrowed = Boolean(searchText) || activeFilterCount > 0;
+  const showItems = listOpen || narrowed;
+  const fullListVisible = listOpen && !narrowed;
+  // Auch widersprüchliche (negative) Bestände zeigen, damit sie gezählt werden können.
+  const hasStock = (itemId: string) => locations.some((l) => byLocation(itemId, l.id) !== 0);
+  const fullListCount = items.filter((i) => hasStock(i.id)).length;
+  const matchesLocation = (itemId: string) => {
+    // Wer gezielt sucht, findet auch Artikel, die gerade aufgebraucht sind.
+    if (stockLocationFilters.length === 0) return Boolean(searchText) || hasStock(itemId);
+    if (stockLocationFilters.includes("none")) return !hasStock(itemId);
+    return stockLocationFilters.some((locationId) => byLocation(itemId, locationId) > 0);
+  };
+  const visibleItems = !showItems
+    ? []
+    : items.filter(
+        (i) =>
+          matchesLocation(i.id) &&
+          `${i.name} ${i.sku} ${itemBarcodes(i).join(" ")}`.toLocaleLowerCase("de-DE").includes(searchText) &&
+          (stockCategoryFilter === "all" ||
+            (stockCategoryFilter === "__none__" ? !i.category : i.category === stockCategoryFilter)),
+      );
+  function toggleFullList() {
+    if (fullListVisible) return setListOpen(false);
+    resetStockFilters();
+    setListOpen(true);
+  }
   async function book(kind: "receipt" | "issue") {
     if (!canWrite) {
       setBookingMessage("Nur im Schreibmodus möglich.");
@@ -280,7 +321,7 @@ export function StockPage() {
     const itemNameForReceipt = items.find((i) => i.id === selectedItem)?.name || "Artikel";
     const locationForReceipt = locations.find((l) => l.id === selectedLocation);
     const actionLabel = kind === "receipt" ? "Wareneingang" : "Entnahme";
-    const message = `${actionLabel} erfolgreich gebucht!\n\nArtikel: ${itemNameForReceipt}\nMenge: ${formatQuantity(qty)} ${items.find((i) => i.id === selectedItem)?.unit || ""}\nLagerplatz: ${locationForReceipt?.code || ""} – ${locationForReceipt?.name || ""}${expiryDate ? `\nMHD: ${new Date(expiryDate + "T00:00:00").toLocaleDateString("de-DE")}` : ""}`;
+    const message = `${actionLabel} erfolgreich gebucht!\n\nArtikel: ${itemNameForReceipt}\nMenge: ${formatQuantity(qty)} ${items.find((i) => i.id === selectedItem)?.unit || ""}\nLagerplatz: ${locationForReceipt?.code || ""} – ${locationForReceipt?.name || ""}${m.expiryDate ? `\nMHD: ${formatDateOnly(m.expiryDate)}` : ""}`;
     setNotice(`${actionLabel} erfolgreich gebucht: ${itemNameForReceipt} (${formatQuantity(qty)}).`);
     showResult(message);
     setBookingModalOpen(false);
@@ -291,7 +332,7 @@ export function StockPage() {
         <div className="heading">
           <div>
             <h2>Bestand</h2>
-            <p>Aktuelle Mengen je Artikel</p>
+            <p>Artikel suchen</p>
           </div>
           <div className="stock-header-actions">
             <button
@@ -304,6 +345,7 @@ export function StockPage() {
                 setAmount("1");
                 setExpiryDate("");
                 setNote("");
+                setBookingMessage("");
                 setBookingModalOpen(true);
                 setNotice("Wareneingang vorbereiten: Artikel auswählen, Menge und Lagerplatz prüfen.");
               }}
@@ -323,7 +365,221 @@ export function StockPage() {
             </button>
           </div>
         </div>
-        {canWrite && recentItems.length > 0 && !query && stockCategoryFilter === "all" && (
+        <label className="search stock-search">
+          <Search size={20} />
+          <input
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setActiveSavedStockFilterId("");
+            }}
+            placeholder="Name, Artikelnummer oder Barcode"
+            aria-label="Artikel suchen"
+            enterKeyHint="search"
+          />
+          {query && (
+            <button
+              type="button"
+              className="stock-search-clear"
+              aria-label="Suche leeren"
+              onClick={(e) => {
+                setQuery("");
+                setActiveSavedStockFilterId("");
+                e.currentTarget.parentElement?.querySelector("input")?.focus();
+              }}
+            >
+              <X size={18} />
+            </button>
+          )}
+        </label>
+        <div className="stock-view-actions">
+          <button
+            type="button"
+            className="secondary compact"
+            aria-expanded={fullListVisible}
+            aria-controls="stock-items"
+            onClick={toggleFullList}
+          >
+            <List size={15} />{" "}
+            {fullListVisible ? "Komplette Liste ausblenden" : `Komplette Liste anzeigen (${fullListCount})`}
+          </button>
+          <button
+            type="button"
+            className="secondary compact"
+            aria-expanded={filtersOpen}
+            aria-controls="stock-filter-panel"
+            onClick={() => setFiltersOpen((open) => !open)}
+          >
+            <SlidersHorizontal size={15} /> Filter{activeFilterCount > 0 && ` (${activeFilterCount} aktiv)`}
+          </button>
+          {narrowed && (
+            <span className="stock-hit-count" role="status">
+              {visibleItems.length} Artikel gefunden
+            </span>
+          )}
+        </div>
+        <div id="stock-filter-panel" hidden={!filtersOpen}>
+          <div className="stock-filters">
+            <label>
+              Kategorie
+              <select
+                value={stockCategoryFilter}
+                onChange={(e) => {
+                  setStockCategoryFilter(e.target.value);
+                  setActiveSavedStockFilterId("");
+                }}
+              >
+                <option value="all">Alle Kategorien</option>
+                <option value="__none__">Ohne Kategorie</option>
+                {categories.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <div className="stock-location-multiselect" ref={locationFilterRef}>
+              <span>Lagerplatz</span>
+              <button
+                type="button"
+                className="stock-location-filter-trigger"
+                aria-expanded={locationFilterOpen}
+                aria-controls="stock-location-filter-options"
+                onClick={() => setLocationFilterOpen((open) => !open)}
+              >
+                <span>
+                  {stockLocationFilters.length === 0
+                    ? "Alle Lagerplätze"
+                    : stockLocationFilters.includes("none")
+                      ? "Ohne Bestand"
+                      : stockLocationFilters.length === 1
+                        ? sortedLocations.find((location) => location.id === stockLocationFilters[0])?.code ||
+                          "1 Lagerplatz ausgewählt"
+                        : `${stockLocationFilters.length} Lagerplätze ausgewählt`}
+                </span>
+                <span aria-hidden="true">⌄</span>
+              </button>
+              {locationFilterOpen && (
+                <div
+                  className="stock-location-filter-options"
+                  id="stock-location-filter-options"
+                  role="group"
+                  aria-label="Lagerplätze auswählen"
+                >
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={stockLocationFilters.length === 0}
+                      onChange={() => toggleStockLocationFilter("all")}
+                    />
+                    Alle Lagerplätze
+                  </label>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={stockLocationFilters.includes("none")}
+                      onChange={() => toggleStockLocationFilter("none")}
+                    />
+                    Ohne Bestand auf allen Lagerplätzen
+                  </label>
+                  <div className="stock-location-filter-divider" />
+                  {sortedLocations.map((location) => (
+                    <label key={location.id}>
+                      <input
+                        type="checkbox"
+                        checked={stockLocationFilters.includes(location.id)}
+                        onChange={() => toggleStockLocationFilter(location.id)}
+                      />
+                      <span>
+                        {location.code} – {location.name}
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+          <div className="stock-tools">
+            <div className="saved-stock-filters">
+              <label>
+                Gespeicherte Filter
+                <select
+                  value={activeSavedStockFilterId}
+                  onChange={(e) =>
+                    e.target.value ? applySavedStockFilter(e.target.value) : resetStockFilters()
+                  }
+                >
+                  <option value="">Filter auswählen</option>
+                  {savedStockFilters.map((filter) => (
+                    <option key={filter.id} value={filter.id}>
+                      {filter.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <button
+                type="button"
+                className="saved-filter-remove"
+                disabled={!savedStockFilters.some((filter) => filter.id === activeSavedStockFilterId)}
+                title={
+                  activeSavedStockFilterId
+                    ? `Gespeicherten Filter „${savedStockFilters.find((filter) => filter.id === activeSavedStockFilterId)?.name}“ löschen`
+                    : "Zuerst einen gespeicherten Filter auswählen"
+                }
+                aria-label={
+                  activeSavedStockFilterId
+                    ? `Gespeicherten Filter „${savedStockFilters.find((filter) => filter.id === activeSavedStockFilterId)?.name}“ löschen`
+                    : "Kein gespeicherter Filter ausgewählt"
+                }
+                onClick={() => void deleteSavedStockFilter(activeSavedStockFilterId)}
+              >
+                <Trash2 size={14} />
+                <span>Aktiven Filter löschen</span>
+              </button>
+              {!savedStockFilters.some((filter) => filter.id === activeSavedStockFilterId) && (
+                <>
+                  <input
+                    aria-label="Name für aktuelle Filter"
+                    value={savedFilterName}
+                    onChange={(e) => setSavedFilterName(e.target.value)}
+                    placeholder="Aktuelle Filter benennen"
+                  />
+                  <button
+                    type="button"
+                    className="secondary save-stock-filter"
+                    disabled={!savedFilterName.trim()}
+                    onClick={saveCurrentStockFilter}
+                  >
+                    <Save size={15} /> Speichern
+                  </button>
+                </>
+              )}
+              <button
+                type="button"
+                className="secondary reset-stock-filters"
+                disabled={
+                  !query &&
+                  !stockLocationFilters.length &&
+                  stockCategoryFilter === "all" &&
+                  !activeSavedStockFilterId
+                }
+                onClick={resetStockFilters}
+              >
+                <RefreshCw size={14} /> Filter zurücksetzen
+              </button>
+            </div>
+            {activeSavedStockFilterId &&
+              savedStockFilters.find((filter) => filter.id === activeSavedStockFilterId) && (
+                <div className="active-saved-filter" role="status">
+                  <span>Aktiver Filter</span>
+                  <strong>
+                    {savedStockFilters.find((filter) => filter.id === activeSavedStockFilterId)?.name}
+                  </strong>
+                </div>
+              )}
+          </div>
+        </div>
+        {canWrite && recentItems.length > 0 && !narrowed && (
           <div className="recent-items" aria-label="Zuletzt gebucht">
             <span className="recent-title">
               <History size={14} /> Zuletzt gebucht
@@ -352,177 +608,7 @@ export function StockPage() {
             ))}
           </div>
         )}
-        <div className="stock-filters">
-          <label className="search">
-            <Search size={17} />
-            <input
-              value={query}
-              onChange={(e) => {
-                setQuery(e.target.value);
-                setActiveSavedStockFilterId("");
-              }}
-              placeholder="Artikel / Artikelnummer suchen"
-            />
-          </label>
-          <label>
-            Kategorie
-            <select
-              value={stockCategoryFilter}
-              onChange={(e) => {
-                setStockCategoryFilter(e.target.value);
-                setActiveSavedStockFilterId("");
-              }}
-            >
-              <option value="all">Alle Kategorien</option>
-              <option value="__none__">Ohne Kategorie</option>
-              {categories.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </select>
-          </label>
-          <div className="stock-location-multiselect" ref={locationFilterRef}>
-            <span>Lagerplatz</span>
-            <button
-              type="button"
-              className="stock-location-filter-trigger"
-              aria-expanded={locationFilterOpen}
-              aria-controls="stock-location-filter-options"
-              onClick={() => setLocationFilterOpen((open) => !open)}
-            >
-              <span>
-                {stockLocationFilters.length === 0
-                  ? "Alle Lagerplätze"
-                  : stockLocationFilters.includes("none")
-                    ? "Ohne Bestand"
-                    : stockLocationFilters.length === 1
-                      ? sortedLocations.find((location) => location.id === stockLocationFilters[0])?.code ||
-                        "1 Lagerplatz ausgewählt"
-                      : `${stockLocationFilters.length} Lagerplätze ausgewählt`}
-              </span>
-              <span aria-hidden="true">⌄</span>
-            </button>
-            {locationFilterOpen && (
-              <div
-                className="stock-location-filter-options"
-                id="stock-location-filter-options"
-                role="group"
-                aria-label="Lagerplätze auswählen"
-              >
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={stockLocationFilters.length === 0}
-                    onChange={() => toggleStockLocationFilter("all")}
-                  />
-                  Alle Lagerplätze
-                </label>
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={stockLocationFilters.includes("none")}
-                    onChange={() => toggleStockLocationFilter("none")}
-                  />
-                  Ohne Bestand auf allen Lagerplätzen
-                </label>
-                <div className="stock-location-filter-divider" />
-                {sortedLocations.map((location) => (
-                  <label key={location.id}>
-                    <input
-                      type="checkbox"
-                      checked={stockLocationFilters.includes(location.id)}
-                      onChange={() => toggleStockLocationFilter(location.id)}
-                    />
-                    <span>
-                      {location.code} – {location.name}
-                    </span>
-                  </label>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-        <div className="stock-tools">
-          <div className="saved-stock-filters">
-            <label>
-              Gespeicherte Filter
-              <select
-                value={activeSavedStockFilterId}
-                onChange={(e) =>
-                  e.target.value ? applySavedStockFilter(e.target.value) : resetStockFilters()
-                }
-              >
-                <option value="">Filter auswählen</option>
-                {savedStockFilters.map((filter) => (
-                  <option key={filter.id} value={filter.id}>
-                    {filter.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <button
-              type="button"
-              className="saved-filter-remove"
-              disabled={!savedStockFilters.some((filter) => filter.id === activeSavedStockFilterId)}
-              title={
-                activeSavedStockFilterId
-                  ? `Gespeicherten Filter „${savedStockFilters.find((filter) => filter.id === activeSavedStockFilterId)?.name}“ löschen`
-                  : "Zuerst einen gespeicherten Filter auswählen"
-              }
-              aria-label={
-                activeSavedStockFilterId
-                  ? `Gespeicherten Filter „${savedStockFilters.find((filter) => filter.id === activeSavedStockFilterId)?.name}“ löschen`
-                  : "Kein gespeicherter Filter ausgewählt"
-              }
-              onClick={() => void deleteSavedStockFilter(activeSavedStockFilterId)}
-            >
-              <Trash2 size={14} />
-              <span>Aktiven Filter löschen</span>
-            </button>
-            {!savedStockFilters.some((filter) => filter.id === activeSavedStockFilterId) && (
-              <>
-                <input
-                  aria-label="Name für aktuelle Filter"
-                  value={savedFilterName}
-                  onChange={(e) => setSavedFilterName(e.target.value)}
-                  placeholder="Aktuelle Filter benennen"
-                />
-                <button
-                  type="button"
-                  className="secondary save-stock-filter"
-                  disabled={!savedFilterName.trim()}
-                  onClick={saveCurrentStockFilter}
-                >
-                  <Save size={15} /> Speichern
-                </button>
-              </>
-            )}
-            <button
-              type="button"
-              className="secondary reset-stock-filters"
-              disabled={
-                !query &&
-                !stockLocationFilters.length &&
-                stockCategoryFilter === "all" &&
-                !activeSavedStockFilterId
-              }
-              onClick={resetStockFilters}
-            >
-              <RefreshCw size={14} /> Filter zurücksetzen
-            </button>
-          </div>
-          {activeSavedStockFilterId &&
-            savedStockFilters.find((filter) => filter.id === activeSavedStockFilterId) && (
-              <div className="active-saved-filter" role="status">
-                <span>Aktiver Filter</span>
-                <strong>
-                  {savedStockFilters.find((filter) => filter.id === activeSavedStockFilterId)?.name}
-                </strong>
-              </div>
-            )}
-        </div>
-        <div className="items">
+        <div className="items" id="stock-items">
           {visibleItems.map((i) => (
             <article className="item" key={i.id}>
               <div className="itemicon iso-item" aria-label={i.category || "Artikel"}>
@@ -564,9 +650,7 @@ export function StockPage() {
                           )}
                           {lots.map((x) => (
                             <span className="stock-lot-line" key={x.expiryDate}>
-                              <strong>
-                                MHD {formatDateOnly(x.expiryDate)}:
-                              </strong>{" "}
+                              <strong>MHD {formatDateOnly(x.expiryDate)}:</strong>{" "}
                               {formatQuantity(x.quantity)} {i.unit}
                             </span>
                           ))}
@@ -594,26 +678,14 @@ export function StockPage() {
                   <button
                     className="primary compact"
                     disabled={!canWrite}
-                    onClick={() => {
-                      setSelectedItem(i.id);
-                      setBookingKind("receipt");
-                      chooseBookingItem(i.id, "receipt");
-                      setBookingModalOpen(true);
-                      setNotice(`Wareneingang für ${i.name} vorbereitet.`);
-                    }}
+                    onClick={() => openBooking(i.id, "receipt")}
                   >
                     <ArrowDownToLine size={14} /> Einlagern
                   </button>
                   <button
                     className="secondary compact"
                     disabled={!canWrite || totalFor(i.id) <= 0}
-                    onClick={() => {
-                      setSelectedItem(i.id);
-                      setBookingKind("issue");
-                      chooseBookingItem(i.id, "issue");
-                      setBookingModalOpen(true);
-                      setNotice(`Entnahme für ${i.name} vorbereitet.`);
-                    }}
+                    onClick={() => openBooking(i.id, "issue")}
                   >
                     <ArrowUpFromLine size={14} /> Entnehmen
                   </button>
@@ -621,9 +693,20 @@ export function StockPage() {
               </div>
             </article>
           ))}
-          {!visibleItems.length && (
+          {!showItems && (
             <p className="empty">
-              Keine Artikel vorhanden oder kein Suchtreffer. Neue Artikel legst du im Bereich „Artikel“ an.
+              {items.length
+                ? "Suche einen Artikel, um Bestand, Lagerplätze und MHD zu sehen."
+                : "Noch keine Artikel vorhanden. Neue Artikel legst du im Reiter „Stammdaten“ an."}
+            </p>
+          )}
+          {showItems && !visibleItems.length && (
+            <p className="empty">
+              {activeFilterCount > 0
+                ? "Kein Artikel passt zu Suche und Filter."
+                : searchText
+                  ? "Kein Artikel gefunden. Neue Artikel legst du im Reiter „Stammdaten“ an."
+                  : "Zurzeit hat kein Artikel Bestand."}
             </p>
           )}
         </div>
@@ -648,8 +731,11 @@ export function StockPage() {
             setQuery("");
             setStockCategoryFilter("all");
             setStockLocationFilters([location.id]);
+            setFiltersOpen(true);
             setActiveSavedStockFilterId("");
-            setNotice(`Lagerplatz ${location.code} – ${location.name}: Bestand dieses Platzes wird angezeigt.`);
+            setNotice(
+              `Lagerplatz ${location.code} – ${location.name}: Bestand dieses Platzes wird angezeigt.`,
+            );
           }}
         />
       )}
@@ -800,7 +886,7 @@ export function StockPage() {
               <button className="secondary" onClick={() => setBookingModalOpen(false)}>
                 Abbrechen
               </button>
-              <button className="primary" disabled={!canWrite} onClick={() => void book(bookingKind)}>
+              <button className="primary" disabled={!canWrite} onClick={() => void once(() => book(bookingKind))}>
                 {bookingKind === "receipt" ? <ArrowDownToLine size={16} /> : <ArrowUpFromLine size={16} />}{" "}
                 {bookingKind === "receipt" ? "Wareneingang buchen" : "Entnahme buchen"}
               </button>

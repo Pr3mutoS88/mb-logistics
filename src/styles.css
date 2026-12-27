@@ -7192,3 +7192,72 @@ body.mb-dark-page .formgrid textarea#addItemBarcode,
 body.mb-dark-page .formgrid textarea#editBarcode {
   border-color: #405b49;
 }
+
+/* 2.11.0: Suche im Mittelpunkt, komplette Liste und Filter auf Wunsch */
+.stock-search {
+  height: 52px;
+  margin-top: 14px;
+  padding: 0 8px 0 14px;
+  gap: 10px;
+}
+
+.stock-search > svg {
+  flex: none;
+}
+
+.stock-search input {
+  height: 100%;
+  font-size: 16px;
+}
+
+.stock-search input:focus-visible {
+  outline: 0;
+}
+
+.stock-search:focus-within {
+  border-color: #3f7d57;
+}
+
+body.mb-dark-page .stock-search:focus-within {
+  border-color: #9fd0b1 !important;
+}
+
+.stock-search-clear {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.stock-view-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0 14px;
+}
+
+.stock-hit-count {
+  margin-left: auto;
+  font-size: 12px;
+  opacity: .8;
+}
+
+body.mb-dark-page .stock-search-clear {
+  background: transparent !important;
+  border: 0 !important;
+}
+
+#stock-filter-panel:not([hidden]) {
+  margin-top: 12px;
+}
+
+body.mb-dark-page .stock-search input:focus-visible {
+  outline: 0 !important;
+}

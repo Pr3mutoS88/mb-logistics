@@ -8,10 +8,12 @@ import { normalizeIdentifier } from "../../snapshotValidation";
 import { db, type Location } from "../../db";
 import { uid } from "../../state/InventoryContext";
 import { useValidation } from "../../ui/useValidation";
+import { useOnce } from "../../ui/useOnce";
 import { changedLabel } from "../../ui/changedLabel";
 import { useInventory } from "../../state/InventoryContext";
 
 export function LocationsSection({ onShowItems }: { onShowItems: () => void }) {
+  const once = useOnce();
   const {
     locations,
     sortedLocations,
@@ -214,7 +216,7 @@ export function LocationsSection({ onShowItems }: { onShowItems: () => void }) {
               {validationSummary.addLocation}
             </p>
           )}
-          <button disabled={!canWrite} className="primary full" onClick={addLocation}>
+          <button disabled={!canWrite} className="primary full" onClick={() => void once(addLocation)}>
             Lagerplatz speichern
           </button>
         </div>
@@ -282,7 +284,7 @@ export function LocationsSection({ onShowItems }: { onShowItems: () => void }) {
                     </p>
                   )}
                   <div className="actions full">
-                    <button disabled={!canWrite} className="primary" onClick={() => void saveLocationEdit()}>
+                    <button disabled={!canWrite} className="primary" onClick={() => void once(saveLocationEdit)}>
                       <Save size={15} /> Änderungen speichern
                     </button>
                     <button className="secondary" onClick={() => setEditingLocationId("")}>
