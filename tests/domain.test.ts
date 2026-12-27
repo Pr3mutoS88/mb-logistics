@@ -85,6 +85,11 @@ test("Dezimalmengen mit Komma und Punkt", () => {
   assert.equal(parseQuantity("1,5"), 1.5);
   assert.equal(parseQuantity("2.25"), 2.25);
   assert.ok(Number.isNaN(parseQuantity("abc")));
+  // Tausenderpunkt wie in der Anzeige
+  assert.equal(parseQuantity("1.500"), 1500);
+  assert.equal(parseQuantity("1.234.500,5"), 1234500.5);
+  assert.equal(parseQuantity("0.125"), 0.125);
+  assert.equal(parseQuantity("12.50"), 12.5);
   assert.equal(formatQuantity(1.5), "1,5");
 });
 

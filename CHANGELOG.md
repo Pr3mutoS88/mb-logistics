@@ -1,5 +1,20 @@
 # Änderungen
 
+## 2.11.1 „Nachgeprüft“ (27.12.2026)
+
+- Buchen: Ein eingetragenes MHD wird nicht mehr zum nächsten Artikel mitgenommen.
+- Doppeltes Tippen auf „Buchen“ oder „Speichern“ legt nichts mehr doppelt an.
+- Entnahme ohne MHD meldet nicht mehr „MHD: Invalid Date“. Liegt ein Artikel nur an einem Platz, ist sein ältestes MHD schon gewählt.
+- „1.500“ in einem Mengenfeld bedeutet 1500, wie in der Anzeige (bisher 1,5).
+- Artikel mit widersprüchlichem Bestand stehen in der kompletten Liste, damit sie gezählt werden können.
+- Kaufliste als CSV mit Dezimalkomma, Ziel-Lagerplätze beim Umlagern sortiert.
+- Heimserver 1.7.1: packt große Abgleiche im WLAN, schreibt ohne neue Daten nur noch selten auf die Festplatte und liefert nach einem Update immer das neue Handbuch.
+
+## 2.11.0 „Aufgeräumt“ (27.12.2026)
+
+- Bestand startet mit der Suche im Mittelpunkt. Die komplette Liste lässt sich ein- und ausblenden, die Filter ebenso.
+- Die Suche findet auch Artikel, die gerade keinen Bestand haben.
+
 ## 2.10.0 „Alltag“ (27.12.2026)
 
 - „1 entnehmen“ direkt nach dem Scan: bucht sofort eine Einheit mit dem ältesten MHD, mit Rückgängig.

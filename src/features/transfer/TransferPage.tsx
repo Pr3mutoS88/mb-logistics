@@ -184,7 +184,7 @@ export function TransferPage() {
             onChange={(e) => setTransferDestination(e.target.value)}
           >
             <option value="">Ziellagerplatz auswählen</option>
-            {locations
+            {sortedLocations
               .filter((l) => transferItem && l.id !== transferSource && !l.isFull)
               .map((l) => (
                 <option key={l.id} value={l.id}>
