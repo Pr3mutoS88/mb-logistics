@@ -2,8 +2,8 @@
 import { useMemo, useState } from 'preact/hooks';
 import { Dialog, Empty, Field, Icon, Select, useApp } from './ui.jsx';
 import {
-  BOOKING_TYPES, DEFAULT_UNITS, addDays, byName, fmtDate, fmtDateTime, fmtQty, isLow, makeShoppingEntry, makeStorno,
-  matchesSearch, norm, parseQty, positionsOf, restockQty, round3, shoppingEntryFor, stornoProblem, todayIso, uid,
+  BOOKING_TYPES, DEFAULT_UNITS, addDays, byName, fmtDate, fmtDateTime, fmtQty, fmtQtyInput, isLow, makeShoppingEntry, makeStorno,
+  matchesSearch, norm, parseQty, positionsOf, restockQty, round3, sameBarcode, shoppingEntryFor, stornoProblem, todayIso, uid,
 } from './domain.js';
 import { commit } from './store.js';
 
@@ -274,7 +274,7 @@ export function ItemFormDialog({ itemId, barcode, name: presetName, onSaved, onC
   const { db } = app;
   const existing = itemId ? app.itemsById.get(itemId) : null;
   const [f, setF] = useState(() => existing
-    ? { ...existing, minStock: existing.minStock ? fmtQty(existing.minStock) : '', barcodes: [...existing.barcodes] }
+    ? { ...existing, minStock: existing.minStock ? fmtQtyInput(existing.minStock) : '', barcodes: [...existing.barcodes] }
     : { name: presetName || '', categoryId: '', unit: 'Stück', minStock: '', defaultLocationId: db.locations[0]?.id || '', hasExpiry: false, barcodes: barcode ? [barcode] : [], note: '' });
   const [newCode, setNewCode] = useState('');
   const [newCat, setNewCat] = useState('');
@@ -283,7 +283,7 @@ export function ItemFormDialog({ itemId, barcode, name: presetName, onSaved, onC
   const usedBy = existing ? db.bookings.filter((b) => b.itemId === existing.id).length : 0;
 
   const codeError = (c) => {
-    const other = db.items.find((i) => i.id !== itemId && i.barcodes.includes(c));
+    const other = db.items.find((i) => i.id !== itemId && i.barcodes.some((b) => sameBarcode(b, c)));
     return other ? `Barcode gehört schon zu „${other.name}“.` : null;
   };
 
@@ -292,7 +292,7 @@ export function ItemFormDialog({ itemId, barcode, name: presetName, onSaved, onC
     if (!c) return;
     const err = codeError(c);
     if (err) { setErrors({ ...errors, code: err }); return; }
-    if (!f.barcodes.includes(c)) set({ barcodes: [...f.barcodes, c] });
+    if (!f.barcodes.some((b) => sameBarcode(b, c))) set({ barcodes: [...f.barcodes, c] });
     setNewCode('');
     setErrors({ ...errors, code: null });
   };
@@ -309,7 +309,7 @@ export function ItemFormDialog({ itemId, barcode, name: presetName, onSaved, onC
     // Eingetippter Barcode ohne „Hinzufügen“ gehört trotzdem zum Artikel
     const typed = newCode.trim();
     if (typed && codeError(typed)) e.code = codeError(typed);
-    const barcodes = typed && !f.barcodes.includes(typed) ? [...f.barcodes, typed] : f.barcodes;
+    const barcodes = typed && !f.barcodes.some((b) => sameBarcode(b, typed)) ? [...f.barcodes, typed] : f.barcodes;
     setErrors(e);
     if (Object.keys(e).length) return;
     let catId = f.categoryId || null;

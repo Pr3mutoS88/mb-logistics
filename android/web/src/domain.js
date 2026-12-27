@@ -59,7 +59,10 @@ export function round3(n) {
 /** "1,5" → 1.5; leere/ungültige Eingabe → NaN */
 export function parseQty(v) {
   if (typeof v === 'number') return v;
-  const s = String(v ?? '').trim().replace(/\s/g, '').replace(',', '.');
+  const text = String(v ?? '').trim().replace(/\s/g, '');
+  // „1.500“ ist 1500, genau wie die App selbst es anzeigt
+  const grouped = /^-?[1-9]\d{0,2}(\.\d{3})+(,\d+)?$/.test(text);
+  const s = (grouped ? text.replaceAll('.', '') : text).replace(',', '.');
   if (!/^-?\d*(\.\d+)?$/.test(s) || s === '' || s === '-' || s === '.') return NaN;
   return Number(s);
 }
@@ -67,6 +70,12 @@ export function parseQty(v) {
 const qtyFmt = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 3 });
 export function fmtQty(n) {
   return qtyFmt.format(round3(n || 0));
+}
+
+const qtyInputFmt = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 3, useGrouping: false });
+/** Für Eingabefelder: Dezimalkomma, aber ohne Tausenderpunkt */
+export function fmtQtyInput(n) {
+  return qtyInputFmt.format(round3(n || 0));
 }
 
 export function todayIso(d = new Date()) {
@@ -310,10 +319,16 @@ export function latestExport(...dbs) {
   return dbs.flatMap((d) => [d.settings.lastExportAt, d.exportedAt]).filter(Boolean).sort().pop();
 }
 
+/** Gleicher Barcode? Zwölfstellige UPC-Codes melden manche Erkennungen mit, andere ohne führende Null. */
+export function sameBarcode(a, b) {
+  const full = (v) => { const c = String(v || '').trim(); return /^\d{12}$/.test(c) ? `0${c}` : c; };
+  return full(a) !== '' && full(a) === full(b);
+}
+
 export function findByBarcode(db, code) {
   const c = String(code || '').trim();
   if (!c) return null;
-  return db.items.find((i) => (i.barcodes || []).includes(c)) || null;
+  return db.items.find((i) => (i.barcodes || []).some((b) => sameBarcode(b, c))) || null;
 }
 
 // ------------------------------------------------------------------ Einkaufsliste

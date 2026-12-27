@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   emptyDb, computeStock, makeBooking, makeAdjust, validateBooking, stornoProblem, makeStorno, lowStock,
-  backupReminder, isLow, latestExport, expiringPositions, shoppingText, makeShoppingEntry, validateDb, parseQty, fmtQty, positionsOf, findByBarcode,
+  backupReminder, isLow, latestExport, expiringPositions, shoppingText, makeShoppingEntry, validateDb, parseQty, fmtQty, fmtQtyInput, sameBarcode, positionsOf, findByBarcode,
   isValidIsoDate, addDays, daysBetween, norm, matchesSearch,
 } from '../web/src/domain.js';
 
@@ -163,4 +163,21 @@ test('Erinnerung an die Sicherung außerhalb der App', () => {
   assert.deepEqual([at(69), at(70)], [null, 30]);
   assert.equal(latestExport(db, { settings: {}, exportedAt: day(45) }), day(45));
   assert.equal(latestExport({ settings: {} }, { settings: {} }), undefined);
+});
+
+test('Große Mengen: Anzeige und Eingabe passen zusammen', () => {
+  for (const n of [1500, 1234.5, 1000000, 999, 0.125]) {
+    assert.equal(parseQty(fmtQty(n)), n);
+    assert.equal(parseQty(fmtQtyInput(n)), n);
+  }
+  assert.equal(fmtQtyInput(1500), '1500');
+  assert.deepEqual(['1.5', '0.500', '1,5', '12.50'].map(parseQty), [1.5, 0.5, 1.5, 12.5]);
+});
+
+test('UPC-Code mit und ohne führende Null ist derselbe Barcode', () => {
+  const { db } = setup();
+  db.items[0].barcodes.push('012345678905');
+  assert.equal(findByBarcode(db, '0012345678905').id, db.items[0].id);
+  assert.equal(sameBarcode('', ''), false);
+  assert.equal(sameBarcode('4001234567890', '4001234567891'), false);
 });

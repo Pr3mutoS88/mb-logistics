@@ -248,6 +248,15 @@ await step('Inventur', async () => {
   await page.locator('.item-card', { hasText: 'Mineralwasser' }).click();
   await dialog().getByRole('button', { name: 'Inventur' }).click();
   const d = dialog();
+  // Große Menge: der vorgeschlagene Wert muss unverändert buchbar sein (1.500 ist nicht 1,5)
+  await d.locator('.qty input').fill('1500');
+  await d.getByRole('button', { name: 'Buchen' }).click();
+  await expectText('Inventur: Mineralwasser → 1.500 Flasche');
+  await dialog().getByRole('button', { name: 'Inventur' }).click();
+  await d.locator('.pos').first().click();
+  if ((await d.locator('.qty input').inputValue()) !== '1500') throw new Error('Vorschlag bei großer Menge falsch');
+  await d.locator('.qty button').last().click();
+  if ((await d.locator('.qty input').inputValue()) !== '1501') throw new Error('Plus-Knopf bei großer Menge falsch');
   await d.locator('.qty input').fill('5');
   await d.getByRole('button', { name: 'Buchen' }).click();
   await expectText('Inventur: Mineralwasser → 5 Flasche');

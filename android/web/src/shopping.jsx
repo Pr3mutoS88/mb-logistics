@@ -2,7 +2,7 @@
 import { useMemo, useState } from 'preact/hooks';
 import { Dialog, Empty, Field, Icon, QtyInput, Select, useApp } from './ui.jsx';
 import {
-  DEFAULT_UNITS, byName, fmtQty, isValidIsoDate, lowStock, makeBooking, makeShoppingEntry, norm, parseQty, shoppingEntryFor, shoppingText, validateBooking,
+  DEFAULT_UNITS, byName, fmtQty, fmtQtyInput, isValidIsoDate, lowStock, makeBooking, makeShoppingEntry, norm, parseQty, shoppingEntryFor, shoppingText, validateBooking,
 } from './domain.js';
 import { commit } from './store.js';
 import { shareText } from './platform.js';
@@ -25,7 +25,8 @@ export function ShoppingView() {
     const item = db.items.find((i) => norm(i.name) === norm(name));
     if (item && shoppingEntryFor(db, item.id)) { app.toast(`„${item.name}“ steht schon auf der Liste.`, { kind: 'warn' }); return; }
     const n = qty.trim() ? parseQty(qty) : null;
-    commit((d) => { d.shopping.push(makeShoppingEntry({ itemId: item ? item.id : null, name: item ? item.name : name, qty: Number.isFinite(n) ? n : null, unit: item ? item.unit : '' })); });
+    if (n !== null && !(n > 0)) { app.toast('Bitte eine Menge größer 0 eingeben, z. B. 2 oder 0,5.', { kind: 'warn' }); return; }
+    commit((d) => { d.shopping.push(makeShoppingEntry({ itemId: item ? item.id : null, name: item ? item.name : name, qty: n, unit: item ? item.unit : '' })); });
     setText(''); setQty('');
   };
 
@@ -152,7 +153,7 @@ export function ShopEditDialog({ entryId, onClose }) {
   const app = useApp();
   const entry = app.db.shopping.find((s) => s.id === entryId);
   const [name, setName] = useState(entry ? entry.name : '');
-  const [qty, setQty] = useState(entry && entry.qty != null ? fmtQty(entry.qty) : '');
+  const [qty, setQty] = useState(entry && entry.qty != null ? fmtQtyInput(entry.qty) : '');
   const [unit, setUnit] = useState(entry ? entry.unit : '');
   const [note, setNote] = useState(entry ? entry.note : '');
   const [itemId, setItemId] = useState(entry ? entry.itemId || '' : '');
@@ -199,7 +200,7 @@ export function ReceiveDialog({ onClose }) {
   const entries = db.shopping.filter((s) => s.done && s.itemId && itemsById.has(s.itemId));
   const [rows, setRows] = useState(() => entries.map((s) => {
     const item = itemsById.get(s.itemId);
-    return { entryId: s.id, itemId: s.itemId, use: true, qty: fmtQty(s.qty != null && s.qty > 0 ? s.qty : 1), locationId: item.defaultLocationId || db.locations[0]?.id || '', expiry: '' };
+    return { entryId: s.id, itemId: s.itemId, use: true, qty: fmtQtyInput(s.qty != null && s.qty > 0 ? s.qty : 1), locationId: item.defaultLocationId || db.locations[0]?.id || '', expiry: '' };
   }));
   const [errors, setErrors] = useState({});
   const set = (i, patch) => setRows((r) => r.map((x, j) => (j === i ? { ...x, ...patch } : x)));

@@ -2,7 +2,7 @@
 import { useMemo, useState } from 'preact/hooks';
 import { Dialog, Field, Icon, QtyInput, Segmented, Select, useApp } from './ui.jsx';
 import {
-  BOOKING_TYPES, available, fmtDate, fmtQty, makeAdjust, makeBooking, parseQty, positionsOf, validateBooking, computeStock,
+  BOOKING_TYPES, available, fmtDate, fmtQty, fmtQtyInput, makeAdjust, makeBooking, parseQty, positionsOf, validateBooking, computeStock,
 } from './domain.js';
 import { commit, getDb } from './store.js';
 
@@ -43,7 +43,7 @@ export function BookingDialog({ itemId, type: initialType = 'in', locationId: in
   const item = itemsById.get(itemId);
   const positions = useMemo(() => positionsOf(stock, itemId), [stock, itemId]);
   const [type, setType] = useState(initialType);
-  const [qty, setQty] = useState(initQty != null ? fmtQty(initQty) : (initialType === 'adjust' ? '' : '1'));
+  const [qty, setQty] = useState(initQty != null ? fmtQtyInput(initQty) : (initialType === 'adjust' ? '' : '1'));
   const [locationId, setLocationId] = useState(initLoc || item?.defaultLocationId || lastLocation(db, itemId) || (db.locations[0] && db.locations[0].id) || '');
   const [expiry, setExpiry] = useState(initExpiry || '');
   const firstPos = positions.find((p) => !initLoc || (p.locationId === initLoc && (p.expiry || '') === (initExpiry || ''))) || positions[0];
@@ -63,7 +63,7 @@ export function BookingDialog({ itemId, type: initialType = 'in', locationId: in
     setError('');
     if (t === 'adjust') {
       setAdjustNew(positions.length === 0);
-      setQty(pos ? fmtQty(posAvail) : '');
+      setQty(pos ? fmtQtyInput(posAvail) : '');
     } else if (qty === '') setQty('1');
   };
 
@@ -96,7 +96,7 @@ export function BookingDialog({ itemId, type: initialType = 'in', locationId: in
             const v = posValue(p);
             return (
               <button type="button" key={v} class={`pos ${pos === v ? 'on' : ''}`} role="radio" aria-checked={pos === v}
-                onClick={() => { setPos(v); if (type === 'adjust') setQty(fmtQty(p.qty)); }}>
+                onClick={() => { setPos(v); if (type === 'adjust') setQty(fmtQtyInput(p.qty)); }}>
                 <span class="pos-loc">{locsById.get(p.locationId)?.name || '?'}</span>
                 <span class="pos-exp">{p.expiry ? `MHD ${fmtDate(p.expiry)}` : 'ohne MHD'}</span>
                 <span class="pos-qty">{fmtQty(p.qty)} {item.unit}</span>
@@ -131,7 +131,7 @@ export function BookingDialog({ itemId, type: initialType = 'in', locationId: in
           <Field label="Menge" hint={pos ? `verfügbar: ${fmtQty(posAvail)} ${item.unit}` : null}>
             <div class="row">
               <QtyInput value={qty} onInput={setQty} unit={item.unit} autofocus />
-              {pos && <button type="button" class="btn small ghost" onClick={() => setQty(fmtQty(posAvail))}>alles</button>}
+              {pos && <button type="button" class="btn small ghost" onClick={() => setQty(fmtQtyInput(posAvail))}>alles</button>}
             </div>
           </Field>
           {type === 'move' && (
