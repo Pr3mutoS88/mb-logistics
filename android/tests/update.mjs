@@ -8,6 +8,8 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createServer } from 'node:http';
+import { request } from 'node:https';
+import { connect } from 'node:tls';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { computeStock } from '../web/src/domain.js';
 import { heimserverStarten } from './server-starten.mjs';
@@ -103,7 +105,7 @@ async function verbinden() {
 }
 const sehen = (text, s = 15) => warten(`Text „${text}“`, () => js(`document.body.innerText.includes(${JSON.stringify(text)})`), s);
 const tippen = (text) => warten(`Knopf „${text}“`, () => js(`(() => {
-  const b = [...document.querySelectorAll('button')].find((e) => e.innerText.trim() === ${JSON.stringify(text)} && !e.disabled);
+  const b = [...document.querySelectorAll('button')].find((e) => e.innerText.trim().split('\\n')[0] === ${JSON.stringify(text)} && !e.disabled);
   if (b) b.click();
   return !!b;
 })()`), 15);
@@ -174,6 +176,7 @@ const bestand = (db) => Object.fromEntries([...computeStock(db).positions].map((
 const vorher = bestand(lager());
 await verbinden();
 await tippen('Verwaltung');
+await tippen('Mit Heimserver am PC');
 await fuellen('App-Adresse', '10.0.2.2');
 await fuellen('Sync-Schlüssel', heim.schluessel);
 await fuellen('Dein Name', 'Probe');
@@ -193,6 +196,74 @@ sh('input keyevent HOME'); await pause(1500); start(); // zurück in die App: gl
 await warten('Buchung vom PC', () => lager().bookings.some((b) => b.id === 'vom-pc'), 20);
 ok('Buchung vom PC ist auf dem Gerät');
 await heim.ende();
+
+// Dieses Gerät als Hauptgerät. Das zweite Gerät spielt der PC über eine Weiterleitung auf den Port der App.
+if (Number(sh('getprop ro.build.version.sdk')) >= 33) sh(`pm grant ${APP} android.permission.POST_NOTIFICATIONS`);
+await tippen('Verwaltung');
+await tippen('Trennen');
+await pause(500);
+await js(`[...document.querySelectorAll('.dialog button')].find((b) => b.innerText.trim() === 'Trennen').click()`);
+await tippen('Dieses Gerät als Hauptgerät');
+await tippen('Hauptgerät einrichten');
+await sehen('Ohne Kamera verbinden', 30);
+const haupt = JSON.parse(await js('MBL.mainInfo()'));
+assert.match(haupt.host, /^(10|192\.168)\./);
+const schluessel = await js(`JSON.parse(localStorage.getItem('mb-lager-heimserver')).key`);
+
+// erst mit der eigenen Java-Gegenstelle der App: Zertifikat holen, Fingerabdruck vergleichen, Anfrage stellen
+const java = async (aufruf) => {
+  await js(`window.__alt = window.__alt || window.mblHeimserver; window.__antwort = ''; window.mblHeimserver = (t) => { window.__antwort = t; }; ${aufruf}; 0`);
+  return JSON.parse(await warten('Antwort der Java-Schicht', () => js('window.__antwort'), 20));
+};
+const gezeigt = await java(`MBL.heimserverPresented('p1', '127.0.0.1', ${haupt.port})`);
+assert.equal(gezeigt.fingerprint, haupt.fingerprint);
+const anfrage = { host: '127.0.0.1', port: haupt.port, ca: gezeigt.ca, key: schluessel, path: '/api/status', body: '' };
+const status = await java(`MBL.heimserverCall('p2', ${JSON.stringify(JSON.stringify(anfrage))})`);
+assert.equal(status.status, 200);
+assert.equal(JSON.parse(status.body).counts.items, daten.items.length);
+await js('window.mblHeimserver = window.__alt; 0');
+ok('Hauptgerät eingerichtet, Android-Gegenstelle prüft das Zertifikat und bekommt Antwort');
+
+adb('forward', 'tcp:9443', `tcp:${haupt.port}`);
+const zertifikat = await new Promise((ja, nein) => {
+  const s = connect({ host: '127.0.0.1', port: 9443, rejectUnauthorized: false }, () => { ja(s.getPeerCertificate()); s.end(); }).on('error', nein);
+});
+assert.equal(zertifikat.fingerprint256.replaceAll(':', ' '), haupt.fingerprint);
+const pem = `-----BEGIN CERTIFICATE-----\n${zertifikat.raw.toString('base64')}\n-----END CERTIFICATE-----\n`;
+const senden = (body, key = schluessel) => new Promise((ja, nein) => {
+  const r = request({ host: '127.0.0.1', port: 9443, path: '/api/sync', method: 'POST', ca: pem, checkServerIdentity: () => undefined, agent: false, timeout: 40000, headers: { 'X-Sync-Key': key, 'Content-Length': Buffer.byteLength(body) } }, (res) => {
+    const teile = [];
+    res.on('data', (t) => teile.push(t)).on('end', () => ja({ status: res.statusCode, data: JSON.parse(Buffer.concat(teile)) }));
+  });
+  r.on('error', nein).on('timeout', () => r.destroy(new Error('keine Antwort')));
+  r.end(body);
+});
+const buchung = (id) => senden(JSON.stringify({
+  deviceId: 'zweites', deviceName: 'Zweites Gerät', localHasData: false, inventoryId: '', epoch: '',
+  changes: [{ t: 'movements', id, op: 'put', rec: { id, itemId: 'a1', locationId: 'l1', kind: 'receipt', quantityDelta: 1, note: '', occurredAt: new Date().toISOString() } }],
+}));
+assert.equal((await senden('{}', 'FALSCHERSCHLUESSEL')).status, 401);
+const erste = await buchung('haupt-1');
+assert.equal(erste.status, 200, JSON.stringify(erste.data));
+assert.equal(erste.data.state.items.length, daten.items.length);
+await warten('Buchung im Lager des Hauptgeräts', () => lager().bookings.some((b) => b.id === 'haupt-1'), 20);
+ok('Zweites Gerät gleicht sich ab, falscher Schlüssel wird abgewiesen');
+
+await js(`document.querySelector('.heimserver .check-row input').click(); 0`);
+await warten('Dienst im Vordergrund', () => /isForeground=true/.test(sh(`dumpsys activity services ${APP}`)), 15);
+sh('input keyevent HOME'); await pause(2000);
+sh('input keyevent SLEEP'); await pause(45000); // länger als die Schonfrist, nach der Android ruhende Apps anhält
+const zweite = await buchung('haupt-2');
+assert.equal(zweite.status, 200);
+ok('Auch im Hintergrund und bei ausgeschaltetem Bildschirm erreichbar');
+sh('input keyevent WAKEUP; wm dismiss-keyguard'); await pause(1000); start();
+await warten('Buchung aus dem Hintergrund', () => lager().bookings.some((b) => b.id === 'haupt-2'), 20);
+
+stop(); start(); await verbinden();
+await warten('Hauptgerät nach Neustart', async () => JSON.parse(await js('MBL.mainInfo()')).fingerprint === haupt.fingerprint, 20);
+const dritte = await buchung('haupt-3');
+assert.deepEqual([dritte.status, dritte.data.epoch], [200, erste.data.epoch]);
+ok('Nach einem Neustart läuft das Hauptgerät mit demselben Zertifikat und Stand weiter');
 
 console.log('Update-Probe bestanden.');
 process.exit(0);

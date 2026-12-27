@@ -1,4 +1,5 @@
 // Scannen: Artikel per Barcode finden und schnell buchen
+import { isConnectCode } from './hauptgeraet.js';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Dialog, Icon, useApp } from './ui.jsx';
 import { startScanner } from './scanner.js';
@@ -104,6 +105,7 @@ export function ScanView() {
   const [result, setResult] = useState(null); // { code, itemId|null, at }
 
   const handle = (code) => {
+    if (isConnectCode(code)) { app.go('admin'); app.toast('Das ist der Code eines Hauptgeräts. Hier unter „Gemeinsames Lager“ auf „QR-Code scannen“ tippen.', { ms: 9000 }); return; }
     const item = findByBarcode(app.getDb(), code);
     const itemId = item ? item.id : null;
     // Gleiches Ergebnis stehen lassen, sonst würden die Knöpfe unter dem Finger neu aufgebaut
@@ -183,12 +185,12 @@ export function ScanView() {
 }
 
 /** Dialog, der nur einen Barcode einliest (z. B. beim Artikel anlegen) */
-export function ScanCaptureDialog({ onCode, onClose }) {
+export function ScanCaptureDialog({ onCode, onClose, title = 'Barcode scannen', manual = true }) {
   const done = (code) => { onClose(); onCode(code); };
   return (
-    <Dialog title="Barcode scannen" onClose={onClose}>
+    <Dialog title={title} onClose={onClose}>
       <ScannerBox active onCode={done} />
-      <ManualCode onCode={done} />
+      {manual && <ManualCode onCode={done} />}
     </Dialog>
   );
 }

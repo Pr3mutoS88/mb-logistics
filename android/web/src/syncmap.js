@@ -334,7 +334,7 @@ export function describeRejected(rejected, changes, state, at = new Date().toISO
     const theirs = (state[r.t] || []).find((x) => x.id === r.id);
     const rec = mine.get(`${r.t}:${r.id}`) || theirs || {};
     const name = rec.name || (items.get(rec.itemId) || {}).name || '';
-    const now = theirs && theirs.name && theirs.name !== rec.name ? ` Es gilt „${theirs.name}“` : theirs ? ' Es gilt der Stand des Heimservers' : '';
+    const now = theirs && theirs.name && theirs.name !== rec.name ? ` Es gilt „${theirs.name}“` : theirs ? ' Es gilt der gemeinsame Stand' : '';
     return { key: `${r.t}:${r.id}`, at, what: `${LABEL[r.t] || r.t}${name ? ` „${name}“` : ''}`, reason: `${r.reason}.${now ? `${now}${theirs.updatedBy ? ` (${theirs.updatedBy})` : ''}.` : ''}` };
   });
 }

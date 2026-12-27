@@ -7,6 +7,7 @@ import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.database.Cursor;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Vibrator;
 import android.provider.OpenableColumns;
@@ -50,7 +51,7 @@ import java.util.Locale;
  *  - Datei speichern / öffnen (Datensicherung)
  *  - Kamera-Freigabe für den Barcode-Scan, Vibration
  *  - Update suchen und installieren (Updater.java)
- *  - Abgleich mit dem eigenen Heimserver im WLAN (Heimserver.java)
+ *  - Abgleich mit dem eigenen Heimserver im WLAN (Heimserver.java) oder zwischen Android-Geräten (Hauptgeraet.java)
  *
  * Die Oberfläche lädt nur Seiten aus dem eigenen Paket. Ins Internet geht allein der Updater, und er liest nur.
  */
@@ -59,6 +60,8 @@ public class MainActivity extends Activity {
     private static final int REQ_SAVE = 11;
     private static final int REQ_OPEN = 12;
     private static final int REQ_CAMERA = 13;
+    private static final int REQ_NOTIFICATIONS = 14;
+    private static final String NOTIFICATIONS = "android.permission.POST_NOTIFICATIONS";
     private static final int KEEP_DAILY_BACKUPS = 14;
     private static final int KEEP_COPIES = 5;
     /** Kein gültiges JSON: Die Oberfläche erkennt daran einen beschädigten Stand statt eines Erststarts. */
@@ -171,6 +174,10 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (current.get() == this) {
+            Hauptgeraet.stop();
+            try { HauptgeraetDienst.set(this, false); } catch (Exception ignored) { }
+        }
         if (web != null) { web.destroy(); web = null; }
         super.onDestroy();
     }
@@ -402,6 +409,90 @@ public class MainActivity extends Activity {
                 @Override
                 public JSONObject run() throws Exception { return Heimserver.call(new JSONObject(request)); }
             });
+        }
+
+        @JavascriptInterface
+        public void heimserverPresented(String id, final String host, final int port) {
+            heimserver(id, new Task() {
+                @Override
+                public JSONObject run() throws Exception { return Heimserver.presented(host, port); }
+            });
+        }
+
+        @JavascriptInterface
+        public void heimserverSearch(String id, final String request) {
+            heimserver(id, new Task() {
+                @Override
+                public JSONObject run() throws Exception { return Heimserver.search(new JSONObject(request)); }
+            });
+        }
+
+        // Dieses Gerät als Hauptgerät. Anfragen kommen als mblHauptgeraet({ id, path, body }) in der Oberfläche an.
+
+        /** "" bei Erfolg, sonst Fehlermeldung */
+        @JavascriptInterface
+        public String mainStart(String key, int port, boolean background) {
+            try {
+                Hauptgeraet.start(MainActivity.this, key, port, new Hauptgeraet.Handler() {
+                    @Override
+                    public void onRequest(String id, String path, String body) {
+                        try {
+                            callJs("mblHauptgeraet", new JSONObject().put("id", id).put("path", path).put("body", body).toString());
+                        } catch (Exception ignored) { }
+                    }
+                });
+            } catch (Exception e) {
+                return "Das Hauptgerät konnte nicht starten: " + e.getMessage();
+            }
+            return mainBackground(background);
+        }
+
+        @JavascriptInterface
+        public String mainBackground(boolean on) {
+            try {
+                HauptgeraetDienst.set(MainActivity.this, on);
+                // Ohne Erlaubnis läuft der Dienst trotzdem, nur ohne sichtbare Benachrichtigung
+                if (on && Build.VERSION.SDK_INT >= 33 && checkSelfPermission(NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                    requestPermissions(new String[]{NOTIFICATIONS}, REQ_NOTIFICATIONS);
+                }
+                return "";
+            } catch (Exception e) {
+                return "Im Hintergrund erreichbar bleiben ist auf diesem Gerät nicht möglich.";
+            }
+        }
+
+        @JavascriptInterface
+        public void mainStop() {
+            Hauptgeraet.stop();
+            mainBackground(false);
+        }
+
+        @JavascriptInterface
+        public String mainInfo() {
+            try { return Hauptgeraet.info().toString(); } catch (Exception e) { return "{}"; }
+        }
+
+        @JavascriptInterface
+        public void mainAnswer(String id, int status, String body) { Hauptgeraet.answer(id, status, body); }
+
+        /** Gemeinsamer Stand aller Geräte, getrennt vom eigenen Lager in lager.json. "" bei Erfolg. */
+        @JavascriptInterface
+        public String mainSave(String json) {
+            synchronized (dbLock) {
+                try {
+                    File tmp = new File(dataDir(), "hauptgeraet.json.tmp");
+                    writeFileSynced(tmp, json);
+                    if (!tmp.renameTo(new File(dataDir(), "hauptgeraet.json"))) throw new Exception("Umbenennen fehlgeschlagen");
+                    return "";
+                } catch (Exception e) {
+                    return "Speichern fehlgeschlagen: " + e.getMessage();
+                }
+            }
+        }
+
+        @JavascriptInterface
+        public String mainLoad() {
+            synchronized (dbLock) { return readFile(new File(dataDir(), "hauptgeraet.json")); }
         }
 
         /** Schreibt den kompletten Stand atomar. Rückgabe "" bei Erfolg, sonst Fehlermeldung. */

@@ -1,5 +1,7 @@
 package de.mblogistics.tablet;
 
+import android.util.Base64;
+
 import org.json.JSONObject;
 
 import java.io.ByteArrayInputStream;
@@ -21,17 +23,24 @@ import java.net.URL;
 import java.net.UnknownHostException;
 import java.security.KeyStore;
 import java.security.MessageDigest;
+import java.security.cert.CertificateException;
 import java.security.cert.CertificateFactory;
 import java.security.cert.X509Certificate;
 import java.util.Collections;
 import java.util.Locale;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 import javax.net.ssl.HostnameVerifier;
 import javax.net.ssl.HttpsURLConnection;
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.SSLException;
 import javax.net.ssl.SSLSession;
+import javax.net.ssl.SSLSocket;
+import javax.net.ssl.TrustManager;
 import javax.net.ssl.TrustManagerFactory;
+import javax.net.ssl.X509TrustManager;
 
 /**
  * Verbindung zum eigenen Heimserver im WLAN.
@@ -55,19 +64,110 @@ final class Heimserver {
         try {
             byte[] body = plainGet(resolve(host), SETUP_PORT, "/mb-logistics-zertifikat.crt");
             X509Certificate ca = parse(new String(body, "US-ASCII"));
-            StringBuilder hex = new StringBuilder();
-            for (byte b : MessageDigest.getInstance("SHA-256").digest(ca.getEncoded())) {
-                if (hex.length() > 0) hex.append(' ');
-                hex.append(String.format(Locale.ROOT, "%02X", b));
-            }
             o.put("ca", new String(body, "US-ASCII"));
-            o.put("fingerprint", hex.toString());
+            o.put("fingerprint", fingerprint(ca));
         } catch (UnknownHostException e) {
             o.put("problem", "name");
         } catch (Exception e) {
             o.put("problem", "netz");
         }
         return o;
+    }
+
+    static String fingerprint(X509Certificate c) throws Exception {
+        StringBuilder hex = new StringBuilder();
+        for (byte b : MessageDigest.getInstance("SHA-256").digest(c.getEncoded())) {
+            if (hex.length() > 0) hex.append(' ');
+            hex.append(String.format(Locale.ROOT, "%02X", b));
+        }
+        return hex.toString();
+    }
+
+    /**
+     * Zertifikat, mit dem sich ein Hauptgerät meldet: { ca, fingerprint } oder { problem }. Gesendet wird dabei nichts.
+     * Vertraut wird ihm erst, wenn der Fingerabdruck zu dem aus dem QR-Code passt.
+     */
+    static JSONObject presented(String host, int port) throws Exception {
+        JSONObject o = new JSONObject();
+        final X509Certificate[] seen = new X509Certificate[1];
+        SSLContext context = SSLContext.getInstance("TLS");
+        context.init(null, new TrustManager[]{new X509TrustManager() {
+            @Override
+            public void checkClientTrusted(X509Certificate[] chain, String type) throws CertificateException { throw new CertificateException(); }
+            @Override
+            public void checkServerTrusted(X509Certificate[] chain, String type) { seen[0] = chain[0]; }
+            @Override
+            public X509Certificate[] getAcceptedIssuers() { return new X509Certificate[0]; }
+        }}, null);
+        try {
+            handshake(context, resolve(host), port, 6000);
+            // Ein Heimserver am PC stellt sein Zertifikat nicht selbst aus und wird über certificate() verbunden
+            if (!seen[0].getSubjectX500Principal().equals(seen[0].getIssuerX500Principal())) return o.put("problem", "netz");
+            StringBuilder pem = new StringBuilder("-----BEGIN CERTIFICATE-----\n");
+            pem.append(Base64.encodeToString(seen[0].getEncoded(), Base64.DEFAULT).trim()).append("\n-----END CERTIFICATE-----\n");
+            o.put("ca", pem.toString());
+            o.put("fingerprint", fingerprint(seen[0]));
+        } catch (Exception e) {
+            o.put("problem", "netz");
+        }
+        return o;
+    }
+
+    private static void handshake(SSLContext context, InetAddress address, int port, int timeout) throws IOException {
+        Socket plain = new Socket();
+        try {
+            plain.connect(new InetSocketAddress(address, port), timeout);
+            plain.setSoTimeout(6000);
+            ((SSLSocket) context.getSocketFactory().createSocket(plain, address.getHostAddress(), port, true)).startHandshake();
+        } finally {
+            plain.close();
+        }
+    }
+
+    /** Hat der Router dem Hauptgerät eine neue Adresse gegeben, wird es am Zertifikat wiedererkannt: { host } oder { problem } */
+    static JSONObject search(JSONObject request) throws Exception {
+        InetAddress own = ownAddress();
+        return own == null ? new JSONObject().put("problem", "netz") : search(own, request);
+    }
+
+    static JSONObject search(final InetAddress own, JSONObject request) throws Exception {
+        final int port = request.getInt("port");
+        final SSLContext context = trustOnly(parse(request.getString("ca")));
+        final String[] found = new String[1];
+        ExecutorService pool = Executors.newFixedThreadPool(48);
+        for (int i = 1; i < 255; i++) {
+            final byte[] ip = own.getAddress();
+            if (ip[3] == (byte) i) continue;
+            ip[3] = (byte) i;
+            pool.execute(new Runnable() {
+                @Override
+                public void run() {
+                    if (found[0] != null) return;
+                    try {
+                        InetAddress a = InetAddress.getByAddress(ip);
+                        handshake(context, a, port, 700);
+                        found[0] = a.getHostAddress();
+                    } catch (Exception ignored) { } // dort ist nichts oder ein fremdes Gerät
+                }
+            });
+        }
+        pool.shutdown();
+        pool.awaitTermination(20, TimeUnit.SECONDS);
+        return found[0] == null ? new JSONObject().put("problem", "netz") : new JSONObject().put("host", found[0]);
+    }
+
+    /** IPv4-Adresse dieses Geräts im Heimnetz, WLAN zuerst; Mobilfunk und VPN zählen nicht. */
+    static InetAddress ownAddress() throws IOException {
+        InetAddress other = null;
+        for (NetworkInterface n : Collections.list(NetworkInterface.getNetworkInterfaces())) {
+            if (!n.isUp() || n.isLoopback() || n.isPointToPoint() || n.getName().startsWith("rmnet")) continue;
+            for (InetAddress a : Collections.list(n.getInetAddresses())) {
+                if (!(a instanceof Inet4Address) || !a.isSiteLocalAddress()) continue;
+                if (n.getName().startsWith("wlan")) return a;
+                if (other == null) other = a;
+            }
+        }
+        return other;
     }
 
     /** Anfrage { host, port, ca, key, path, body } senden: { status, body } oder { problem } */

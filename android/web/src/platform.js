@@ -159,6 +159,35 @@ export function heimserverCert(host) { return ask((id) => native.heimserverCert(
 /** request: { host, port, ca, key, path, body }. Ergebnis: { status, body } oder { problem: 'name'|'netz'|'zertifikat' } */
 export function heimserverCall(request) { return ask((id) => native.heimserverCall(id, JSON.stringify(request))); }
 
+/** Zertifikat eines Hauptgeräts. Ergebnis: { ca, fingerprint } oder { problem } */
+export function heimserverPresented(host, port) { return ask((id) => native.heimserverPresented(id, host, port)); }
+
+/** Hauptgerät unter einer neuen Adresse im WLAN suchen, request: { port, ca }. Ergebnis: { host } oder { problem } */
+export function heimserverSearch(request) { return ask((id) => native.heimserverSearch(id, JSON.stringify(request))); }
+
+// ------------------------------------------------------------------ Dieses Gerät als Hauptgerät
+
+export const canBeMain = !!(native && native.mainStart);
+
+/** Rückgabe: '' bei Erfolg, sonst Fehlermeldung */
+export function mainStart(key, port, background) { return native.mainStart(key, port, !!background) || ''; }
+export function mainBackground(on) { return native.mainBackground(!!on) || ''; }
+export function mainStop() { native.mainStop(); }
+/** { host, port, fingerprint }, ohne WLAN fehlt host */
+export function mainInfo() { return JSON.parse(native.mainInfo()); }
+export function mainLoad() { return native.mainLoad() || ''; }
+export function mainSave(json) { return native.mainSave(json) || ''; }
+
+/** fn(path, body) liefert, auch verzögert, { status, data } für eine Anfrage eines anderen Geräts */
+export function onMainRequest(fn) {
+  window.mblHauptgeraet = async (json) => {
+    const { id, path, body } = JSON.parse(json);
+    let a;
+    try { a = await fn(path, body ? JSON.parse(body) : null); } catch { a = { status: 400, data: { ok: false, error: 'Ungültige Anfrage.' } }; }
+    native.mainAnswer(id, a.status, JSON.stringify(a.data));
+  };
+}
+
 // ------------------------------------------------------------------ Update
 
 export const canUpdate = !!(native && native.checkUpdate);

@@ -3,4 +3,7 @@
     <string name="app_name">MB Lager</string>
     <!-- Hier liegen version.json und die APK. Muss mit / enden. -->
     <string name="update_basis">https://pr3mutos88.github.io/mb-logistics/android/</string>
+    <string name="hauptgeraet_kanal">Hauptgerät</string>
+    <string name="hauptgeraet_titel">Hauptgerät ist erreichbar</string>
+    <string name="hauptgeraet_text">Andere Geräte im WLAN können ihr Lager abgleichen.</string>
 </resources>

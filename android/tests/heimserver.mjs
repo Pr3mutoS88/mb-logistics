@@ -32,11 +32,12 @@ async function geraet(viewport) {
     const ls = window.localStorage;
     const antwort = (id, p) => p.then((a) => window.mblHeimserver(JSON.stringify({ id, ...a })));
     window.MBL = {
-      appVersion: () => '1.2.0-test', loadDb: () => ls.getItem('native-db') || '', loadPrevious: () => ls.getItem('native-prev') || '',
+      appVersion: () => '1.3.0-test', loadDb: () => ls.getItem('native-db') || '', loadPrevious: () => ls.getItem('native-prev') || '',
       saveDb: (json) => { ls.setItem('native-prev', ls.getItem('native-db') || ''); ls.setItem('native-db', json); return ''; },
-      preserveDb: () => '', listBackups: () => (ls.getItem('native-kopie') ? JSON.stringify([{ name: 'vor-heimserver-2026-12-27-101500.json', size: 2048 }]) : '[]'),
+      preserveDb: () => '', listBackups: () => (ls.getItem('native-kopie') ? JSON.stringify([{ name: 'vor-verbinden-2026-12-27-101500.json', size: 2048 }]) : '[]'),
       readBackup: () => ls.getItem('native-kopie') || '', backupBefore: () => { ls.setItem('native-kopie', ls.getItem('native-db')); return ''; },
       heimserverCert: (id, host) => antwort(id, host === 'falsch.local' ? Promise.resolve({ problem: 'name' }) : window.__cert()),
+      heimserverPresented: (id) => antwort(id, Promise.resolve({ problem: 'netz' })),
       heimserverCall: (id, r) => antwort(id, window.__call(JSON.parse(r))),
       vibrate: () => {}, keepScreenOn: () => {},
     };
@@ -52,6 +53,8 @@ const db = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('native
 const panel = (page) => page.locator('.heimserver');
 async function eintragen(page, adresse, name, schluessel = server.schluessel) {
   await nav(page, 'Verwaltung');
+  const wahl = page.getByRole('button', { name: 'Mit Heimserver am PC' });
+  if (await wahl.isVisible()) await wahl.click();
   await page.getByLabel('App-Adresse').fill(adresse);
   await page.getByLabel('Sync-Schlüssel').fill(schluessel);
   await page.getByLabel('Dein Name').fill(name);
@@ -244,11 +247,12 @@ await schritt('Anderes Lager auf dem Gerät: erst fragen, sichern, dann ersetzen
   await text(c, 'Auf dem Heimserver liegt schon ein Lager');
   if (shots) await c.screenshot({ path: `${root}tests/shots/heim-4-anderes.png` });
   assert.equal((await db(c)).items[0].name, 'Altbestand');
-  await c.getByRole('button', { name: 'Stand des Heimservers übernehmen' }).click();
+  await c.getByRole('button', { name: 'Gemeinsamen Stand übernehmen' }).click();
+  await c.locator('.dialog').getByRole('button', { name: 'Übernehmen' }).click();
   await text(c, 'nichts, alles abgeglichen');
   assert.deepEqual((await db(c)).items.map((i) => i.name).sort(), ['Honig neu', 'Nudeln']);
   await nav(c, 'Übersicht'); await nav(c, 'Verwaltung');
-  await text(c, '27.12.2026 vor dem Verbinden mit dem Heimserver');
+  await text(c, '27.12.2026 vor dem Verbinden');
   assert.equal(await c.evaluate(() => JSON.parse(localStorage.getItem('native-kopie')).items[0].name), 'Altbestand');
   assert.ok(!Object.values(server.lager().items).some((i) => i.name === 'Altbestand'));
   for (const breite of await c.evaluate(() => [...document.querySelectorAll('main *')].map((e) => e.getBoundingClientRect().right))) assert.ok(breite <= 391);

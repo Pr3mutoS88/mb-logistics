@@ -5,7 +5,7 @@ import { BookingList } from './items.jsx';
 import { exportBackup } from './admin.jsx';
 import { commit } from './store.js';
 import { SyncLine } from './heimserver.jsx';
-import { getSync } from './sync.js';
+import { getSync, isMain, mainStatus } from './sync.js';
 import { canSync } from './platform.js';
 import { BOOKING_TYPES, backupReminder, expiringPositions, fmtDate, fmtQty, locName, lowStock, matchesSearch, negativePositions, todayIso } from './domain.js';
 
@@ -24,7 +24,8 @@ export function StartView() {
 
   // Ein laufender Abgleich ist schon eine Kopie außerhalb des Geräts
   const { config, last } = getSync();
-  const mirrored = config && last && last.okAt && Date.now() - Date.parse(last.okAt) < 7 * 86400000;
+  const mirroredAt = !config ? '' : isMain() ? (mainStatus().devices[0] || {}).lastSync : last && last.okAt;
+  const mirrored = mirroredAt && Date.now() - Date.parse(mirroredAt) < 7 * 86400000;
   const reminder = mirrored ? null : backupReminder(db);
   const negative = useMemo(() => negativePositions(stock), [stock]);
 
@@ -36,7 +37,7 @@ export function StartView() {
         <div class="view-head"><h1>Willkommen</h1></div>
         <div class="card welcome">
           <h2>MB Lager</h2>
-          <p>Dieses Gerät führt ein <strong>eigenes Lager</strong>, auch ohne PC und ohne Netzwerk. {canSync && <>Hast du schon einen Heimserver, verbinde das Gerät unter <em>Verwaltung</em>, dann erscheint hier dein vorhandenes Lager.</>}</p>
+          <p>Dieses Gerät führt ein <strong>eigenes Lager</strong>, auch ohne PC und ohne Netzwerk. {canSync && <>Gibt es schon ein Lager auf einem anderen Gerät oder am PC, verbinde dieses unter <em>Verwaltung → Gemeinsames Lager</em>.</>}</p>
           <ol>
             <li>Lagerplätze und Kategorien unter <em>Verwaltung</em> prüfen (Beispiele sind schon angelegt).</li>
             <li>Artikel anlegen – am schnellsten über <em>Scannen</em>: unbekannten Barcode scannen → „Neuer Artikel“.</li>

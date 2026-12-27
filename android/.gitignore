@@ -5,5 +5,5 @@ ausgabe/
 keystore/
 *.jks
 tests/shots/
-tests/fehler.png
+tests/fehler*.png
 tests/fixtures/barcode.y4m

@@ -2,6 +2,13 @@
 
 Diese Punkte zeigt die App beim Update an.
 
+## 1.3.0 (27.12.2026)
+
+- Ein Lager auf mehreren Android-Geräten ganz ohne PC: Ein Gerät wird Hauptgerät, die anderen scannen seinen QR-Code (Verwaltung → Gemeinsames Lager)
+- Zwei vorhandene Lager zusammenführen, mit Vorschau der gleichen Artikel
+- Hauptgerät defekt? Ein anderes Gerät übernimmt, das Lager bleibt erhalten
+- Auf Wunsch bleibt das Hauptgerät auch im Hintergrund erreichbar
+
 ## 1.2.0 (27.12.2026)
 
 - Abgleich mit dem eigenen Heimserver im WLAN: PC, iPhone, iPad und Android-Geräte teilen sich ein Lager (Verwaltung → Heimserver)

@@ -4,7 +4,7 @@ import { AppCtx, ConfirmDialog, Icon, useToasts } from './ui.jsx';
 import { computeStock, lowStock, summary } from './domain.js';
 import { autoCheck, getUpdate, subscribeUpdate, updatedFrom } from './update.js';
 import { appVersion, canSync } from './platform.js';
-import { getSync, pauseSync, resumeSync, startSync, subscribeSync } from './sync.js';
+import { getSync, pauseSync, peer, resumeSync, startSync, subscribeSync } from './sync.js';
 import { flush, getDb, getStatus, load, subscribe } from './store.js';
 import { StartView, HistoryView } from './start.jsx';
 import { StockView, ItemDialog, ItemFormDialog, PickItemDialog } from './items.jsx';
@@ -111,7 +111,7 @@ function App() {
           )}
           {getSync().otherInventory && view !== 'admin' && (
             <button class="notice error banner" onClick={() => go('admin')}>
-              <Icon name="alert" />Auf dem Heimserver liegt ein anderes Lager. Bitte unter Verwaltung entscheiden.
+              <Icon name="alert" />Auf {peer().dem} liegt ein anderes Lager. Bitte unter Verwaltung entscheiden.
             </button>
           )}
           <View />

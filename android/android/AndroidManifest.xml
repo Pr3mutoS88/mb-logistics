@@ -2,7 +2,7 @@
 <!--
   MB Logistics Tablet – eigenständige Android-App.
   INTERNET dient der Suche nach neuen Versionen (Updater.java) und dem Abgleich mit dem eigenen Heimserver im WLAN
-  (Heimserver.java). Lagerdaten gehen nie ins Internet.
+  (Heimserver.java) oder zwischen Android-Geräten (Hauptgeraet.java). Lagerdaten gehen nie ins Internet.
   Eigene App-ID (de.mblogistics.tablet) – unabhängig von der Desktop-App (de.mb-logistics.inventory).
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
@@ -18,6 +18,14 @@
     <!-- Update aus der App heraus -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
+    <!-- Hauptgerät: auf Wunsch auch im Hintergrund für die anderen Geräte im WLAN erreichbar -->
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-feature android:name="android.hardware.wifi" android:required="false" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
 
@@ -29,6 +37,9 @@
         android:supportsRtl="false">
 
         <receiver android:name=".UpdateReceiver" android:exported="false" />
+
+        <!-- maxRecents steht für foregroundServiceType="connectedDevice" (16), siehe scripts/dienst-typ.mjs -->
+        <service android:name=".HauptgeraetDienst" android:exported="false" android:maxRecents="16" />
 
         <activity
             android:name=".MainActivity"

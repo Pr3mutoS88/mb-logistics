@@ -1,8 +1,8 @@
-# MB Lager für Android – Version 1.2.0
+# MB Lager für Android – Version 1.3.0
 
-Eigenständige Lager-App für Smartphones und Tablets ab Android 7. Sie braucht weder PC noch Server. Auf Wunsch gleicht sie sich im
-WLAN mit dem eigenen [Heimserver](../heimserver/ANLEITUNG.md) (ab 1.7.0) ab und teilt sich so ein Lager mit PC, iPhone, iPad und weiteren
-Android-Geräten. Ins Internet geht die App nur, um nach Updates zu suchen; Lagerdaten sendet sie nie dorthin.
+Eigenständige Lager-App für Smartphones und Tablets ab Android 7. Sie braucht weder PC noch Server. Auf Wunsch teilen sich
+mehrere Android-Geräte im WLAN ein Lager, entweder mit einem von ihnen als Hauptgerät oder über den eigenen
+[Heimserver](../heimserver/ANLEITUNG.md) (ab 1.7.0), dann auch mit PC, iPhone und iPad. Ins Internet geht die App nur, um nach Updates zu suchen; Lagerdaten sendet sie nie dorthin.
 
 ## Funktionen
 
@@ -12,7 +12,7 @@ Android-Geräten. Ins Internet geht die App nur, um nach Updates zu suchen; Lage
 - Übersicht: niedrige Bestände, bald ablaufend, abgelaufen, zuletzt gebucht
 - Barcode-Scan mit der Kamera, offline (EAN/UPC, Code 128/39, ITF, QR, Data Matrix)
 - Einkaufsliste mit Nachkaufbedarf, Teilen als Text, „Abgehakte einbuchen“
-- Abgleich mit dem Heimserver, offline nutzbar, mit Anzeige offener und nicht übernommener Änderungen
+- Gemeinsames Lager auf mehreren Geräten, mit oder ohne PC, offline nutzbar, mit Anzeige offener und nicht übernommener Änderungen
 - Tägliche automatische Sicherungen (14 Tage) und vor jedem Update, Sicherung als Datei speichern und einlesen, Erinnerung nach 30 Tagen ohne Sicherung außerhalb der App
 
 ## Installation
@@ -24,19 +24,31 @@ Android-Geräten. Ins Internet geht die App nur, um nach Updates zu suchen; Lage
 **Update:** Ab 1.1.0 meldet die App neue Versionen selbst: **Verwaltung → Installieren**. Vorher legt sie eine Sicherung an, die Daten
 bleiben erhalten. Von 1.0.x auf 1.1.0 einmal die neue APK wie oben installieren, ohne die alte App zu deinstallieren.
 
-## Mit dem Heimserver verbinden
+## Ein Lager auf mehreren Geräten
+
+Alles steht in der App unter **Verwaltung → Gemeinsames Lager**.
+
+**Ohne PC:** Ein Gerät wird Hauptgerät (**Dieses Gerät als Hauptgerät**) und zeigt einen QR-Code, die anderen wählen **QR-Code scannen**.
+Der Abgleich klappt, solange MB Lager am Hauptgerät geöffnet ist, auf Wunsch auch im Hintergrund. Ist das Hauptgerät defekt,
+übernimmt ein anderes, denn jedes Gerät hat das ganze Lager. PC und iPhone machen nur über den Heimserver mit.
+
+**Mit Heimserver:**
 
 1. Am PC `mb-logistics-heimserver --info` ausführen. Die Ausgabe enthält App-Adresse, Sync-Schlüssel und Zertifikat.
-2. In der App unter **Verwaltung → Heimserver** Adresse und Schlüssel eintragen, **Verbinden**.
+2. In der App **Mit Heimserver am PC** wählen, Adresse und Schlüssel eintragen, **Verbinden**.
 3. Den Fingerabdruck mit der Anzeige am PC vergleichen. Danach vertraut die App nur diesem Server.
 
-Hat das Gerät schon ein anderes Lager als der Heimserver, kann es dessen Stand übernehmen; der bisherige wird vorher gesichert.
-Übersetzt wird zwischen den Datenmodellen in `web/src/syncmap.js`, die Regeln beim Zusammenführen stehen in `../heimserver/syncCore.mjs`.
+Gibt es auf beiden Seiten schon ein Lager, lassen sie sich zusammenführen, oder das Gerät übernimmt den gemeinsamen Stand. Vorher
+legt die App eine Sicherung an.
+
+Technik: Das Hauptgerät spricht dieselbe Schnittstelle wie der Heimserver (`Hauptgeraet.java`, `web/src/hauptgeraet.js`), verschlüsselt
+und nur für Adressen im Heimnetz. Zusammengeführt wird auf beiden Wegen mit `../heimserver/syncCore.mjs`, zwischen den Datenmodellen
+übersetzt `web/src/syncmap.js`.
 
 ## Selbst bauen (Linux Mint / Ubuntu, ohne Android Studio)
 
 ```bash
-sudo apt install openjdk-17-jdk android-sdk-platform-23 aapt apksigner zipalign dalvik-exchange nodejs npm
+sudo apt install openjdk-17-jdk android-sdk-platform-23 aapt apksigner zipalign dalvik-exchange nodejs npm unzip
 npm ci
 npm test
 KEYSTORE_DIR=/pfad/zum/schluessel bash scripts/build-apk.sh
