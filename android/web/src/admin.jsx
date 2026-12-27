@@ -1,11 +1,13 @@
 // Verwaltung: Kategorien, Lagerplätze, Einstellungen, Datensicherung, Info – und die Anleitung
 import { useState } from 'preact/hooks';
 import { Icon, useApp } from './ui.jsx';
-import { backupFileName, byName, fmtDateTime, latestExport, norm, summary, uid, validateDb } from './domain.js';
+import { backupFileName, byName, fmtDateTime, latestExport, locName, norm, summary, uid, validateDb } from './domain.js';
 import { commit, exportJson, getStatus, replaceDb, startFresh } from './store.js';
 import lizenzen from './lizenzen.txt';
 import { getUpdate, install, search } from './update.js';
-import { appVersion, canUpdate, isNative, listBackups, openFile, readBackup, saveFile } from './platform.js';
+import { HeimserverPanel } from './heimserver.jsx';
+import { getSync } from './sync.js';
+import { appVersion, canSync, canUpdate, isNative, listBackups, openFile, readBackup, saveFile } from './platform.js';
 
 function NameList({ title, list, usage, onAdd, onRename, onDelete, what }) {
   const [name, setName] = useState('');
@@ -38,7 +40,7 @@ function NameList({ title, list, usage, onAdd, onRename, onDelete, what }) {
                 <button class="btn small ghost" type="button" onClick={() => setEdit(null)}><Icon name="x" size={16} /></button>
               </form>
             ) : <>
-              <span class="grow">{x.name}</span>
+              <span class="grow">{locName(x)}</span>
               <span class="muted small">{usage(x.id) || ''}</span>
               <button class="icon-btn" aria-label="umbenennen" onClick={() => setEdit({ id: x.id, name: x.name })}><Icon name="edit" size={18} /></button>
               <button class="icon-btn" aria-label="löschen" disabled={!!usage(x.id)} title={usage(x.id) ? `wird noch verwendet` : ''}
@@ -88,6 +90,8 @@ function UpdatePanel() {
 
 const backupLabel = (name) => {
   const m = name.match(/^vor-update-([\d.]+)-(\d{4})-(\d{2})-(\d{2})/);
+  const h = name.match(/^vor-heimserver-(\d{4})-(\d{2})-(\d{2})/);
+  if (h) return `${h[3]}.${h[2]}.${h[1]} vor dem Verbinden mit dem Heimserver`;
   return m ? `${m[4]}.${m[3]}.${m[2]} vor Update auf ${m[1]}` : name.replace('lager-', '').replace('.json', '').split('-').reverse().join('.');
 };
 
@@ -119,7 +123,7 @@ export function AdminView() {
     if (!r.ok) { app.toast(r.error, { kind: 'error', ms: 9000 }); return; }
     app.open('confirm', {
       title: 'Sicherung einlesen?',
-      text: `${source}\nInhalt: ${summary(r.db)}\n\nDer aktuelle Stand auf diesem Gerät (${summary(db)}) wird dadurch ERSETZT.\nTipp: Vorher „Sicherung speichern“.`,
+      text: `${source}\nInhalt: ${summary(r.db)}\n\nDer aktuelle Stand auf diesem Gerät (${summary(db)}) wird dadurch ERSETZT.\nTipp: Vorher „Sicherung speichern“.${getSync().config ? '\n\nDieses Gerät ist mit dem Heimserver verbunden. Beim nächsten Abgleich kommen neuere Daten von dort wieder dazu.' : ''}`,
       confirmLabel: 'Ersetzen',
       danger: true,
       onConfirm: () => {
@@ -155,6 +159,7 @@ export function AdminView() {
       {status.saveError && <div class="notice error"><Icon name="alert" />{status.saveError}</div>}
 
       {canUpdate && <UpdatePanel />}
+      {canSync && !status.recovery && <HeimserverPanel />}
 
       <div class="split three">
         <NameList title="Lagerplätze" what="Lagerplatz" list={db.locations} usage={locUsage}
@@ -178,8 +183,8 @@ export function AdminView() {
             <dt>Version</dt><dd>{appVersion()}</dd>
             <dt>Daten</dt><dd>{summary(db)}</dd>
             <dt>Letzte Sicherung</dt><dd>{db.settings.lastExportAt ? fmtDateTime(db.settings.lastExportAt) : 'noch keine außerhalb der App'}</dd>
-            <dt>Speicherort</dt><dd>nur auf diesem Gerät (App-Speicher)</dd>
-            <dt>Internet</dt><dd>nur für die Suche nach Updates, Lagerdaten werden nicht gesendet</dd>
+            <dt>Speicherort</dt><dd>auf diesem Gerät (App-Speicher){getSync().config ? ' und auf deinem Heimserver' : ''}</dd>
+            <dt>Internet</dt><dd>nur für die Suche nach Updates, Lagerdaten gehen nie ins Internet</dd>
           </dl>
           <button class="btn ghost" onClick={() => app.go('help')}><Icon name="book" />Anleitung</button>
         </div>
@@ -220,7 +225,7 @@ export function HelpView() {
       <div class="view-head"><h1>Anleitung</h1><button class="btn ghost" onClick={() => go('admin')}>zurück</button></div>
       <div class="panel prose">
         <h2>Grundidee</h2>
-        <p>MB Lager ist ein eigenständiges Lager auf diesem Gerät. Es gibt keine Verbindung zum PC oder Heimserver. Ins Internet geht die App nur, um nach Updates zu suchen; Lagerdaten sendet sie nicht. Der Bestand wird – wie in der PC-App – nur aus Buchungen berechnet. Falsche Buchungen werden im <em>Verlauf</em> storniert, nicht gelöscht.</p>
+        <p>MB Lager führt ein vollständiges Lager auf diesem Gerät und arbeitet auch ohne Verbindung. Auf Wunsch gleicht es sich im WLAN mit deinem eigenen Heimserver ab. Ins Internet geht die App nur, um nach Updates zu suchen; Lagerdaten sendet sie nie dorthin. Der Bestand wird – wie in der PC-App – nur aus Buchungen berechnet. Falsche Buchungen werden im <em>Verlauf</em> storniert, nicht gelöscht.</p>
 
         <h2>Artikel anlegen</h2>
         <p><strong>Bestand → + Artikel</strong> oder schneller: <strong>Scannen</strong>, unbekannten Barcode scannen, „Neuer Artikel“. Angaben: Name, Kategorie, Einheit, Mindestbestand (für den Nachkaufbedarf), Standard-Lagerplatz, MHD-Pflicht und beliebig viele Barcodes. Ein unbekannter Barcode kann auch einem vorhandenen Artikel zugeordnet werden (z. B. andere Packungsgröße).</p>
@@ -254,8 +259,15 @@ export function HelpView() {
         <h2>Update</h2>
         <p>Gibt es eine neue Version, erscheint oben ein Hinweis. Unter <em>Verwaltung</em> auf <strong>Installieren</strong> tippen: Die App sichert die Daten, lädt die neue Version und übergibt sie an Android. Beim ersten Mal fragt Android, ob MB Lager Apps installieren darf. Artikel, Buchungen und Einkaufsliste bleiben erhalten. <strong>Die App dafür nie deinstallieren</strong>, denn dabei löscht Android alle Daten.</p>
 
-        <h2>Unabhängigkeit vom PC</h2>
-        <p>Die Android-App hat eine eigene App-Kennung (de.mblogistics.tablet) und ein eigenes Datenformat. Sie verändert nichts an der PC-App, dem Heimserver oder der iPhone/iPad-Anbindung – und umgekehrt.</p>
+        <h2>Heimserver: ein Lager auf mehreren Geräten</h2>
+        <p>Läuft auf deinem Linux-PC der Heimserver von MB Logistics (ab 1.7.0), teilen sich PC, iPhone, iPad und Android-Geräte ein Lager. Ohne Heimserver arbeitet jedes Android-Gerät für sich.</p>
+        <ol>
+          <li>Am PC im Terminal <strong>mb-logistics-heimserver --info</strong> eingeben. Dort stehen App-Adresse, Sync-Schlüssel und Zertifikat.</li>
+          <li>Hier unter <em>Verwaltung → Heimserver</em> Adresse und Schlüssel eintragen und <strong>Verbinden</strong> tippen.</li>
+          <li>Den angezeigten Fingerabdruck mit dem Zertifikat am PC vergleichen. Danach vertraut die App nur diesem Server.</li>
+        </ol>
+        <p>Liegt auf beiden Seiten schon ein Lager, kann das Gerät den Stand des Heimservers übernehmen. Der bisherige Stand wird vorher gesichert und lässt sich unter <em>Datensicherung</em> wiederherstellen.</p>
+        <p>Abgeglichen wird beim Öffnen, nach jeder Buchung und alle zwei Minuten, solange die App offen ist. Ohne Verbindung einfach weiterarbeiten, der Abgleich holt alles nach. Buchungen werden nie überschrieben. Ändern zwei Personen denselben Artikel, gilt die jüngere Änderung, und die verworfene steht unter <em>Verwaltung → Heimserver</em>. Notizen und Einheiten auf der Einkaufsliste bleiben auf diesem Gerät.</p>
 
         <h2>Fremde Bausteine</h2>
         <p>Für enthaltene Bausteine Dritter gelten deren eigene Lizenzen.</p>

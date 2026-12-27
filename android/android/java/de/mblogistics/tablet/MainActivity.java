@@ -50,8 +50,9 @@ import java.util.Locale;
  *  - Datei speichern / öffnen (Datensicherung)
  *  - Kamera-Freigabe für den Barcode-Scan, Vibration
  *  - Update suchen und installieren (Updater.java)
+ *  - Abgleich mit dem eigenen Heimserver im WLAN (Heimserver.java)
  *
- * Die Oberfläche lädt nur Seiten aus dem eigenen Paket. Ins Netz geht allein der Updater, und er liest nur.
+ * Die Oberfläche lädt nur Seiten aus dem eigenen Paket. Ins Internet geht allein der Updater, und er liest nur.
  */
 public class MainActivity extends Activity {
 
@@ -160,6 +161,12 @@ public class MainActivity extends Activity {
     protected void onPause() {
         super.onPause();
         if (web != null) web.evaluateJavascript("window.mblFlush && window.mblFlush()", null);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (web != null) web.evaluateJavascript("window.mblResume && window.mblResume()", null);
     }
 
     @Override
@@ -309,6 +316,24 @@ public class MainActivity extends Activity {
         }
     }
 
+    private interface Task { JSONObject run() throws Exception; }
+
+    /** Führt eine Anfrage an den Heimserver im Hintergrund aus und meldet das Ergebnis mit der Kennung der Anfrage. */
+    private void heimserver(final String id, final Task task) {
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                JSONObject o = null;
+                try {
+                    try { o = task.run(); }
+                    catch (Exception e) { o = new JSONObject().put("problem", "netz"); }
+                    o.put("id", id);
+                } catch (Exception ignored) { }
+                if (o != null) callJs("mblHeimserver", o.toString());
+            }
+        }, "heimserver").start();
+    }
+
     // ---------------------------------------------------------------- Brücke für die Oberfläche
 
     private class Bridge {
@@ -350,6 +375,33 @@ public class MainActivity extends Activity {
             } catch (Exception e) {
                 return "Kopie fehlgeschlagen: " + e.getMessage();
             }
+        }
+
+        /** Sicherung vor einem Ersetzen, erscheint unter Datensicherung. "" bei Erfolg. */
+        @JavascriptInterface
+        public String backupBefore(String reason) {
+            try {
+                keepCopy("vor-" + String.valueOf(reason).replaceAll("[^a-z]", ""));
+                return "";
+            } catch (Exception e) {
+                return "Die Sicherung ist fehlgeschlagen: " + e.getMessage();
+            }
+        }
+
+        @JavascriptInterface
+        public void heimserverCert(String id, final String host) {
+            heimserver(id, new Task() {
+                @Override
+                public JSONObject run() throws Exception { return Heimserver.certificate(host); }
+            });
+        }
+
+        @JavascriptInterface
+        public void heimserverCall(String id, final String request) {
+            heimserver(id, new Task() {
+                @Override
+                public JSONObject run() throws Exception { return Heimserver.call(new JSONObject(request)); }
+            });
         }
 
         /** Schreibt den kompletten Stand atomar. Rückgabe "" bei Erfolg, sonst Fehlermeldung. */
@@ -395,7 +447,7 @@ public class MainActivity extends Activity {
             File[] daily = backupDir().listFiles();
             if (daily != null) all.addAll(Arrays.asList(daily));
             File[] copies = copiesDir().listFiles();
-            if (copies != null) for (File f : copies) if (f.getName().startsWith("vor-update-")) all.add(f);
+            if (copies != null) for (File f : copies) if (f.getName().startsWith("vor-")) all.add(f);
             Collections.sort(all, NEWEST_FIRST);
             for (File f : all) {
                 try {
@@ -411,7 +463,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public String readBackup(String name) {
             if (name == null || name.contains("/") || name.contains("..")) return "";
-            return readFile(new File(name.startsWith("vor-update-") ? copiesDir() : backupDir(), name));
+            return readFile(new File(name.startsWith("vor-") ? copiesDir() : backupDir(), name));
         }
 
         @JavascriptInterface

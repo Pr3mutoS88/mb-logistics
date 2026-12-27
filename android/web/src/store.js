@@ -81,10 +81,27 @@ export function commit(fn) {
   };
   const result = fn(next);
   next.updatedAt = new Date().toISOString();
+  for (const list of ['items', 'locations', 'shopping']) next[list] = stamp(db[list], next[list], next.updatedAt);
   db = next;
   persist();
   emit();
   return result;
+}
+
+/** Zeitpunkt der Änderung an jeder geänderten Zeile: Ändern zwei Geräte dasselbe, gilt beim Heimserver die jüngere Fassung. */
+function stamp(before, after, updatedAt) {
+  const known = new Set(before);
+  return after.map((x) => (known.has(x) ? x : { ...x, updatedAt }));
+}
+
+/** Übernimmt einen abgeglichenen Stand. Rückgabe: Fehlermeldung oder '' */
+export function applySynced(newDb) {
+  const r = validateDb(newDb);
+  if (!r.ok) return r.error;
+  db = r.db;
+  persist();
+  emit();
+  return '';
 }
 
 /** Ersetzt den kompletten Stand (Wiederherstellung). */

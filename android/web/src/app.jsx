@@ -3,7 +3,8 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { AppCtx, ConfirmDialog, Icon, useToasts } from './ui.jsx';
 import { computeStock, lowStock, summary } from './domain.js';
 import { autoCheck, getUpdate, subscribeUpdate, updatedFrom } from './update.js';
-import { appVersion } from './platform.js';
+import { appVersion, canSync } from './platform.js';
+import { getSync, pauseSync, resumeSync, startSync, subscribeSync } from './sync.js';
 import { flush, getDb, getStatus, load, subscribe } from './store.js';
 import { StartView, HistoryView } from './start.jsx';
 import { StockView, ItemDialog, ItemFormDialog, PickItemDialog } from './items.jsx';
@@ -44,6 +45,7 @@ function App() {
     if (updatedFrom() && !startInfo.notice) toast(`Aktualisiert auf Version ${appVersion()}. Deine Daten: ${summary(getDb())}.`, { ms: 12000 });
     if (getDb().settings.updateCheck !== false) autoCheck();
   }, []);
+  useEffect(() => { if (canSync) startSync(); return subscribeSync(() => setStatusTick((n) => n + 1)); }, []);
 
   const stock = useMemo(() => computeStock(db), [db]);
   const itemsById = useMemo(() => new Map(db.items.map((i) => [i.id, i])), [db.items]);
@@ -70,7 +72,8 @@ function App() {
       if (s.view !== 'start') { setView('start'); return true; }
       return false;
     };
-    window.mblFlush = flush;
+    window.mblFlush = () => { flush(); pauseSync(); }; // die App verschwindet aus dem Bild
+    window.mblResume = resumeSync;
     window.mblCameraDenied = () => toast('Ohne Kamera-Erlaubnis kann nicht gescannt werden. Barcode bitte eintippen.', { kind: 'warn', ms: 8000 });
   }, []);
 
@@ -104,6 +107,11 @@ function App() {
           {getUpdate().available && view !== 'admin' && (
             <button class="notice warn banner" onClick={() => go('admin')}>
               <Icon name="save" />Version {getUpdate().available.versionName} ist verfügbar. Antippen zum Installieren.
+            </button>
+          )}
+          {getSync().otherInventory && view !== 'admin' && (
+            <button class="notice error banner" onClick={() => go('admin')}>
+              <Icon name="alert" />Auf dem Heimserver liegt ein anderes Lager. Bitte unter Verwaltung entscheiden.
             </button>
           )}
           <View />

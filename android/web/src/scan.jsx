@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { Dialog, Icon, useApp } from './ui.jsx';
 import { startScanner } from './scanner.js';
 import { keepScreenOn, vibrate } from './platform.js';
-import { findByBarcode, fmtDate, fmtQty, makeBooking, positionsOf } from './domain.js';
+import { findByBarcode, fmtDate, fmtQty, locName, makeBooking, positionsOf } from './domain.js';
 import { commit } from './store.js';
 import { bookAndNotify } from './booking.jsx';
 
@@ -149,13 +149,13 @@ export function ScanView() {
               <div class="big-number">{fmtQty(total)} <small>{item.unit}</small></div>
               {positions.slice(0, 4).map((p) => (
                 <div class="muted small" key={`${p.locationId}|${p.expiry}`}>
-                  {locsById.get(p.locationId)?.name}: {fmtQty(p.qty)} {item.unit}{p.expiry ? ` · MHD ${fmtDate(p.expiry)}` : ''}
+                  {locName(locsById.get(p.locationId))}: {fmtQty(p.qty)} {item.unit}{p.expiry ? ` · MHD ${fmtDate(p.expiry)}` : ''}
                 </div>
               ))}
               <div class="action-grid">
                 <button class="btn primary big" disabled={!positions.length} onClick={quickOut}>
                   <Icon name="out" />1 entnehmen
-                  {positions[0] && <small>{locsById.get(positions[0].locationId)?.name}{positions[0].expiry ? ` · ${fmtDate(positions[0].expiry)}` : ''}</small>}
+                  {positions[0] && <small>{locName(locsById.get(positions[0].locationId))}{positions[0].expiry ? ` · ${fmtDate(positions[0].expiry)}` : ''}</small>}
                 </button>
                 <button class="btn big" onClick={() => app.open('booking', { itemId: item.id, type: 'in' })}><Icon name="in" />Zugang …</button>
                 <button class="btn big" disabled={!positions.length} onClick={() => app.open('booking', { itemId: item.id, type: 'out', locationId: positions[0]?.locationId, expiry: positions[0]?.expiry })}><Icon name="out" />Entnahme …</button>

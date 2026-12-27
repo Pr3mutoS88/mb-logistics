@@ -2,7 +2,7 @@
 import { useMemo, useState } from 'preact/hooks';
 import { Dialog, Field, Icon, QtyInput, Segmented, Select, useApp } from './ui.jsx';
 import {
-  BOOKING_TYPES, available, fmtDate, fmtQty, fmtQtyInput, makeAdjust, makeBooking, parseQty, positionsOf, validateBooking, computeStock,
+  BOOKING_TYPES, available, fmtDate, fmtQty, fmtQtyInput, locName, makeAdjust, makeBooking, makeStorno, parseQty, positionsOf, validateBooking, computeStock,
 } from './domain.js';
 import { commit, getDb } from './store.js';
 
@@ -30,7 +30,11 @@ export function bookAndNotify(app, booking) {
         const without = computeStock(db, { skipId: booking.id });
         const negative = [...without.positions.values()].some((p) => p.qty < -0.0005);
         if (negative) { app.toast('Rückgängig nicht mehr möglich – bitte im Verlauf stornieren.', { kind: 'warn' }); return; }
-        commit((d) => { d.bookings = d.bookings.filter((b) => b.id !== booking.id); });
+        const now = db.bookings.find((b) => b.id === booking.id);
+        if (!now || computeStock(db).cancelled.has(booking.id)) return;
+        // Schon beim Heimserver: Dort wird nichts gelöscht, ein Storno hebt die Buchung für alle Geräte auf.
+        if (now.synced) commit((d) => { d.bookings.push(makeStorno(now)); });
+        else commit((d) => { d.bookings = d.bookings.filter((b) => b.id !== booking.id); });
         app.toast('Buchung zurückgenommen.');
       },
     },
@@ -46,15 +50,16 @@ export function BookingDialog({ itemId, type: initialType = 'in', locationId: in
   const [qty, setQty] = useState(initQty != null ? fmtQtyInput(initQty) : (initialType === 'adjust' ? '' : '1'));
   const [locationId, setLocationId] = useState(initLoc || item?.defaultLocationId || lastLocation(db, itemId) || (db.locations[0] && db.locations[0].id) || '');
   const [expiry, setExpiry] = useState(initExpiry || '');
-  const firstPos = positions.find((p) => !initLoc || (p.locationId === initLoc && (p.expiry || '') === (initExpiry || ''))) || positions[0];
+  const wanted = positions.find((p) => !initLoc || (p.locationId === initLoc && (p.expiry || '') === (initExpiry || '')));
+  const firstPos = wanted || positions[0];
   const [pos, setPos] = useState(firstPos ? posValue(firstPos) : '');
   const [toLocationId, setToLocationId] = useState('');
-  const [adjustNew, setAdjustNew] = useState(positions.length === 0);
+  const [adjustNew, setAdjustNew] = useState(positions.length === 0 || (initLoc && !wanted));
   const [note, setNote] = useState('');
   const [error, setError] = useState('');
 
   if (!item) return null;
-  const locOptions = db.locations.map((l) => ({ value: l.id, label: l.name }));
+  const locOptions = db.locations.map((l) => ({ value: l.id, label: locName(l) }));
   const [posLoc, posExp] = pos ? pos.split('|') : ['', ''];
   const posAvail = pos ? available(stock, itemId, posLoc, posExp || null) : 0;
 
@@ -97,7 +102,7 @@ export function BookingDialog({ itemId, type: initialType = 'in', locationId: in
             return (
               <button type="button" key={v} class={`pos ${pos === v ? 'on' : ''}`} role="radio" aria-checked={pos === v}
                 onClick={() => { setPos(v); if (type === 'adjust') setQty(fmtQtyInput(p.qty)); }}>
-                <span class="pos-loc">{locsById.get(p.locationId)?.name || '?'}</span>
+                <span class="pos-loc">{locName(locsById.get(p.locationId))}</span>
                 <span class="pos-exp">{p.expiry ? `MHD ${fmtDate(p.expiry)}` : 'ohne MHD'}</span>
                 <span class="pos-qty">{fmtQty(p.qty)} {item.unit}</span>
               </button>

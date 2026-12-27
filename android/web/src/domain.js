@@ -131,6 +131,12 @@ export function matchesSearch(item, query, extra = '') {
   return q.split(/\s+/).every((w) => hay.includes(w));
 }
 
+/** Anzeige eines Lagerplatzes. Einen Code gibt es nur bei Plätzen, die am PC angelegt wurden. */
+export function locName(l) {
+  if (!l) return '?';
+  return l.code && norm(l.code) !== norm(l.name) ? `${l.code} · ${l.name}` : l.name;
+}
+
 const collator = new Intl.Collator('de', { sensitivity: 'base', numeric: true });
 export function byName(a, b) {
   return collator.compare(a.name || '', b.name || '');
@@ -185,6 +191,11 @@ export function positionsOf(stock, itemId) {
   for (const p of stock.positions.values()) if (p.itemId === itemId && p.qty > 0) list.push(p);
   // Älteste MHD zuerst (FEFO), ohne MHD am Ende
   return list.sort((a, b) => (a.expiry || '9999') .localeCompare(b.expiry || '9999') || a.locationId.localeCompare(b.locationId));
+}
+
+/** Positionen unter null: Zwei Geräte haben ohne Verbindung dieselbe Ware entnommen. */
+export function negativePositions(stock) {
+  return [...stock.positions.values()].filter((p) => p.qty < -0.0005);
 }
 
 export function available(stock, itemId, locationId, expiry) {

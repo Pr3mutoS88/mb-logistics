@@ -130,6 +130,35 @@ export function openFile() {
   });
 }
 
+// ------------------------------------------------------------------ Heimserver
+
+export const canSync = !!(native && native.heimserverCall);
+
+/** Legt eine Kopie des Stands ab, bevor er ersetzt wird. Rückgabe: '' bei Erfolg, sonst Fehlermeldung */
+export function backupBefore(reason) { return native.backupBefore(reason) || ''; }
+
+const waiting = new Map();
+let calls = 0;
+function ask(start) {
+  window.mblHeimserver = (json) => {
+    const a = JSON.parse(json);
+    const done = waiting.get(a.id);
+    waiting.delete(a.id);
+    if (done) done(a);
+  };
+  return new Promise((resolve) => {
+    const id = String(++calls);
+    waiting.set(id, resolve);
+    start(id);
+  });
+}
+
+/** Ergebnis: { ca, fingerprint } oder { problem: 'name'|'netz' } */
+export function heimserverCert(host) { return ask((id) => native.heimserverCert(id, host)); }
+
+/** request: { host, port, ca, key, path, body }. Ergebnis: { status, body } oder { problem: 'name'|'netz'|'zertifikat' } */
+export function heimserverCall(request) { return ask((id) => native.heimserverCall(id, JSON.stringify(request))); }
+
 // ------------------------------------------------------------------ Update
 
 export const canUpdate = !!(native && native.checkUpdate);

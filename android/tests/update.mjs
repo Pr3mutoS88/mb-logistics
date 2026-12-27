@@ -9,6 +9,8 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { readFileSync, writeFileSync } from 'node:fs';
+import { computeStock } from '../web/src/domain.js';
+import { heimserverStarten } from './server-starten.mjs';
 
 const { ALT, NEU, NEUER_ORDNER, WEGWERF_GERAET } = process.env;
 if (WEGWERF_GERAET !== 'ja' || !ALT || !NEU || !NEUER_ORDNER) { console.log('Aufruf siehe Kopf der Datei. Löscht die App auf dem Gerät!'); process.exit(2); }
@@ -161,5 +163,36 @@ gleich('nach leerer Datenbankdatei aus dem Vorstand wiederhergestellt');
 assert.match(sh(`ls ${FILES}/aufbewahrt`), /beschaedigt-/);
 
 server.close();
+
+// Abgleich mit einem echten Heimserver über die Java-Schicht der App; 10.0.2.2 ist aus Sicht des Emulators dieser PC
+const heim = await heimserverStarten();
+const fuellen = (feld, wert) => js(`(() => {
+  const e = [...document.querySelectorAll('.heimserver label')].find((l) => l.innerText.includes(${JSON.stringify(feld)})).querySelector('input');
+  e.value = ${JSON.stringify(wert)}; e.dispatchEvent(new Event('input', { bubbles: true }));
+})()`);
+const bestand = (db) => Object.fromEntries([...computeStock(db).positions].map(([k, p]) => [k, p.qty]).sort());
+const vorher = bestand(lager());
+await verbinden();
+await tippen('Verwaltung');
+await fuellen('App-Adresse', '10.0.2.2');
+await fuellen('Sync-Schlüssel', heim.schluessel);
+await fuellen('Dein Name', 'Probe');
+await tippen('Verbinden');
+await sehen(heim.fingerabdruck);
+await tippen('Stimmt überein');
+await sehen('nichts, alles abgeglichen', 40);
+const tabellen = heim.lager();
+assert.equal(Object.keys(tabellen.items).length, daten.items.length);
+assert.deepEqual(bestand(lager()), vorher);
+const summe = {};
+for (const m of Object.values(tabellen.movements)) summe[`${m.itemId}|${m.locationId}|${m.expiryDate}`] = (summe[`${m.itemId}|${m.locationId}|${m.expiryDate}`] || 0) + m.quantityDelta;
+assert.deepEqual(Object.fromEntries(Object.entries(summe).sort()), vorher);
+ok('Heimserver verbunden, Zertifikat geprüft, Bestand auf beiden Seiten gleich');
+await heim.senden([{ t: 'movements', id: 'vom-pc', op: 'put', rec: { id: 'vom-pc', itemId: 'a0', locationId: 'l1', kind: 'receipt', quantityDelta: 9, note: '', occurredAt: '2026-12-01T10:00:00.000Z', expiryDate: '2028-01-01' } }]);
+sh('input keyevent HOME'); await pause(1500); start(); // zurück in die App: gleicht von selbst ab
+await warten('Buchung vom PC', () => lager().bookings.some((b) => b.id === 'vom-pc'), 20);
+ok('Buchung vom PC ist auf dem Gerät');
+await heim.ende();
+
 console.log('Update-Probe bestanden.');
 process.exit(0);

@@ -4,7 +4,10 @@ import { Empty, Icon, Select, useApp } from './ui.jsx';
 import { BookingList } from './items.jsx';
 import { exportBackup } from './admin.jsx';
 import { commit } from './store.js';
-import { BOOKING_TYPES, backupReminder, expiringPositions, fmtDate, fmtQty, lowStock, matchesSearch, todayIso } from './domain.js';
+import { SyncLine } from './heimserver.jsx';
+import { getSync } from './sync.js';
+import { canSync } from './platform.js';
+import { BOOKING_TYPES, backupReminder, expiringPositions, fmtDate, fmtQty, locName, lowStock, matchesSearch, negativePositions, todayIso } from './domain.js';
 
 export function StartView() {
   const app = useApp();
@@ -19,7 +22,11 @@ export function StartView() {
   const recent = db.bookings.slice(-8).reverse();
   const openShopping = db.shopping.filter((s) => !s.done).length;
 
-  const reminder = backupReminder(db);
+  // Ein laufender Abgleich ist schon eine Kopie außerhalb des Geräts
+  const { config, last } = getSync();
+  const mirrored = config && last && last.okAt && Date.now() - Date.parse(last.okAt) < 7 * 86400000;
+  const reminder = mirrored ? null : backupReminder(db);
+  const negative = useMemo(() => negativePositions(stock), [stock]);
 
   const toStock = (filter) => { setUi({ ...ui, stock: { filter, filtersOpen: true, fromTile: true } }); go('stock'); };
 
@@ -29,7 +36,7 @@ export function StartView() {
         <div class="view-head"><h1>Willkommen</h1></div>
         <div class="card welcome">
           <h2>MB Lager</h2>
-          <p>Dieses Gerät führt ein <strong>eigenes Lager</strong> – unabhängig vom PC und ohne Netzwerk. Alle Daten bleiben auf dem Gerät.</p>
+          <p>Dieses Gerät führt ein <strong>eigenes Lager</strong>, auch ohne PC und ohne Netzwerk. {canSync && <>Hast du schon einen Heimserver, verbinde das Gerät unter <em>Verwaltung</em>, dann erscheint hier dein vorhandenes Lager.</>}</p>
           <ol>
             <li>Lagerplätze und Kategorien unter <em>Verwaltung</em> prüfen (Beispiele sind schon angelegt).</li>
             <li>Artikel anlegen – am schnellsten über <em>Scannen</em>: unbekannten Barcode scannen → „Neuer Artikel“.</li>
@@ -51,6 +58,17 @@ export function StartView() {
         <h1>Übersicht</h1>
         <button class="btn primary" onClick={() => go('scan')}><Icon name="scan" />Scannen</button>
       </div>
+      <SyncLine />
+      {negative.map((p) => (
+        <div class="notice error" key={`${p.itemId}|${p.locationId}|${p.expiry}`}>
+          <Icon name="alert" />
+          <div>
+            <strong>{app.itemsById.get(p.itemId)?.name}: Bestand rechnerisch {fmtQty(p.qty)}</strong><br />
+            {locName(locsById.get(p.locationId))}{p.expiry ? `, MHD ${fmtDate(p.expiry)}` : ''}. Das passiert, wenn zwei Geräte ohne Verbindung dieselbe Ware entnehmen.
+            <div class="action-row"><button class="btn" onClick={() => app.open('booking', { itemId: p.itemId, type: 'adjust', locationId: p.locationId, expiry: p.expiry })}>Jetzt zählen</button></div>
+          </div>
+        </div>
+      ))}
       {reminder !== null && (
         <div class="notice warn backup-reminder">
           <Icon name="save" />
@@ -86,7 +104,7 @@ export function StartView() {
               {expiring.slice(0, 12).map((p) => (
                 <li key={`${p.itemId}|${p.locationId}|${p.expiry}`}>
                   <button class="link" onClick={() => app.open('item', { itemId: p.itemId })}>{p.item.name}</button>
-                  <span class="muted small">{fmtQty(p.qty)} {p.item.unit} · {locsById.get(p.locationId)?.name}</span>
+                  <span class="muted small">{fmtQty(p.qty)} {p.item.unit} · {locName(locsById.get(p.locationId))}</span>
                   <span class={`badge ${p.days < 0 ? 'bad' : 'warn'}`}>
                     {p.days < 0 ? `seit ${-p.days} T. abgelaufen` : p.days === 0 ? 'heute' : p.days === 1 ? 'morgen' : `in ${p.days} Tagen`} · {fmtDate(p.expiry)}
                   </span>

@@ -277,3 +277,10 @@ input.narrow { max-width: 110px; flex: 0 0 110px; min-width: 0; }
   .nav-btn { min-width: 0; padding: 8px 0; font-size: min(.7rem, 3vw); }
   .nav-btn > span:not(.nav-badge) { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 }
+
+/* Heimserver */
+.sync-line { display: flex; align-items: center; gap: 8px; width: 100%; margin: 0 0 14px; padding: 6px 2px; min-height: 40px; background: none; border: 0; color: var(--muted); font: inherit; font-size: .9rem; text-align: left; cursor: pointer; }
+.sync-line svg { flex: none; }
+.sync-line.warn { color: var(--warn); }
+.fingerprint { font-family: monospace; font-size: 1.05rem; line-height: 1.7; word-spacing: .15em; overflow-wrap: anywhere; user-select: text; }
+.plain { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 10px; }

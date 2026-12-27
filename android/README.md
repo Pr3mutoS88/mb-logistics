@@ -1,8 +1,8 @@
-# MB Lager für Android – Version 1.1.0
+# MB Lager für Android – Version 1.2.0
 
-Eigenständige Lager-App für Smartphones und Tablets ab Android 7. **Unabhängig** von Desktop-App und Heimserver: eigene App-ID
-(`de.mblogistics.tablet`), eigenes Datenformat, kein Abgleich mit dem PC. Ins Internet geht die App
-nur, um nach Updates zu suchen; Lagerdaten sendet sie nicht.
+Eigenständige Lager-App für Smartphones und Tablets ab Android 7. Sie braucht weder PC noch Server. Auf Wunsch gleicht sie sich im
+WLAN mit dem eigenen [Heimserver](../heimserver/ANLEITUNG.md) (ab 1.7.0) ab und teilt sich so ein Lager mit PC, iPhone, iPad und weiteren
+Android-Geräten. Ins Internet geht die App nur, um nach Updates zu suchen; Lagerdaten sendet sie nie dorthin.
 
 ## Funktionen
 
@@ -12,6 +12,7 @@ nur, um nach Updates zu suchen; Lagerdaten sendet sie nicht.
 - Übersicht: niedrige Bestände, bald ablaufend, abgelaufen, zuletzt gebucht
 - Barcode-Scan mit der Kamera, offline (EAN/UPC, Code 128/39, ITF, QR, Data Matrix)
 - Einkaufsliste mit Nachkaufbedarf, Teilen als Text, „Abgehakte einbuchen“
+- Abgleich mit dem Heimserver, offline nutzbar, mit Anzeige offener und nicht übernommener Änderungen
 - Tägliche automatische Sicherungen (14 Tage) und vor jedem Update, Sicherung als Datei speichern und einlesen, Erinnerung nach 30 Tagen ohne Sicherung außerhalb der App
 
 ## Installation
@@ -22,6 +23,15 @@ nur, um nach Updates zu suchen; Lagerdaten sendet sie nicht.
 
 **Update:** Ab 1.1.0 meldet die App neue Versionen selbst: **Verwaltung → Installieren**. Vorher legt sie eine Sicherung an, die Daten
 bleiben erhalten. Von 1.0.x auf 1.1.0 einmal die neue APK wie oben installieren, ohne die alte App zu deinstallieren.
+
+## Mit dem Heimserver verbinden
+
+1. Am PC `mb-logistics-heimserver --info` ausführen. Die Ausgabe enthält App-Adresse, Sync-Schlüssel und Zertifikat.
+2. In der App unter **Verwaltung → Heimserver** Adresse und Schlüssel eintragen, **Verbinden**.
+3. Den Fingerabdruck mit der Anzeige am PC vergleichen. Danach vertraut die App nur diesem Server.
+
+Hat das Gerät schon ein anderes Lager als der Heimserver, kann es dessen Stand übernehmen; der bisherige wird vorher gesichert.
+Übersetzt wird zwischen den Datenmodellen in `web/src/syncmap.js`, die Regeln beim Zusammenführen stehen in `../heimserver/syncCore.mjs`.
 
 ## Selbst bauen (Linux Mint / Ubuntu, ohne Android Studio)
 

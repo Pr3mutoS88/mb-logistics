@@ -2,7 +2,7 @@
 import { useMemo, useState } from 'preact/hooks';
 import { Dialog, Empty, Field, Icon, Select, useApp } from './ui.jsx';
 import {
-  BOOKING_TYPES, DEFAULT_UNITS, addDays, byName, fmtDate, fmtDateTime, fmtQty, fmtQtyInput, isLow, makeShoppingEntry, makeStorno,
+  BOOKING_TYPES, DEFAULT_UNITS, addDays, byName, fmtDate, fmtDateTime, fmtQty, fmtQtyInput, isLow, locName, makeShoppingEntry, makeStorno,
   matchesSearch, norm, parseQty, positionsOf, restockQty, round3, sameBarcode, shoppingEntryFor, stornoProblem, todayIso, uid,
 } from './domain.js';
 import { commit } from './store.js';
@@ -47,7 +47,7 @@ export function StockView() {
       if (filter === 'low' && !low) continue;
       if (filter === 'mhd' && !(nextExpiry && nextExpiry <= warnLimit)) continue;
       if (filter === 'empty' && total > 0) continue;
-      const locNames = [...new Set(shown.map((p) => locsById.get(p.locationId)?.name).filter(Boolean))].join(', ');
+      const locNames = [...new Set(shown.map((p) => locName(locsById.get(p.locationId))).filter(Boolean))].join(', ');
       if (!matchesSearch(item, q, `${catsById.get(item.categoryId)?.name || ''} ${locNames}`)) continue;
       out.push({ item, total, nextExpiry, low, locNames });
     }
@@ -89,7 +89,7 @@ export function StockView() {
             <Select value={cat} onChange={(v) => set({ cat: v })} placeholder="Alle Kategorien"
               options={[...db.categories].sort(byName).map((c) => ({ value: c.id, label: c.name }))} />
             <Select value={loc} onChange={(v) => set({ loc: v })} placeholder="Alle Lagerplätze"
-              options={[...db.locations].sort(byName).map((l) => ({ value: l.id, label: l.name }))} />
+              options={[...db.locations].sort(byName).map((l) => ({ value: l.id, label: locName(l) }))} />
           </div>
           <div class="chips">
             {FILTERS.map((f) => (
@@ -164,7 +164,7 @@ export function ItemDialog({ itemId, onClose }) {
           <dl class="facts">
             <dt>Kategorie</dt><dd>{catsById.get(item.categoryId)?.name || 'Ohne Kategorie'}</dd>
             <dt>Mindestbestand</dt><dd>{item.minStock > 0 ? `${fmtQty(item.minStock)} ${item.unit}` : '—'}</dd>
-            <dt>Standard-Lagerplatz</dt><dd>{locsById.get(item.defaultLocationId)?.name || '—'}</dd>
+            <dt>Standard-Lagerplatz</dt><dd>{item.defaultLocationId ? locName(locsById.get(item.defaultLocationId)) : '—'}</dd>
             <dt>MHD-Pflicht</dt><dd>{item.hasExpiry ? 'ja' : 'nein'}</dd>
             <dt>Barcodes</dt><dd>{item.barcodes.length ? item.barcodes.join(', ') : '—'}</dd>
             {item.note && <><dt>Notiz</dt><dd>{item.note}</dd></>}
@@ -187,7 +187,7 @@ export function ItemDialog({ itemId, onClose }) {
                   const cls = p.expiry ? (p.expiry < today ? 'bad' : p.expiry <= addDays(today, db.settings.expiryWarnDays) ? 'warn' : '') : '';
                   return (
                     <tr key={`${p.locationId}|${p.expiry}`}>
-                      <td>{locsById.get(p.locationId)?.name}</td>
+                      <td>{locName(locsById.get(p.locationId))}</td>
                       <td><span class={`badge ${cls}`}>{p.expiry ? fmtDate(p.expiry) : 'ohne'}</span></td>
                       <td class="num">{fmtQty(p.qty)}</td>
                       <td class="num"><button class="btn small ghost" onClick={() => book('out', p)}>entnehmen</button></td>
@@ -210,12 +210,16 @@ export function ItemDialog({ itemId, onClose }) {
 export function bookingText(b, app) {
   const item = app.itemsById.get(b.itemId);
   const unit = item ? item.unit : '';
-  const loc = app.locsById.get(b.locationId)?.name || '?';
+  const loc = locName(app.locsById.get(b.locationId));
   switch (b.type) {
     case 'in': return `+${fmtQty(b.qty)} ${unit} → ${loc}`;
     case 'out': return `−${fmtQty(b.qty)} ${unit} aus ${loc}`;
-    case 'move': return `${fmtQty(b.qty)} ${unit}: ${loc} → ${app.locsById.get(b.toLocationId)?.name || '?'}`;
-    case 'adjust': return `gezählt ${fmtQty(b.counted)} ${unit} in ${loc} (${b.delta > 0 ? '+' : '−'}${fmtQty(Math.abs(b.delta))})`;
+    case 'move': return `${fmtQty(b.qty)} ${unit}: ${loc} → ${locName(app.locsById.get(b.toLocationId))}`;
+    case 'adjust': {
+      const delta = `${b.delta > 0 ? '+' : '−'}${fmtQty(Math.abs(b.delta))}`;
+      // Korrekturen vom PC enthalten nur die Differenz, nicht die gezählte Menge
+      return b.counted == null ? `${delta} ${unit} in ${loc}` : `gezählt ${fmtQty(b.counted)} ${unit} in ${loc} (${delta})`;
+    }
     default: return '';
   }
 }
@@ -243,7 +247,7 @@ export function BookingList({ bookings, showItem = true }) {
             <li key={b.id} class="booking storno">
               <span class="b-time">{fmtDateTime(b.ts)}</span>
               <span class="badge">Storno</span>
-              <span class="b-text">{showItem && <strong>{app.itemsById.get(b.itemId)?.name} </strong>}Buchung aufgehoben</span>
+              <span class="b-text">{showItem && <strong>{app.itemsById.get(b.itemId)?.name} </strong>}Buchung aufgehoben{b.by ? ` · ${b.by}` : ''}</span>
             </li>
           );
         }
@@ -257,6 +261,7 @@ export function BookingList({ bookings, showItem = true }) {
               {' '}{bookingText(b, app)}
               {b.expiry && <span class="muted"> · MHD {fmtDate(b.expiry)}</span>}
               {b.note && <span class="muted"> · {b.note}</span>}
+              {b.by && <span class="muted"> · {b.by}</span>}
               {cancelled && <span class="muted"> · storniert</span>}
             </span>
             {!cancelled && <button class="btn small ghost" onClick={() => storno(b)}>Storno</button>}
@@ -385,7 +390,7 @@ export function ItemFormDialog({ itemId, barcode, name: presetName, onSaved, onC
         </Field>
         <Field label="Standard-Lagerplatz">
           <Select value={f.defaultLocationId || ''} onChange={(v) => set({ defaultLocationId: v })} placeholder="—"
-            options={db.locations.map((l) => ({ value: l.id, label: l.name }))} />
+            options={db.locations.map((l) => ({ value: l.id, label: locName(l) }))} />
         </Field>
         <label class="check span2">
           <input type="checkbox" checked={f.hasExpiry} onChange={(e) => set({ hasExpiry: e.currentTarget.checked })} />

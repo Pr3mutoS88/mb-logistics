@@ -2,6 +2,14 @@
 
 Diese Punkte zeigt die App beim Update an.
 
+## 1.2.0 (27.12.2026)
+
+- Abgleich mit dem eigenen Heimserver im WLAN: PC, iPhone, iPad und Android-Geräte teilen sich ein Lager (Verwaltung → Heimserver)
+- Offline weiterarbeiten: Der nächste Abgleich holt alles nach, Buchungen werden nie überschrieben
+- Hinweis mit „Jetzt zählen“, wenn zwei Geräte ohne Verbindung dieselbe Ware entnommen haben
+- Der Verlauf zeigt, wer gebucht hat
+- Ohne Heimserver bleibt alles wie bisher
+
 ## 1.1.0 (26.12.2026)
 
 - Die App heißt jetzt „MB Lager“ und ist für Smartphones und Tablets eingerichtet

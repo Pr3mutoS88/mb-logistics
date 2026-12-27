@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   MB Logistics Tablet – eigenständige Android-App.
-  INTERNET dient nur der Suche nach neuen Versionen (Updater.java). Lagerdaten werden nicht gesendet.
+  INTERNET dient der Suche nach neuen Versionen (Updater.java) und dem Abgleich mit dem eigenen Heimserver im WLAN
+  (Heimserver.java). Lagerdaten gehen nie ins Internet.
   Eigene App-ID (de.mblogistics.tablet) – unabhängig von der Desktop-App (de.mb-logistics.inventory).
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
@@ -13,8 +14,8 @@
 
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.VIBRATE" />
-    <!-- Update aus der App heraus -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Update aus der App heraus -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />

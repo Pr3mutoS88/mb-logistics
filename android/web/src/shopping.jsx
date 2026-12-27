@@ -2,7 +2,7 @@
 import { useMemo, useState } from 'preact/hooks';
 import { Dialog, Empty, Field, Icon, QtyInput, Select, useApp } from './ui.jsx';
 import {
-  DEFAULT_UNITS, byName, fmtQty, fmtQtyInput, isValidIsoDate, lowStock, makeBooking, makeShoppingEntry, norm, parseQty, shoppingEntryFor, shoppingText, validateBooking,
+  DEFAULT_UNITS, byName, fmtQty, fmtQtyInput, isValidIsoDate, locName, lowStock, makeBooking, makeShoppingEntry, norm, parseQty, shoppingEntryFor, shoppingText, validateBooking,
 } from './domain.js';
 import { commit } from './store.js';
 import { shareText } from './platform.js';
@@ -204,7 +204,7 @@ export function ReceiveDialog({ onClose }) {
   }));
   const [errors, setErrors] = useState({});
   const set = (i, patch) => setRows((r) => r.map((x, j) => (j === i ? { ...x, ...patch } : x)));
-  const locOptions = db.locations.map((l) => ({ value: l.id, label: l.name }));
+  const locOptions = db.locations.map((l) => ({ value: l.id, label: locName(l) }));
 
   const submit = () => {
     const e = {};
