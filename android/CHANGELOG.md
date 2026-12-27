@@ -12,6 +12,8 @@ Diese Punkte zeigt die App beim Update an.
 - Ein eingetippter Barcode wird beim Speichern des Artikels übernommen, auch ohne „Hinzufügen“
 - Scannen: Fällt die Erkennung des Geräts aus, übernimmt die eingebaute Erkennung der App
 - Scannen: Die Knöpfe unter dem Ergebnis reagieren auch, solange der Barcode im Bild ist
+- Gleiche Warnungen wie auf PC und iPhone: niedriger Bestand schon beim Erreichen des Mindestbestands, MHD-Warnung ab 30 Tagen (bisher 7, einstellbar unter Verwaltung)
+- Erinnerung, wenn seit 30 Tagen keine Sicherung außerhalb der App gespeichert wurde
 
 ## 1.0.1 (26.12.2026)
 

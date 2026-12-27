@@ -11,7 +11,7 @@ nur, um nach Updates zu suchen; Lagerdaten sendet sie nicht.
 - Übersicht: niedrige Bestände, bald ablaufend, abgelaufen, zuletzt gebucht
 - Barcode-Scan mit der Kamera, offline (EAN/UPC, Code 128/39, ITF, QR, Data Matrix)
 - Einkaufsliste mit Nachkaufbedarf, Teilen als Text, „Abgehakte einbuchen“
-- Tägliche automatische Sicherungen (14 Tage) und vor jedem Update, Sicherung als Datei speichern und einlesen
+- Tägliche automatische Sicherungen (14 Tage) und vor jedem Update, Sicherung als Datei speichern und einlesen, Erinnerung nach 30 Tagen ohne Sicherung außerhalb der App
 
 ## Installation
 

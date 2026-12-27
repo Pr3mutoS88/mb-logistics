@@ -2,8 +2,8 @@
 import { useMemo, useState } from 'preact/hooks';
 import { Dialog, Empty, Field, Icon, Select, useApp } from './ui.jsx';
 import {
-  BOOKING_TYPES, DEFAULT_UNITS, addDays, byName, fmtDate, fmtDateTime, fmtQty, makeShoppingEntry, makeStorno,
-  matchesSearch, norm, parseQty, positionsOf, round3, shoppingEntryFor, stornoProblem, todayIso, uid,
+  BOOKING_TYPES, DEFAULT_UNITS, addDays, byName, fmtDate, fmtDateTime, fmtQty, isLow, makeShoppingEntry, makeStorno,
+  matchesSearch, norm, parseQty, positionsOf, restockQty, round3, shoppingEntryFor, stornoProblem, todayIso, uid,
 } from './domain.js';
 import { commit } from './store.js';
 
@@ -24,7 +24,7 @@ export function StockView() {
   const { q = '', filter = 'all', cat = '', loc = '' } = ui.stock || {};
   const set = (patch) => setUi({ ...ui, stock: { q, filter, cat, loc, ...patch } });
   const today = todayIso();
-  const warnLimit = addDays(today, db.settings.expiryWarnDays ?? 7);
+  const warnLimit = addDays(today, db.settings.expiryWarnDays);
 
   const rows = useMemo(() => {
     const out = [];
@@ -36,7 +36,7 @@ export function StockView() {
       if (loc && !shown.length) continue;
       const total = shown.reduce((s, p) => round3(s + p.qty), 0);
       const nextExpiry = shown.find((p) => p.expiry)?.expiry || null;
-      const low = item.minStock > 0 && (stock.totals.get(item.id) || 0) < item.minStock;
+      const low = isLow(item, stock.totals.get(item.id) || 0);
       if (filter === 'stock' && total <= 0) continue;
       if (filter === 'low' && !low) continue;
       if (filter === 'mhd' && !(nextExpiry && nextExpiry <= warnLimit)) continue;
@@ -91,7 +91,7 @@ export function StockView() {
                     {locNames && <span>· {locNames}</span>}
                   </div>
                   <div class="badges">
-                    {low && <span class="badge warn">unter Mindestbestand ({fmtQty(item.minStock)})</span>}
+                    {low && <span class="badge warn">niedriger Bestand (Minimum {fmtQty(item.minStock)})</span>}
                     {nextExpiry && <span class={`badge ${exp}`}>MHD {fmtDate(nextExpiry)}</span>}
                   </div>
                 </button>
@@ -118,7 +118,7 @@ export function ItemDialog({ itemId, onClose }) {
   const book = (type, p) => app.open('booking', { itemId: item.id, type, locationId: p?.locationId, expiry: p?.expiry });
 
   const addToList = () => {
-    const need = item.minStock > total ? round3(item.minStock - total) : null;
+    const need = isLow(item, total) ? restockQty(item, total) : null;
     commit((d) => { d.shopping.push(makeShoppingEntry({ itemId: item.id, name: item.name, qty: need, unit: item.unit })); });
     app.toast(`„${item.name}“ steht jetzt auf der Einkaufsliste.`);
   };
@@ -157,7 +157,7 @@ export function ItemDialog({ itemId, onClose }) {
               <thead><tr><th>Lagerplatz</th><th>MHD</th><th class="num">Menge</th><th /></tr></thead>
               <tbody>
                 {positions.map((p) => {
-                  const cls = p.expiry ? (p.expiry < today ? 'bad' : p.expiry <= addDays(today, db.settings.expiryWarnDays ?? 7) ? 'warn' : '') : '';
+                  const cls = p.expiry ? (p.expiry < today ? 'bad' : p.expiry <= addDays(today, db.settings.expiryWarnDays) ? 'warn' : '') : '';
                   return (
                     <tr key={`${p.locationId}|${p.expiry}`}>
                       <td>{locsById.get(p.locationId)?.name}</td>
@@ -353,7 +353,7 @@ export function ItemFormDialog({ itemId, barcode, name: presetName, onSaved, onC
           <input type="text" list="units" value={f.unit} onInput={(e) => set({ unit: e.currentTarget.value })} />
           <datalist id="units">{DEFAULT_UNITS.map((u) => <option key={u} value={u} />)}</datalist>
         </Field>
-        <Field label="Mindestbestand" hint="Darunter erscheint der Artikel im Nachkaufbedarf. Leer = keiner." error={errors.minStock}>
+        <Field label="Mindestbestand" hint="Ab dieser Menge erscheint der Artikel im Nachkaufbedarf. Leer = keiner." error={errors.minStock}>
           <input type="text" inputMode="decimal" value={f.minStock} onInput={(e) => set({ minStock: e.currentTarget.value })} />
         </Field>
         <Field label="Standard-Lagerplatz">

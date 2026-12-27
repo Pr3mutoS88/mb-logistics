@@ -146,7 +146,7 @@ await step('Rückgängig nimmt die letzte Buchung zurück', async () => {
 await step('Übersicht: Kacheln und MHD-Liste', async () => {
   await page.locator('.nav-btn', { hasText: 'Übersicht' }).click();
   await expectText('Bald ablaufend');
-  await page.locator('.tile', { hasText: 'Niedrige Bestände' }).locator('.tile-num', { hasText: '1' }).waitFor();
+  await page.locator('.tile', { hasText: 'Niedrige Bestände' }).locator('.tile-num', { hasText: '2' }).waitFor();
   await shot('06-uebersicht');
 });
 
@@ -167,7 +167,7 @@ await step('Kaufen: Nachkaufbedarf übernehmen, freien Eintrag, teilen', async (
   const shared = await page.evaluate(() => window.__shared);
   if (shared.length !== 1) throw new Error('shareText nicht aufgerufen');
   const t = shared[0].text;
-  for (const s of ['Einkaufsliste – ', 'Getränke:\n☐ Mineralwasser – 6 Flasche', 'Konserven:\n☐ Tomaten gehackt – 2 Dose', 'Sonstiges:\n☐ Brot', '3 Einträge']) {
+  for (const s of ['Einkaufsliste – ', 'Getränke:\n☐ Mineralwasser – 7 Flasche', 'Konserven:\n☐ Tomaten gehackt – 2 Dose', 'Sonstiges:\n☐ Brot', '3 Einträge']) {
     if (!t.includes(s)) throw new Error(`Teilen-Text ohne „${s}“:\n${t}`);
   }
 });
@@ -235,6 +235,7 @@ await step('Verwaltung: Lagerplatz anlegen, Sicherung speichern', async () => {
   await page.getByRole('button', { name: 'Sicherung speichern' }).click();
   await expectText('Sicherung gespeichert');
   const f = await page.evaluate(() => window.__savedFile);
+  await page.locator('.facts', { hasText: 'Letzte Sicherung' }).getByText('16.11.2026').waitFor();
   if (!/^MB-Lager-Sicherung-\d{4}-\d{2}-\d{2}\.json$/.test(f.name)) throw new Error(f.name);
   await shot('13-verwaltung');
 });
@@ -271,6 +272,28 @@ await step('Leere Datenbankdatei → kein leeres Lager', async () => {
   await expectText('Stand davor wurde wiederhergestellt');
   await page.locator('.nav-btn', { hasText: 'Bestand' }).click();
   await page.locator('.item-card', { hasText: 'Mineralwasser' }).waitFor();
+});
+
+await step('Erinnerung an die Sicherung: Später, Speichern', async () => {
+  const altern = (settings) => page.evaluate((s) => {
+    const d = JSON.parse(localStorage.getItem('native-db'));
+    d.bookings[0].ts = '2026-09-01T10:00:00.000Z';
+    d.settings = { ...d.settings, lastExportAt: undefined, backupLaterAt: undefined, ...s };
+    localStorage.setItem('native-db', JSON.stringify(d));
+  }, settings);
+  const hinweis = page.locator('.backup-reminder');
+  await altern({});
+  await page.reload();
+  await hinweis.getByText('Noch keine Sicherung außerhalb der App').waitFor();
+  await shot('17-erinnerung');
+  await hinweis.getByRole('button', { name: 'Später' }).click();
+  await hinweis.waitFor({ state: 'detached' });
+  await altern({ lastExportAt: '2026-10-01T10:00:00.000Z' });
+  await page.reload();
+  await hinweis.getByText('Letzte Sicherung vor 46 Tagen').waitFor();
+  await hinweis.getByRole('button', { name: 'Sicherung speichern' }).click();
+  await expectText('Sicherung gespeichert');
+  await hinweis.waitFor({ state: 'detached' });
 });
 
 await step('Update: Hinweis, Neuigkeiten, Installieren, Meldung', async () => {

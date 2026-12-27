@@ -1,7 +1,7 @@
 import { render } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { AppCtx, ConfirmDialog, Icon, useToasts } from './ui.jsx';
-import { computeStock, summary } from './domain.js';
+import { computeStock, lowStock, summary } from './domain.js';
 import { autoCheck, getUpdate, subscribeUpdate, updatedFrom } from './update.js';
 import { appVersion } from './platform.js';
 import { flush, getDb, getStatus, load, subscribe } from './store.js';
@@ -77,7 +77,7 @@ function App() {
   };
   const View = VIEWS[view] || StartView;
   const status = getStatus();
-  const lowCount = useMemo(() => db.items.filter((i) => !i.archived && i.minStock > 0 && (stock.totals.get(i.id) || 0) < i.minStock).length, [db, stock]);
+  const lowCount = useMemo(() => lowStock(db, stock).length, [db, stock]);
 
   return (
     <AppCtx.Provider value={app}>

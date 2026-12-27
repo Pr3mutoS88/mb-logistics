@@ -92,7 +92,7 @@ export function ShoppingView() {
         </div>
 
         <div class="panel">
-          <h2>Nachkaufbedarf <span class="muted small">unter Mindestbestand</span></h2>
+          <h2>Nachkaufbedarf <span class="muted small">Mindestbestand erreicht</span></h2>
           {low.length === 0 ? <Empty icon="check">Alles über Mindestbestand.</Empty> : (
             <>
               <ul class="low-list">

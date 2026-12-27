@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   emptyDb, computeStock, makeBooking, makeAdjust, validateBooking, stornoProblem, makeStorno, lowStock,
-  expiringPositions, shoppingText, makeShoppingEntry, validateDb, parseQty, fmtQty, positionsOf, findByBarcode,
+  backupReminder, isLow, latestExport, expiringPositions, shoppingText, makeShoppingEntry, validateDb, parseQty, fmtQty, positionsOf, findByBarcode,
   isValidIsoDate, addDays, daysBetween, norm, matchesSearch,
 } from '../web/src/domain.js';
 
@@ -84,7 +84,7 @@ test('Nachkaufbedarf, MHD-Warnung, Barcode', () => {
   const s = computeStock(db);
   const low = lowStock(db, s);
   assert.equal(low.length, 1);
-  assert.equal(low[0].need, 2);
+  assert.equal(low[0].need, 3); // 2 von 4: mit 3 weiteren liegt der Bestand wieder über dem Minimum
   const exp = expiringPositions(db, s, '2026-11-16', 7);
   assert.deepEqual(exp.map((e) => e.days), [-6, 2]);
   assert.equal(findByBarcode(db, '4001234567890').id, 't');
@@ -127,4 +127,40 @@ test('Sicherung: Prüfung beim Einlesen', () => {
   const dup = JSON.parse(JSON.stringify(db));
   dup.items.push({ ...dup.items[0] });
   assert.match(validateDb(dup).error, /doppelte ID/);
+});
+
+test('Niedriger Bestand wie auf dem PC: erreichter Mindestbestand zählt', () => {
+  const item = { minStock: 4, archived: false };
+  assert.deepEqual([3, 4, 4.5, 5].map((n) => isLow(item, n)), [true, true, false, false]);
+  assert.equal(isLow({ ...item, minStock: 0 }, 0), false);
+  assert.equal(isLow({ ...item, archived: true }, 0), false);
+});
+
+test('MHD-Warnung: alter Vorgabewert 7 wird einmal zu 30, eigene Werte bleiben', () => {
+  const load = (settings) => validateDb(JSON.stringify({ ...emptyDb(), settings })).db.settings;
+  assert.equal(emptyDb().settings.expiryWarnDays, 30);
+  assert.equal(load({ expiryWarnDays: 7 }).expiryWarnDays, 30);
+  assert.equal(load(undefined).expiryWarnDays, 30);
+  assert.equal(load({ expiryWarnDays: 14, updateCheck: false }).expiryWarnDays, 14);
+  assert.equal(load({ expiryWarnDays: 14, updateCheck: false }).updateCheck, false);
+  // Danach bewusst wieder auf 7 gestellt: bleibt
+  assert.equal(load({ ...load({ expiryWarnDays: 7 }), expiryWarnDays: 7 }).expiryWarnDays, 7);
+});
+
+test('Erinnerung an die Sicherung außerhalb der App', () => {
+  const { db } = setup();
+  const day = (n) => new Date(Date.UTC(2026, 0, 1 + n)).toISOString();
+  const at = (n) => backupReminder(db, Date.parse(day(n)));
+  const book = (n) => ({ id: `b${n}`, ts: day(n), type: 'in', itemId: 'w', locationId: 'x', qty: 1, expiry: null });
+  assert.equal(at(100), null); // nichts gebucht
+  db.bookings.push(book(0));
+  assert.deepEqual([at(29), at(30)], [null, 30]);
+  db.settings.backupLaterAt = day(30);
+  assert.deepEqual([at(36), at(37)], [null, 37]);
+  db.settings.lastExportAt = day(40);
+  assert.equal(at(200), null); // seit der Sicherung nichts geändert
+  db.bookings.push(book(50));
+  assert.deepEqual([at(69), at(70)], [null, 30]);
+  assert.equal(latestExport(db, { settings: {}, exportedAt: day(45) }), day(45));
+  assert.equal(latestExport({ settings: {} }, { settings: {} }), undefined);
 });

@@ -11,7 +11,7 @@ const items = namen.map((name, i) => ({ id: `a${i}`, name, unit: i === 1 ? 'Flas
 const db = {
   app: 'mb-logistics-tablet', schema: 1, settings: { expiryWarnDays: 7 }, items,
   categories: [{ id: 'k', name: 'Konserven' }], locations: [{ id: 'l', name: 'Vorratsschrank' }, { id: 'm', name: 'Kühlschrank' }],
-  bookings: items.map((x, i) => ({ id: `b${i}`, ts, type: 'in', itemId: x.id, locationId: 'l', expiry: i < 2 ? '2026-12-29' : null, qty: 3 })),
+  bookings: items.map((x, i) => ({ id: `b${i}`, ts: i ? ts : '2026-10-01T10:00:00.000Z', type: 'in', itemId: x.id, locationId: 'l', expiry: i < 2 ? '2026-12-29' : null, qty: 3 })),
   shopping: [{ id: 's', itemId: 'a2', name: 'Basmatireis', qty: 2, unit: 'Packung', note: '', done: true, createdAt: ts }, { id: 't', itemId: null, name: 'Blumen', qty: null, unit: '', note: '', done: false, createdAt: ts }],
 };
 

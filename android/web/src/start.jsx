@@ -2,13 +2,15 @@
 import { useMemo, useState } from 'preact/hooks';
 import { Empty, Icon, Select, useApp } from './ui.jsx';
 import { BookingList } from './items.jsx';
-import { BOOKING_TYPES, expiringPositions, fmtDate, fmtQty, lowStock, matchesSearch, todayIso } from './domain.js';
+import { exportBackup } from './admin.jsx';
+import { commit } from './store.js';
+import { BOOKING_TYPES, backupReminder, expiringPositions, fmtDate, fmtQty, lowStock, matchesSearch, todayIso } from './domain.js';
 
 export function StartView() {
   const app = useApp();
   const { db, stock, locsById, go, setUi, ui } = app;
   const today = todayIso();
-  const warnDays = db.settings.expiryWarnDays ?? 7;
+  const warnDays = db.settings.expiryWarnDays;
   const low = useMemo(() => lowStock(db, stock), [db, stock]);
   const expiring = useMemo(() => expiringPositions(db, stock, today, warnDays), [db, stock, today, warnDays]);
   const expired = expiring.filter((p) => p.expiry < today);
@@ -16,6 +18,8 @@ export function StartView() {
   const withStock = db.items.filter((i) => !i.archived && (stock.totals.get(i.id) || 0) > 0).length;
   const recent = db.bookings.slice(-8).reverse();
   const openShopping = db.shopping.filter((s) => !s.done).length;
+
+  const reminder = backupReminder(db);
 
   const toStock = (filter) => { setUi({ ...ui, stock: { ...(ui.stock || {}), filter } }); go('stock'); };
 
@@ -47,6 +51,19 @@ export function StartView() {
         <h1>Übersicht</h1>
         <button class="btn primary" onClick={() => go('scan')}><Icon name="scan" />Scannen</button>
       </div>
+      {reminder !== null && (
+        <div class="notice warn backup-reminder">
+          <Icon name="save" />
+          <div>
+            <strong>{db.settings.lastExportAt ? `Letzte Sicherung vor ${reminder} Tagen` : 'Noch keine Sicherung außerhalb der App'}</strong><br />
+            Die automatischen Sicherungen liegen nur auf diesem Gerät. Bei Verlust oder Defekt sind sie weg.
+            <div class="action-row">
+              <button class="btn primary" onClick={() => exportBackup(app)}>Sicherung speichern</button>
+              <button class="btn" onClick={() => commit((d) => { d.settings.backupLaterAt = new Date().toISOString(); })}>Später</button>
+            </div>
+          </div>
+        </div>
+      )}
       <div class="tiles">
         <button class="tile" onClick={() => toStock('stock')}>
           <span class="tile-num">{withStock}</span><span class="tile-label">Artikel mit Bestand</span><span class="tile-sub">von {db.items.filter((i) => !i.archived).length}</span>

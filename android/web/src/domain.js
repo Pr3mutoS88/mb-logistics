@@ -22,6 +22,18 @@ export function uid() {
   return `${t}-${r}`;
 }
 
+/** MHD-Warnung in Tagen, gleich wie in der App für PC und iPhone */
+export const WARN_DAYS = 30;
+const defaultSettings = () => ({ expiryWarnDays: WARN_DAYS, rules: 2 });
+
+/** Bis 1.0.1 warnte die App ab 7 Tagen. Dieser alte Vorgabewert wird einmal auf 30 gesetzt, eigene Werte bleiben. */
+function upgradeSettings(settings) {
+  if (!isObj(settings)) return defaultSettings();
+  if (settings.rules >= 2) return settings;
+  const days = settings.expiryWarnDays;
+  return { ...settings, expiryWarnDays: !days || days === 7 ? WARN_DAYS : days, rules: 2 };
+}
+
 export function emptyDb() {
   const now = new Date().toISOString();
   const cat = (name) => ({ id: uid(), name });
@@ -34,7 +46,7 @@ export function emptyDb() {
     locations: ['Vorratsschrank', 'Kühlschrank', 'Gefrierschrank', 'Keller'].map(cat),
     bookings: [],
     shopping: [],
-    settings: { expiryWarnDays: 7 },
+    settings: defaultSettings(),
   };
 }
 
@@ -245,16 +257,25 @@ export function makeStorno(booking, note) {
 
 // ------------------------------------------------------------------ Auswertungen
 
+/** Niedrig ist ein Bestand, der den Mindestbestand erreicht oder unterschreitet (wie auf PC und iPhone). */
+export function isLow(item, total) {
+  return !item.archived && item.minStock > 0 && total <= item.minStock + 0.0005;
+}
+
+/** Menge, mit der der Bestand wieder über dem Mindestbestand liegt */
+export function restockQty(item, total) {
+  return round3(item.minStock - total + 1);
+}
+
 export function lowStock(db, stock) {
   return db.items
-    .filter((i) => !i.archived && i.minStock > 0)
     .map((i) => ({ item: i, total: stock.totals.get(i.id) || 0 }))
-    .filter((x) => x.total < x.item.minStock - 0.0005)
-    .map((x) => ({ ...x, need: round3(x.item.minStock - x.total) }))
+    .filter((x) => isLow(x.item, x.total))
+    .map((x) => ({ ...x, need: restockQty(x.item, x.total) }))
     .sort((a, b) => byName(a.item, b.item));
 }
 
-export function expiringPositions(db, stock, today = todayIso(), days = 7) {
+export function expiringPositions(db, stock, today = todayIso(), days = WARN_DAYS) {
   const limit = addDays(today, days);
   const items = new Map(db.items.map((i) => [i.id, i]));
   const list = [];
@@ -265,6 +286,28 @@ export function expiringPositions(db, stock, today = todayIso(), days = 7) {
     list.push({ ...p, item, days: daysBetween(today, p.expiry) });
   }
   return list.sort((a, b) => a.expiry.localeCompare(b.expiry) || byName(a.item, b.item));
+}
+
+const REMIND_AFTER = 30;
+const REMIND_AGAIN = 7;
+
+/**
+ * Tage ohne Sicherung außerhalb der App, sobald eine Erinnerung fällig ist, sonst null.
+ * Fällig nach 30 Tagen, wenn seitdem gebucht wurde; „Später“ verschiebt um 7 Tage.
+ */
+export function backupReminder(db, now = Date.now()) {
+  if (!db.bookings.length) return null;
+  const { lastExportAt, backupLaterAt } = db.settings;
+  const since = (iso) => Math.floor((now - Date.parse(iso)) / 86400000);
+  if (lastExportAt && db.bookings[db.bookings.length - 1].ts <= lastExportAt) return null;
+  if (backupLaterAt && since(backupLaterAt) < REMIND_AGAIN) return null;
+  const days = since(lastExportAt || db.bookings[0].ts);
+  return days >= REMIND_AFTER ? days : null;
+}
+
+/** Jüngster bekannter Zeitpunkt einer Sicherung außerhalb der App, wenn ein Stand eingelesen wird */
+export function latestExport(...dbs) {
+  return dbs.flatMap((d) => [d.settings.lastExportAt, d.exportedAt]).filter(Boolean).sort().pop();
 }
 
 export function findByBarcode(db, code) {
@@ -371,7 +414,7 @@ export function validateDb(raw) {
   } catch (e) {
     return { ok: false, error: `Sicherung beschädigt – ${e.message}` };
   }
-  return { ok: true, db: { settings: { expiryWarnDays: 7 }, ...data } };
+  return { ok: true, db: { ...data, settings: upgradeSettings(data.settings) } };
 }
 
 export function backupFileName(date = new Date()) {

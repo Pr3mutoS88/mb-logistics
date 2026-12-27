@@ -1,7 +1,7 @@
 // Verwaltung: Kategorien, Lagerplätze, Einstellungen, Datensicherung, Info – und die Anleitung
 import { useState } from 'preact/hooks';
 import { Icon, useApp } from './ui.jsx';
-import { backupFileName, byName, norm, summary, uid, validateDb } from './domain.js';
+import { backupFileName, byName, fmtDateTime, latestExport, norm, summary, uid, validateDb } from './domain.js';
 import { commit, exportJson, getStatus, replaceDb, startFresh } from './store.js';
 import lizenzen from './lizenzen.txt';
 import { getUpdate, install, search } from './update.js';
@@ -91,6 +91,17 @@ const backupLabel = (name) => {
   return m ? `${m[4]}.${m[3]}.${m[2]} vor Update auf ${m[1]}` : name.replace('lager-', '').replace('.json', '').split('-').reverse().join('.');
 };
 
+/** Speichert eine Sicherung außerhalb der App und merkt sich den Zeitpunkt für die Erinnerung. */
+export async function exportBackup(app) {
+  try {
+    const at = new Date().toISOString();
+    const name = await saveFile(backupFileName(), 'application/json', exportJson());
+    if (!name) return; // abgebrochen
+    commit((d) => { d.settings.lastExportAt = at; });
+    app.toast(`Sicherung gespeichert: ${name}`);
+  } catch (e) { app.toast(e.message, { kind: 'error' }); }
+}
+
 export function AdminView() {
   const app = useApp();
   const { db } = app;
@@ -103,13 +114,6 @@ export function AdminView() {
     return n ? 'in Verwendung' : '';
   };
 
-  const doExport = async () => {
-    try {
-      const name = await saveFile(backupFileName(), 'application/json', exportJson());
-      if (name) app.toast(`Sicherung gespeichert: ${name}`);
-    } catch (e) { app.toast(e.message, { kind: 'error' }); }
-  };
-
   const restoreFrom = (text, source) => {
     const r = validateDb(text);
     if (!r.ok) { app.toast(r.error, { kind: 'error', ms: 9000 }); return; }
@@ -118,7 +122,11 @@ export function AdminView() {
       text: `${source}\nInhalt: ${summary(r.db)}\n\nDer aktuelle Stand auf diesem Gerät (${summary(db)}) wird dadurch ERSETZT.\nTipp: Vorher „Sicherung speichern“.`,
       confirmLabel: 'Ersetzen',
       danger: true,
-      onConfirm: () => { replaceDb(r.db); app.closeAll(); app.toast('Sicherung eingelesen.'); },
+      onConfirm: () => {
+        const lastExportAt = latestExport(db, r.db);
+        replaceDb(lastExportAt ? { ...r.db, settings: { ...r.db.settings, lastExportAt } } : r.db);
+        app.closeAll(); app.toast('Sicherung eingelesen.');
+      },
     });
   };
 
@@ -161,7 +169,7 @@ export function AdminView() {
           <h2>Einstellungen</h2>
           <label class="field">
             <span class="field-label">MHD-Warnung (Tage vorher)</span>
-            <select value={db.settings.expiryWarnDays ?? 7} onChange={(e) => commit((d) => { d.settings.expiryWarnDays = Number(e.currentTarget.value); })}>
+            <select value={db.settings.expiryWarnDays} onChange={(e) => commit((d) => { d.settings.expiryWarnDays = Number(e.currentTarget.value); })}>
               {[3, 5, 7, 10, 14, 21, 30].map((n) => <option key={n} value={n}>{n} Tage</option>)}
             </select>
           </label>
@@ -169,6 +177,7 @@ export function AdminView() {
           <dl class="facts">
             <dt>Version</dt><dd>{appVersion()}</dd>
             <dt>Daten</dt><dd>{summary(db)}</dd>
+            <dt>Letzte Sicherung</dt><dd>{db.settings.lastExportAt ? fmtDateTime(db.settings.lastExportAt) : 'noch keine außerhalb der App'}</dd>
             <dt>Speicherort</dt><dd>nur auf diesem Gerät (App-Speicher)</dd>
             <dt>Internet</dt><dd>nur für die Suche nach Updates, Lagerdaten werden nicht gesendet</dd>
           </dl>
@@ -180,7 +189,7 @@ export function AdminView() {
         <h2>Datensicherung</h2>
         <p class="muted small">Die App speichert jede Änderung sofort und legt zusätzlich täglich eine automatische Sicherung an (die letzten 14 Tage). Diese liegen aber im App-Speicher – wird die App deinstalliert, sind sie weg. Deshalb ab und zu „Sicherung speichern“ (z. B. in „Downloads“ oder auf eine Speicherkarte).</p>
         <div class="action-row">
-          <button class="btn primary" onClick={doExport}><Icon name="save" />Sicherung speichern</button>
+          <button class="btn primary" onClick={() => exportBackup(app)}><Icon name="save" />Sicherung speichern</button>
           <button class="btn" onClick={doImport}><Icon name="open" />Sicherung einlesen</button>
         </div>
         {isNative && (
@@ -229,7 +238,7 @@ export function HelpView() {
         <p>Beim ersten Mal fragt Android nach der Kamera-Erlaubnis. Erkannt werden EAN/UPC, Code 128, Code 39, ITF, QR und Data Matrix. „1 entnehmen“ bucht sofort eine Einheit aus der Position mit dem ältesten MHD. Bei schwachem Licht hilft die Taschenlampen-Taste (falls das Gerät sie anbietet). Barcodes lassen sich auch eintippen.</p>
 
         <h2>Kaufen und Einkaufsliste teilen</h2>
-        <p>Links die Einkaufsliste (Artikel oder freier Text), rechts der <em>Nachkaufbedarf</em> = Artikel unter Mindestbestand; mit „+“ auf die Liste übernehmen. <strong>Liste teilen</strong> zeigt eine Vorschau und öffnet dann das Android-Teilen-Menü:</p>
+        <p>Links die Einkaufsliste (Artikel oder freier Text), rechts der <em>Nachkaufbedarf</em> = Artikel, die den Mindestbestand erreicht oder unterschritten haben; mit „+“ auf die Liste übernehmen. <strong>Liste teilen</strong> zeigt eine Vorschau und öffnet dann das Android-Teilen-Menü:</p>
         <ul>
           <li><strong>Quick Share</strong> (früher „Nearby Share“): schickt die Liste direkt an Android-Geräte in der Nähe – über WLAN-Direktverbindung bzw. Bluetooth, ohne Internet und ohne Heimnetz. Auf dem Empfangsgerät muss Quick Share für „Kontakte“ oder „Alle“ sichtbar sein.</li>
           <li>Alternativ Notizen, Messenger oder E-Mail.</li>
@@ -237,7 +246,7 @@ export function HelpView() {
         <p>Nach dem Einkauf Einträge abhaken und <strong>Abgehakte einbuchen</strong>: Menge, Lagerplatz und MHD prüfen – die Einträge verschwinden dann von der Liste.</p>
 
         <h2>Datensicherung</h2>
-        <p>Jede Änderung wird sofort gespeichert; täglich entsteht eine automatische Sicherung (14 Tage), dazu eine vor jedem Update. Unter <em>Verwaltung → Sicherung speichern</em> eine Datei außerhalb der App ablegen. Wichtig vor einer Neuinstallation oder einem Gerätewechsel. „Sicherung einlesen“ ersetzt den Stand komplett.</p>
+        <p>Jede Änderung wird sofort gespeichert; täglich entsteht eine automatische Sicherung (14 Tage), dazu eine vor jedem Update. Unter <em>Verwaltung → Sicherung speichern</em> eine Datei außerhalb der App ablegen. Die Übersicht erinnert daran, wenn das 30 Tage her ist und seitdem gebucht wurde. Wichtig vor einer Neuinstallation oder einem Gerätewechsel. „Sicherung einlesen“ ersetzt den Stand komplett.</p>
 
         <h2>Update</h2>
         <p>Gibt es eine neue Version, erscheint oben ein Hinweis. Unter <em>Verwaltung</em> auf <strong>Installieren</strong> tippen: Die App sichert die Daten, lädt die neue Version und übergibt sie an Android. Beim ersten Mal fragt Android, ob MB Lager Apps installieren darf. Artikel, Buchungen und Einkaufsliste bleiben erhalten. <strong>Die App dafür nie deinstallieren</strong>, denn dabei löscht Android alle Daten.</p>

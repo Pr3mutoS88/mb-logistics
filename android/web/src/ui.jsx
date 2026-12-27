@@ -52,7 +52,8 @@ export function Dialog({ title, onClose, children, footer, wide = false, class: 
   const ref = useRef(null);
   useEffect(() => {
     const el = ref.current && ref.current.querySelector('[data-autofocus]');
-    if (el) setTimeout(() => el.focus(), 60);
+    // Nicht umspringen, wenn inzwischen schon ein anderes Feld angetippt wurde
+    if (el) setTimeout(() => { if (!ref.current?.contains(document.activeElement)) el.focus(); }, 60);
   }, []);
   return (
     <div class="overlay" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
