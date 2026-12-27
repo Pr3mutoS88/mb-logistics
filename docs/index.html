@@ -81,6 +81,10 @@
   .steps b, .features b, .split b { color: var(--fg); }
   .help { max-width: 860px; margin-top: 40px; }
   .help h3 { margin-bottom: 12px; }
+  .help .note { margin: 0 0 16px; }
+  .help details ol { margin: 12px 0; padding-left: 22px; color: var(--muted); }
+  .help details li + li { margin-top: 8px; }
+  .help details b, .help .note b { color: var(--fg); }
   details { border-top: 1px solid var(--line); padding: 14px 0; }
   details:last-child { border-bottom: 1px solid var(--line); }
   summary { cursor: pointer; font-weight: 600; }
@@ -244,6 +248,21 @@
       </article>
     </div>
     <p class="note">Auch die einzelnen Linux-Pakete tragen die Paketquelle ein, Updates kommen danach über die Aktualisierungsverwaltung. Die Android-App meldet neue Versionen selbst (ab 1.1.0). Die Prüfsummen stehen in <a href="https://github.com/Pr3mutoS88/mb-logistics/raw/downloads/SHA256SUMS.txt">SHA256SUMS.txt</a>, alle Funktionen im <a href="https://github.com/Pr3mutoS88/mb-logistics/raw/downloads/MB-Logistics-Handbuch.pdf">Handbuch (PDF)</a>.</p>
+    <div class="help" id="android-freigabe">
+      <h3>Android-App künftig installieren und aktualisieren</h3>
+      <p class="note"><b>Im Moment musst du nichts tun.</b> Google verlangt ab Januar 2027 nach und nach in allen Ländern, dass sich App-Entwickler registrieren. MB Lager ist nicht registriert. Sobald die Regel bei dir gilt, blockiert Android ab Version 8 Installation und Updates, bis du dein Gerät einmal freigibst. Einen Termin für Deutschland nennt Google noch nicht.</p>
+      <details><summary>Gerät freigeben, wenn Android die Installation blockiert</summary>
+        <p><b>Deinstalliere die alte App nicht</b>, sonst sind deine Lagerdaten weg. Plane einen Tag ein, so lange dauert Googles Wartezeit.</p>
+        <ol>
+          <li><b>Einstellungen → Über das Telefon</b> (oder <b>Über das Tablet</b>) öffnen und siebenmal auf <b>Build-Nummer</b> tippen. Damit erscheinen die Entwickleroptionen. Bei Samsung steht die Nummer unter <b>Softwareinformationen</b>.</li>
+          <li><b>Einstellungen → System → Entwickleroptionen</b> öffnen und <b>Apps von nicht bestätigten Entwicklern zulassen</b> einschalten.</li>
+          <li>Den Hinweisen folgen. Android fragt, ob dich jemand dazu drängt, und startet das Gerät neu.</li>
+          <li>Nach einem Tag dieselbe Stelle wieder öffnen und mit Fingerabdruck, Gesicht oder PIN bestätigen. Wähle <b>unbegrenzt</b>, damit auch spätere Updates klappen.</li>
+          <li>MB Lager installieren oder aktualisieren und bei der Warnung <b>Trotzdem installieren</b> antippen.</li>
+        </ol>
+        <p>Die Freigabe gilt für alle Apps nicht registrierter Entwickler. Installiere deshalb nur, was du kennst, und nie, weil dich jemand am Telefon dazu auffordert. Die Entwickleroptionen kannst du danach wieder ausschalten, die Freigabe bleibt.</p>
+        <p>Die Namen der Menüs weichen je nach Hersteller etwas ab. Googles Anleitung: <a href="https://support.google.com/android/answer/17588095?hl=de">Apps von nicht bestätigten Entwicklern</a>. Stand: Dezember 2026.</p></details>
+    </div>
   </div>
 </section>
 
