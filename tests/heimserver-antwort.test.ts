@@ -31,10 +31,12 @@ test("Heimserver: Dateitypen, gepackte Antwort und sparsames Speichern", async (
   writeFileSync(join(data, "einstellungen.json"), JSON.stringify({ syncKey: "TEST", hostname: "localhost", httpPort: 18091, httpsPort: PORT }));
   const proc = spawn(process.execPath, ["heimserver/heimserver.mjs"], { env: { ...process.env, MB_DATEN: data, MB_APP: app } });
   try {
-    await new Promise<void>((ok, fail) => {
-      proc.stdout.on("data", (d) => String(d).includes("läuft") && ok());
-      proc.once("exit", () => fail(new Error("Heimserver beendet")));
-    });
+    const reachable = () =>
+      new Promise<boolean>((ok) => get({ ...base, path: "/handbuch.pdf" }, (res) => ok(Boolean(res.resume()))).on("error", () => ok(false)));
+    for (let i = 0; !(await reachable()); i++) {
+      assert.ok(i < 100 && proc.exitCode === null, "Heimserver startet nicht");
+      await new Promise((r) => setTimeout(r, 100));
+    }
     const headers = async (path: string) => {
       const res = await new Promise<IncomingMessage>((ok, fail) => get({ ...base, path }, ok).on("error", fail));
       res.resume();
