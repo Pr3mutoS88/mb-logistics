@@ -1,21 +1,13 @@
 {
- "versionCode": 10100,
- "versionName": "1.1.0",
- "size": 226895,
- "sha256": "9f221a62c3d56059f4dce652ea0fce9ec5a518c40735e5d801f88aafe698766a",
+ "versionCode": 10200,
+ "versionName": "1.2.0",
+ "size": 243279,
+ "sha256": "cbe6813898a498da79e267d049e701cf2af9fd21b723961e4d85ed047751fd5e",
  "notes": [
-  "Die App heißt jetzt „MB Lager“ und ist für Smartphones und Tablets eingerichtet",
-  "Updates direkt aus der App: Hinweis auf neue Versionen, Installieren unter Verwaltung",
-  "Vor jedem Update werden die Daten automatisch gesichert",
-  "Beschädigte oder leere Datenbankdateien werden erkannt und nie mehr durch ein leeres Lager ersetzt",
-  "Daten aus einer neueren App-Version werden nicht mehr überschrieben",
-  "Ein eingetippter Barcode wird beim Speichern des Artikels übernommen, auch ohne „Hinzufügen“",
-  "Scannen: Fällt die Erkennung des Geräts aus, übernimmt die eingebaute Erkennung der App",
-  "Scannen: Die Knöpfe unter dem Ergebnis reagieren auch, solange der Barcode im Bild ist",
-  "Gleiche Warnungen wie auf PC und iPhone: niedriger Bestand schon beim Erreichen des Mindestbestands, MHD-Warnung ab 30 Tagen (bisher 7, einstellbar unter Verwaltung)",
-  "Bestand aufgeräumt: Suche im Mittelpunkt, komplette Liste und Filter lassen sich ein- und ausblenden",
-  "Mengen ab 1.000 werden in Inventur, Entnahme und Mindestbestand richtig übernommen (bisher wurde 1.500 als 1,5 gelesen)",
-  "UPC-Barcodes werden mit und ohne führende Null erkannt",
-  "Erinnerung, wenn seit 30 Tagen keine Sicherung außerhalb der App gespeichert wurde"
+  "Abgleich mit dem eigenen Heimserver im WLAN: PC, iPhone, iPad und Android-Geräte teilen sich ein Lager (Verwaltung → Heimserver)",
+  "Offline weiterarbeiten: Der nächste Abgleich holt alles nach, Buchungen werden nie überschrieben",
+  "Hinweis mit „Jetzt zählen“, wenn zwei Geräte ohne Verbindung dieselbe Ware entnommen haben",
+  "Der Verlauf zeigt, wer gebucht hat",
+  "Ohne Heimserver bleibt alles wie bisher"
  ]
 }
