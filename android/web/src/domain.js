@@ -62,7 +62,7 @@ export function parseQty(v) {
   const text = String(v ?? '').trim().replace(/\s/g, '');
   // „1.500“ ist 1500, genau wie die App selbst es anzeigt
   const grouped = /^-?[1-9]\d{0,2}(\.\d{3})+(,\d+)?$/.test(text);
-  const s = (grouped ? text.replaceAll('.', '') : text).replace(',', '.');
+  const s = (grouped ? text.replace(/\./g, '') : text).replace(',', '.');
   if (!/^-?\d*(\.\d+)?$/.test(s) || s === '' || s === '-' || s === '.') return NaN;
   return Number(s);
 }

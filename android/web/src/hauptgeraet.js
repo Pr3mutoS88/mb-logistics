@@ -53,7 +53,7 @@ export function newKey(random = crypto.getRandomValues(new Uint8Array(16))) {
 }
 
 export const isConnectCode = (text) => String(text).startsWith(`${CODE}*`);
-export const connectCode = ({ host, port, key, fingerprint }) => [CODE, host, port, key, fingerprint.replaceAll(' ', '')].join('*');
+export const connectCode = ({ host, port, key, fingerprint }) => [CODE, host, port, key, fingerprint.replace(/ /g, '')].join('*');
 
 export function parseConnectCode(text) {
   const m = String(text || '').trim().match(/^MBLAGER1\*(\d{1,3}(?:\.\d{1,3}){3})\*(\d{4,5})\*([A-Z0-9-]{12,40})\*([0-9A-F]{64})$/);
