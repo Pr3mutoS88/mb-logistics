@@ -44,6 +44,12 @@ const MAX_DETECT_ERRORS = 3;
 const DETECT_TIMEOUT_MS = 2000;
 /** Ab so vielen Bildern ohne Treffer der Geräte-Erkennung sucht ZXing in jedem dritten Bild mit. */
 const HELP_AFTER_EMPTY = 12;
+/**
+ * ZXing übersieht manche QR-Codes in einer bestimmten Größe, bei ruhig gehaltenem Gerät also in jedem Bild.
+ * Nach einigen Bildern ohne Treffer wird deshalb jedes zweite Bild verkleinert gelesen. Nach einem Treffer bleibt die Größe.
+ */
+const RESIZE_AFTER_MISSES = 4;
+const SIZES = [1, 0.72, 1, 0.55, 1, 0.8, 1, 0.65];
 
 const withTimeout = (promise, ms) => new Promise((resolve, reject) => {
   const t = setTimeout(() => reject(new Error('Zeitüberschreitung')), ms);
@@ -85,6 +91,8 @@ export async function startScanner(video, onCode, onEngine) {
   let lastCode = '';
   let detectErrors = 0;
   let emptyFrames = 0;
+  let misses = 0;
+  let size = 0;
   const seen = new Map(); // Code → { at, count, reported }
 
   /** `needed`: so oft muss der Code hintereinander gelesen werden (ZXing: 2, weniger Fehlerkennungen). */
@@ -108,12 +116,13 @@ export async function startScanner(video, onCode, onEngine) {
     // Mittleren Bildbereich auswerten (schneller, und dort zielt man hin)
     const vw = video.videoWidth, vh = video.videoHeight;
     const cw = Math.round(vw * 0.8), ch = Math.round(vh * 0.6);
-    const scale = Math.min(1, 960 / cw);
+    const scale = Math.min(1, 960 / cw) * SIZES[size];
     canvas.width = Math.round(cw * scale);
     canvas.height = Math.round(ch * scale);
     ctx.drawImage(video, (vw - cw) / 2, (vh - ch) / 2, cw, ch, 0, 0, canvas.width, canvas.height);
     const code = decodeImageData(reader, ctx.getImageData(0, 0, canvas.width, canvas.height));
     if (code) report(code, 2);
+    else if (++misses >= RESIZE_AFTER_MISSES) size = (size + 1) % SIZES.length;
   };
 
   const readWithDetector = async () => {

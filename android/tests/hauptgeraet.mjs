@@ -69,7 +69,8 @@ async function geraet(name, viewport = { width: 390, height: 800 }) {
     navigator.mediaDevices.getUserMedia = async () => canvas.captureStream(10);
     window.__kamera = async (src) => {
       const img = new Image(); img.src = src; await img.decode();
-      const malen = () => { const c = canvas.getContext('2d'); c.fillStyle = '#444'; c.fillRect(0, 0, 1280, 720); c.drawImage(img, 440, 160, 400, 400); };
+      let n = 0; // wie von Hand gehalten: der Abstand schwankt etwas
+      const malen = () => { const c = canvas.getContext('2d'); c.fillStyle = '#444'; c.fillRect(0, 0, 1280, 720); const g = 340 + (n++ * 17) % 80; c.drawImage(img, 640 - g / 2, 360 - g / 2, g, g); };
       malen(); clearInterval(window.__malen); window.__malen = setInterval(malen, 100);
     };
   }, { nr: g.nr });
