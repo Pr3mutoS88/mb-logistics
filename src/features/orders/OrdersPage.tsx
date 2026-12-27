@@ -1,60 +1,96 @@
-import { Suspense, useState } from "react";
+import { Suspense, useState, type FormEvent } from "react";
 import { readText, writeText } from "../../state/storage";
-import { Archive, Download, X, ShoppingCart, FileText, Check, PackageCheck } from "lucide-react";
+import {
+  Archive,
+  Download,
+  X,
+  ShoppingCart,
+  FileText,
+  Check,
+  PackageCheck,
+  Plus,
+  Trash2,
+} from "lucide-react";
 import { ItemIllustration } from "../../components/ItemIllustration";
-import { formatQuantity, roundQuantity } from "../../quantity";
+import { formatQuantity, parseQuantity, roundQuantity } from "../../quantity";
 import { localDateStamp } from "../../dateUtils";
 import { downloadBlob } from "../../download";
-import { useInventory } from "../../state/InventoryContext";
+import { uid, useInventory } from "../../state/InventoryContext";
+import { addShoppingEntry, isFreeEntry, refreshFromNeeds } from "../../state/shoppingList";
 import { QuantityInput } from "../../ui/QuantityInput";
 import { lazyNamed } from "../../lazy";
 
-const ReceivingDialog = lazyNamed<{ onClose: () => void }>(() => import("../receiving/ReceivingDialog"), "ReceivingDialog");
+const ReceivingDialog = lazyNamed<{ onClose: () => void }>(
+  () => import("../receiving/ReceivingDialog"),
+  "ReceivingDialog",
+);
 
 const NEEDS_OPEN_KEY = "mb-logistics-needs-open";
 
 export function OrdersPage() {
-  const { items, purchaseItems, lowStock, setNotice, stock, shoppingList, updateShoppingList, canWrite } = useInventory();
+  const { items, purchaseItems, lowStock, setNotice, stock, shoppingList, updateShoppingList, canWrite } =
+    useInventory();
   const lowIds = new Set(lowStock.map((i) => i.id));
   const [receivingOpen, setReceivingOpen] = useState(false);
   const [needsOpen, setNeedsOpen] = useState(() => readText(NEEDS_OPEN_KEY) === "1");
   const { totalFor } = stock;
+  const [newName, setNewName] = useState("");
+  const [newQuantity, setNewQuantity] = useState("");
+  const itemById = new Map(items.map((i) => [i.id, i]));
+  // Einträge, deren Artikel gelöscht wurde, werden nicht angezeigt.
+  const entries = shoppingList.filter((row) => isFreeEntry(row) || itemById.has(row.itemId));
+  const doneFree = entries.filter((row) => row.checked && isFreeEntry(row));
   async function createShoppingList() {
+    const needs = purchaseItems.map((item) => ({
+      itemId: item.id,
+      quantity: roundQuantity(Math.max(0, item.targetStock - totalFor(item.id))),
+    }));
     let count = 0;
     await updateShoppingList((rows) => {
-      const current = new Map(rows.map((row) => [row.itemId, row]));
-      const next = purchaseItems
-        .map((item) => {
-          const quantity = roundQuantity(Math.max(0, item.targetStock - totalFor(item.id)));
-          const old = current.get(item.id);
-          // Unveränderte Zeilen bleiben unverändert (wichtig für den Abgleich mit anderen Geräten).
-          return old && old.quantity === quantity
-            ? old
-            : { id: item.id, itemId: item.id, quantity, checked: old?.checked || false };
-        })
-        .filter((row) => row.quantity > 0);
+      const next = refreshFromNeeds(rows, needs);
       count = next.length;
       return next;
     });
-    setNotice(`Kaufliste aus den Kaufmengen erstellt: ${count} Artikel.`);
+    setNotice(`Kaufliste aktualisiert: ${count} ${count === 1 ? "Eintrag" : "Einträge"}.`);
+  }
+  async function addEntry(event: FormEvent) {
+    event.preventDefault();
+    const name = newName.trim();
+    if (!name) return;
+    const quantity = newQuantity.trim() ? parseQuantity(newQuantity) : undefined;
+    if (quantity !== undefined && !(quantity > 0))
+      return setNotice("Bitte eine Menge größer 0 eingeben, z. B. 2 oder 0,5.");
+    // Die Kennung einmal erzeugen: updateShoppingList wendet die Änderung auf Anzeige und Datenbank an.
+    const id = uid();
+    await updateShoppingList((rows) => addShoppingEntry(rows, { name, quantity }, items, () => id));
+    setNewName("");
+    setNewQuantity("");
+    setNotice(`„${name}“ steht auf der Kaufliste.`);
   }
   function updateShoppingListItem(itemId: string, patch: Partial<{ quantity: number; checked: boolean }>) {
-    void updateShoppingList((rows) => rows.map((row) => (row.itemId === itemId ? { ...row, ...patch } : row)));
+    void updateShoppingList((rows) =>
+      rows.map((row) => (row.itemId === itemId ? { ...row, ...patch } : row)),
+    );
   }
   function removeShoppingListItem(itemId: string) {
     void updateShoppingList((rows) => rows.filter((row) => row.itemId !== itemId));
   }
   function setAllChecked(checked: boolean) {
-    void updateShoppingList((rows) => rows.map((row) => (row.checked === checked ? row : { ...row, checked })));
+    void updateShoppingList((rows) =>
+      rows.map((row) => (row.checked === checked ? row : { ...row, checked })),
+    );
   }
   function exportShoppingList(format: "txt" | "csv") {
-    const rows = shoppingList
-      .map((row) => ({
-        item: items.find((i) => i.id === row.itemId),
+    const rows = entries.map((row) => {
+      const item = itemById.get(row.itemId);
+      return {
+        name: item?.name || row.name || "",
+        category: item?.category || "",
+        unit: item?.unit || "",
         quantity: row.quantity,
         checked: row.checked,
-      }))
-      .filter((row) => row.item);
+      };
+    });
     const stamp = new Date().toLocaleDateString("de-DE");
     const csvCell = (value: string) => {
       const safe = /^[\t\r\n ]*[=+\-@]/.test(value) ? `'${value}` : value;
@@ -68,19 +104,13 @@ export function OrdersPage() {
             "",
             ...rows.map(
               (r) =>
-                `${r.checked ? "[x]" : "[ ]"} ${formatQuantity(r.quantity)} ${r.item!.unit} × ${r.item!.name}${r.item!.category ? ` (${r.item!.category})` : ""}`,
+                `${r.checked ? "[x]" : "[ ]"} ${formatQuantity(r.quantity)}${r.unit ? ` ${r.unit}` : ""} × ${r.name}${r.category ? ` (${r.category})` : ""}`,
             ),
           ].join("\n")
         : [
             "Erledigt;Artikel;Kategorie;Menge;Einheit",
             ...rows.map((r) =>
-              [
-                r.checked ? "Ja" : "Nein",
-                r.item!.name,
-                r.item!.category || "Ohne Kategorie",
-                String(r.quantity),
-                r.item!.unit,
-              ]
+              [r.checked ? "Ja" : "Nein", r.name, r.category || "Ohne Kategorie", String(r.quantity), r.unit]
                 .map((v) => csvCell(String(v)))
                 .join(";"),
             ),
@@ -98,7 +128,7 @@ export function OrdersPage() {
           <div>
             <h2>Kaufliste</h2>
             <p>
-              {shoppingList.filter((x) => x.checked).length} von {shoppingList.length} erledigt
+              {entries.filter((x) => x.checked).length} von {entries.length} erledigt
             </p>
           </div>
           <ShoppingCart size={21} />
@@ -108,21 +138,50 @@ export function OrdersPage() {
             <ShoppingCart size={17} /> Kaufliste erstellen / aktualisieren
           </button>
           <span>
-            Übernimmt die Mengen aus dem Nachkaufbedarf ({purchaseItems.length} Artikel). Abhakstatus bleibt erhalten.
+            Übernimmt die Mengen aus dem Nachkaufbedarf ({purchaseItems.length} Artikel). Abhakstatus und von
+            Hand hinzugefügte Einträge bleiben erhalten.
           </span>
         </div>
-        {shoppingList.length > 0 && (
+        <form className="shopping-add" onSubmit={(e) => void addEntry(e)}>
+          <input
+            list="shopping-items"
+            value={newName}
+            onChange={(e) => setNewName(e.target.value)}
+            placeholder="Artikel oder freier Text"
+            aria-label="Eintrag hinzufügen"
+            maxLength={200}
+            autoComplete="off"
+          />
+          <datalist id="shopping-items">
+            {items.map((i) => (
+              <option key={i.id} value={i.name} />
+            ))}
+          </datalist>
+          <input
+            className="shopping-add-quantity"
+            value={newQuantity}
+            onChange={(e) => setNewQuantity(e.target.value)}
+            placeholder="Menge"
+            aria-label="Menge des neuen Eintrags"
+            inputMode="decimal"
+            autoComplete="off"
+          />
+          <button className="secondary" type="submit" disabled={!newName.trim()}>
+            <Plus size={16} /> Hinzufügen
+          </button>
+        </form>
+        {entries.length > 0 && (
           <div className="shopping-progress">
             <i
               style={{
-                width: `${Math.round((shoppingList.filter((x) => x.checked).length / shoppingList.length) * 100)}%`,
+                width: `${Math.round((entries.filter((x) => x.checked).length / entries.length) * 100)}%`,
               }}
             />
           </div>
         )}
-        {shoppingList.map((row) => {
-          const item = items.find((i) => i.id === row.itemId);
-          if (!item) return null;
+        {entries.map((row) => {
+          const item = itemById.get(row.itemId);
+          const name = item?.name || row.name || "";
           return (
             <article className={`shopping-row ${row.checked ? "shopping-done" : ""}`} key={row.itemId}>
               <label className="shopping-check">
@@ -131,19 +190,19 @@ export function OrdersPage() {
                   checked={row.checked}
                   onChange={(e) => updateShoppingListItem(row.itemId, { checked: e.target.checked })}
                 />
-                <ItemIllustration item={item} />
+                {item && <ItemIllustration item={item} />}
                 <span>
-                  <strong>{item.name}</strong>
-                  <small>{item.category || "Ohne Kategorie"}</small>
+                  <strong>{name}</strong>
+                  <small>{item ? item.category || "Ohne Kategorie" : "Freier Eintrag"}</small>
                 </span>
               </label>
               <div className="shopping-quantity">
                 <QuantityInput
-                  aria-label={`Menge ${item.name}`}
+                  aria-label={`Menge ${name}`}
                   value={row.quantity}
                   onChange={(quantity) => updateShoppingListItem(row.itemId, { quantity })}
                 />
-                <small>{item.unit}</small>
+                {item && <small>{item.unit}</small>}
               </div>
               <button
                 className="secondary iconbutton"
@@ -155,10 +214,12 @@ export function OrdersPage() {
             </article>
           );
         })}
-        {!shoppingList.length && (
-          <p className="empty">Noch keine Kaufliste. Erstelle sie mit dem Knopf oben aus dem Nachkaufbedarf.</p>
+        {!entries.length && (
+          <p className="empty">
+            Noch keine Kaufliste. Erstelle sie oben aus dem Nachkaufbedarf oder füge Einträge von Hand hinzu.
+          </p>
         )}
-        {shoppingList.some((x) => x.checked) && (
+        {entries.some((x) => x.checked && !isFreeEntry(x)) && (
           <div className="shopping-actions shopping-receive">
             <button className="primary" disabled={!canWrite} onClick={() => setReceivingOpen(true)}>
               <PackageCheck size={17} /> Einkauf einlagern
@@ -171,37 +232,34 @@ export function OrdersPage() {
           </div>
         )}
         {receivingOpen && (
-        <Suspense fallback={null}>
-          <ReceivingDialog onClose={() => setReceivingOpen(false)} />
-        </Suspense>
-      )}
+          <Suspense fallback={null}>
+            <ReceivingDialog onClose={() => setReceivingOpen(false)} />
+          </Suspense>
+        )}
+        {doneFree.length > 0 && (
+          <div className="shopping-actions">
+            <button
+              className="secondary"
+              onClick={() => {
+                const done = new Set(doneFree.map((row) => row.id));
+                void updateShoppingList((rows) => rows.filter((row) => !done.has(row.id)));
+              }}
+            >
+              <Trash2 size={16} /> Abgehakte freie Einträge entfernen ({doneFree.length})
+            </button>
+          </div>
+        )}
         <div className="shopping-actions">
-          <button
-            className="secondary"
-            disabled={!shoppingList.length}
-            onClick={() => exportShoppingList("txt")}
-          >
+          <button className="secondary" disabled={!entries.length} onClick={() => exportShoppingList("txt")}>
             <FileText size={16} /> Als Text exportieren
           </button>
-          <button
-            className="secondary"
-            disabled={!shoppingList.length}
-            onClick={() => exportShoppingList("csv")}
-          >
+          <button className="secondary" disabled={!entries.length} onClick={() => exportShoppingList("csv")}>
             <Download size={16} /> Als Tabelle (CSV) exportieren
           </button>
-          <button
-            className="secondary"
-            disabled={!shoppingList.length}
-            onClick={() => setAllChecked(true)}
-          >
+          <button className="secondary" disabled={!entries.length} onClick={() => setAllChecked(true)}>
             <Check size={16} /> Alle abhaken
           </button>
-          <button
-            className="secondary"
-            disabled={!shoppingList.length}
-            onClick={() => setAllChecked(false)}
-          >
+          <button className="secondary" disabled={!entries.length} onClick={() => setAllChecked(false)}>
             Alle zurücksetzen
           </button>
         </div>
@@ -230,30 +288,30 @@ export function OrdersPage() {
               {purchaseItems.filter((i) => lowIds.has(i.id)).length} am oder unter Mindestbestand
             </small>
           </summary>
-        {purchaseItems.map((i) => (
-          <article className="order" key={i.id}>
-            <div className="order-product">
-              <ItemIllustration item={i} />
-              <div>
-                <strong>{i.name}</strong>
-                <span>
-                  {i.sku} · Bestand {formatQuantity(totalFor(i.id))} {i.unit}
-                </span>
-                <small>
-                  {i.category || "Ohne Kategorie"}
-                  {lowIds.has(i.id) && <em className="below-minimum"> · Mindestbestand erreicht</em>}
-                </small>
+          {purchaseItems.map((i) => (
+            <article className="order" key={i.id}>
+              <div className="order-product">
+                <ItemIllustration item={i} />
+                <div>
+                  <strong>{i.name}</strong>
+                  <span>
+                    {i.sku} · Bestand {formatQuantity(totalFor(i.id))} {i.unit}
+                  </span>
+                  <small>
+                    {i.category || "Ohne Kategorie"}
+                    {lowIds.has(i.id) && <em className="below-minimum"> · Mindestbestand erreicht</em>}
+                  </small>
+                </div>
               </div>
-            </div>
-            <div className="orderqty">
-              <small>Zu kaufen</small>
-              <b>
-                {formatQuantity(Math.max(0, roundQuantity(i.targetStock - totalFor(i.id))))} {i.unit}
-              </b>
-            </div>
-          </article>
-        ))}
-        {!purchaseItems.length && <p className="empty">Aktuell muss nichts gekauft werden.</p>}
+              <div className="orderqty">
+                <small>Zu kaufen</small>
+                <b>
+                  {formatQuantity(Math.max(0, roundQuantity(i.targetStock - totalFor(i.id))))} {i.unit}
+                </b>
+              </div>
+            </article>
+          ))}
+          {!purchaseItems.length && <p className="empty">Aktuell muss nichts gekauft werden.</p>}
         </details>
       </section>
     </>

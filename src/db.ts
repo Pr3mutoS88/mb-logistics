@@ -1,4 +1,5 @@
 import Dexie, { type Table } from "dexie";
+import type { ReceiptAlias } from "./domain/receipt";
 
 export type Item = {
   id: string;
@@ -6,6 +7,8 @@ export type Item = {
   name: string;
   unit: string;
   barcode: string;
+  /** Weitere Barcodes desselben Artikels, z. B. andere Marke oder Packungsgröße. */
+  barcodes?: string[];
   minimumStock: number;
   targetStock: number;
   notes: string;
@@ -54,12 +57,18 @@ export type InventoryCheck = {
   differences: number;
   differenceUnits: number;
 };
-/** Eintrag der gemeinsamen Kaufliste (je Artikel höchstens einer; id = Artikel-ID). */
+/**
+ * Eintrag der gemeinsamen Kaufliste (je Artikel höchstens einer; id = Artikel-ID).
+ * Freie Einträge ohne Artikel haben eine itemId mit dem Präfix „frei:“ und ihren Text in name.
+ */
 export type ShoppingEntry = {
   id: string;
   itemId: string;
   quantity: number;
   checked: boolean;
+  name?: string;
+  /** Von Hand hinzugefügt: bleibt beim Aktualisieren aus dem Nachkaufbedarf stehen. */
+  manual?: boolean;
   updatedAt?: string;
   updatedBy?: string;
 };
@@ -76,6 +85,8 @@ export type Dataset = {
   movements: Movement[];
   categories?: string[];
   inventoryChecks?: InventoryCheck[];
+  shoppingList?: ShoppingEntry[];
+  receiptAliases?: ReceiptAlias[];
 };
 
 class InventoryDB extends Dexie {

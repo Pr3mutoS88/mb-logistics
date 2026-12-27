@@ -15,6 +15,8 @@ export function SyncPage() {
     movements,
     categories,
     inventoryChecks,
+    shoppingList,
+    receiptAliases,
     meta,
     writerSessionId,
     canWrite,
@@ -70,7 +72,7 @@ export function SyncPage() {
         `Diese Datei kann nicht geladen werden: ${e instanceof Error ? e.message : "unbekanntes Format"}`,
       );
     }
-    const result = mergeBackup({ items, locations, movements, categories, inventoryChecks }, pending);
+    const result = mergeBackup({ items, locations, movements, categories, inventoryChecks, shoppingList, receiptAliases }, pending);
     const ok = await withWriteTransaction(async () => {
       await db.items.bulkPut(result.items);
       await db.locations.bulkPut(result.locations);
@@ -78,6 +80,8 @@ export function SyncPage() {
       await db.movements.bulkPut(result.movements.filter((m) => !existing.has(m.id)));
       await db.meta.put({ key: "categories", value: JSON.stringify(result.categories) });
       await db.meta.put({ key: "inventoryChecks", value: JSON.stringify(result.inventoryChecks) });
+      await db.meta.put({ key: "shoppingList", value: JSON.stringify(result.shoppingList) });
+      await db.meta.put({ key: "receiptAliases", value: JSON.stringify(result.receiptAliases) });
       if (!hasLocalData) await db.meta.put({ key: "inventoryId", value: pending.inventoryId });
     });
     if (!ok) return;
@@ -128,6 +132,8 @@ export function SyncPage() {
             key: "inventoryChecks",
             value: JSON.stringify(Array.isArray(s.inventoryChecks) ? s.inventoryChecks : []),
           },
+          { key: "shoppingList", value: JSON.stringify(s.shoppingList || []) },
+          { key: "receiptAliases", value: JSON.stringify(s.receiptAliases || []) },
           { key: "inventoryId", value: s.inventoryId },
           { key: "writer", value: person.trim() },
         ]);
@@ -228,6 +234,10 @@ export function SyncPage() {
         <strong>Neues iPhone oder iPad:</strong> In Safari die Einrichtungsseite des Heimservers öffnen (
         <code>http://&lt;PC-Name&gt;.local:8080</code>) und den Schritten folgen. Danach startet die App vom
         Home-Bildschirm und funktioniert offline.
+      </p>
+      <p className="mobile-help">
+        <strong>Weiterer Linux-PC mit demselben Lager:</strong> Wie du ihn verbindest, steht im Handbuch in
+        Kapitel 13.1.
       </p>
       {!ready && (
         <button className="primary fullbutton" onClick={createNewInventory}>

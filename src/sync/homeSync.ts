@@ -213,6 +213,27 @@ export function computeChanges(local: LocalState, synced: Map<string, string>): 
   return changes;
 }
 
+/**
+ * Anzahl der Änderungen, die noch nicht beim Heimserver sind. Buchungen und Inventuren werden nie geändert,
+ * deshalb genügt bei ihnen ein Blick auf die Kennung (schnell auch bei vielen tausend Buchungen).
+ */
+export function countPending(local: LocalState, synced: Map<string, string>): number {
+  const editable: LocalState = { ...local };
+  let added = 0;
+  for (const t of IMMUTABLE_TABLES as Set<SyncTable>) {
+    for (const id of local[t].keys()) if (!synced.has(stateKey(t, id))) added++;
+    editable[t] = new Map();
+  }
+  return added + computeChanges(editable, synced).length;
+}
+
+export async function readPending(): Promise<number> {
+  const [local, rows] = await db.transaction("r", [db.items, db.locations, db.movements, db.meta, db.syncState], () =>
+    Promise.all([readLocal(), db.syncState.toArray()]),
+  );
+  return countPending(local, new Map(rows.map((r) => [r.key, r.hash])));
+}
+
 // ---------- Abgleich ----------
 
 export type SyncResult =

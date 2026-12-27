@@ -81,6 +81,20 @@ grep -q "MB Logistics" <<<"$(curl -fsS --cacert "$HS/daten/zertifikate/mb-logist
 grep -q "Sync-Schlüssel" <<<"$(mb-logistics-heimserver --info)" || nein "--info"
 ok "Lagerdaten, Zertifikate und Sync-Schlüssel unverändert"
 
+# ---------------------------------------------------------------- Weiterer PC: Zertifikat des Heimservers bestätigen
+CA_DATEI=/usr/local/share/ca-certificates/mb-logistics-heimserver.crt
+if echo n | sudo bash "$T/setup.sh" verbinden=localhost >"$T/verbinden.log" 2>&1; then nein "ohne Bestätigung verbunden"; fi
+[ ! -e "$CA_DATEI" ] || nein "Zertifikat trotz Ablehnung installiert"
+if curl -fsS https://localhost:8443/ >/dev/null 2>&1; then nein "Zertifikat galt schon vorher"; fi
+echo j | sudo bash "$T/setup.sh" verbinden=localhost >"$T/verbinden.log" 2>&1 || { cat "$T/verbinden.log"; nein "verbinden fehlgeschlagen"; }
+curl -fsS https://localhost:8443/ >/dev/null || nein "Heimserver wird nach dem Verbinden nicht vertraut"
+SYNC="$(node -p 'JSON.parse(require("fs").readFileSync(process.argv[1])).syncKey' "$HS/daten/einstellungen.json")"
+grep -qi "access-control-allow-origin: tauri://localhost" <<<"$(curl -fsS -D - -o /dev/null -H "Origin: tauri://localhost" -H "X-Sync-Key: $SYNC" https://localhost:8443/api/status)" ||
+  nein "Desktop-App eines anderen PCs darf nicht zugreifen"
+sudo rm "$CA_DATEI"; sudo update-ca-certificates --fresh >/dev/null
+[ "$(summe)" = "$VORHER" ] || nein "Lagerdaten durch das Verbinden verändert"
+ok "weiterer PC kann sich mit dem Heimserver verbinden"
+
 # ---------------------------------------------------------------- Update über apt
 ALT_PID="$(kennung)"
 quelle "$NEU"

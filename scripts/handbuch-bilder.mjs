@@ -222,6 +222,10 @@ const top = (page) => page.evaluate(() => window.scrollTo(0, 0));
   await shot("kaufen", async (f) => {
     await p.getByRole("button", { name: /Kaufliste erstellen/ }).click();
     await g.vis.locator(".shopping-row").first().waitFor();
+    await g.vis.getByLabel("Eintrag hinzufügen").fill("Geschenkpapier");
+    await g.vis.getByLabel("Menge des neuen Eintrags").fill("2");
+    await g.vis.getByRole("button", { name: "Hinzufügen" }).click();
+    await g.vis.locator(".shopping-row", { hasText: "Geschenkpapier" }).waitFor();
     for (const k of [0, 2]) await g.vis.locator(".shopping-row input[type=checkbox]").nth(k).check();
     await part(p, g.vis.locator(".panel").first(), f, 800);
   });
