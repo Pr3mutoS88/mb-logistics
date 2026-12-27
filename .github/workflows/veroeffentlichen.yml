@@ -208,6 +208,37 @@ jobs:
           export PATH="$ANDROID_HOME/platform-tools:$PATH" ANDROID_SDK=/usr/lib/android-sdk
           bash tests/update-probe.sh || { adb logcat -d -t 400 | grep -iE "mblogistics|PackageInstaller|AndroidRuntime|chromium" | tail -60; exit 1; }
 
+  # Testzweige: mit dem echten Schlüssel signieren und mit dem Zertifikat der veröffentlichten App vergleichen.
+  # Die signierte Datei wird verworfen, nicht hochgeladen.
+  tablet-signatur-probe:
+    needs: [plan, tablet-bauen]
+    if: ${{ needs.plan.outputs.live != 'true' && github.event_name != 'pull_request' }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    env:
+      ANDROID_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+      ANDROID_KEYSTORE_PASSWORT: ${{ secrets.ANDROID_KEYSTORE_PASSWORT }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: tablet-unsigniert
+          path: tablet
+      - run: sudo apt-get update && sudo apt-get install -y apksigner aapt
+      - name: Signatur prüfen
+        run: |
+          if [ -z "$ANDROID_KEYSTORE" ] || [ -z "$ANDROID_KEYSTORE_PASSWORT" ]; then echo "::notice::Secrets für die Android-Signatur fehlen, nichts geprüft."; exit 0; fi
+          export KEYSTORE_DIR="$RUNNER_TEMP/keystore"
+          mkdir -m 700 "$KEYSTORE_DIR"
+          trap 'rm -rf "$KEYSTORE_DIR" probe.apk' EXIT
+          printf '%s' "$ANDROID_KEYSTORE" | base64 -di >"$KEYSTORE_DIR/mb-lager-tablet.jks"
+          printf '%s\n' "$ANDROID_KEYSTORE_PASSWORT" >"$KEYSTORE_DIR/passwort.txt"
+          VEROEFFENTLICHEN=ja bash android/scripts/signieren.sh tablet/aligned.apk probe.apk
+          echo "Der Schlüssel passt zur veröffentlichten App."
+
   tablet-signieren:
     needs: [plan, tablet-bauen, tablet-update, downloads]
     # auch wenn sich an den Linux-Paketen nichts geändert hat
