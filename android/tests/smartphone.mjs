@@ -35,6 +35,8 @@ const nav = (t) => page.locator('.nav-btn', { hasText: t }).click();
 const zurueck = () => page.evaluate(() => { window.mblBack(); });
 await pruefen('Übersicht');
 await nav('Bestand'); await pruefen('Bestand');
+await page.getByRole('button', { name: 'Filter' }).click(); await pruefen('Bestand-Filter');
+await page.getByRole('button', { name: 'Filter' }).click(); await page.getByRole('button', { name: /Komplette Liste/ }).click(); await pruefen('Bestand-Liste');
 await page.locator('.item-card').first().click(); await pruefen('Artikel');
 for (const art of ['Zugang', 'Entnahme', 'Umlagern', 'Inventur']) {
   await page.locator('.dialog').first().getByRole('button', { name: art }).first().click();

@@ -25,6 +25,7 @@ await page.addInitScript((json) => localStorage.setItem("mb-lager-tablet-db", js
 await page.goto(pathToFileURL(join(ROOT, "android/dist/www/index.html")).href);
 await page.locator(".tiles").waitFor();
 await page.locator(".nav-btn", { hasText: "Bestand" }).click();
+await page.getByRole("button", { name: /Komplette Liste/ }).click();
 await page.locator(".item-card").first().waitFor();
 await page.screenshot({ path: join(ROOT, "docs/img/tablet.png") });
 await browser.close();

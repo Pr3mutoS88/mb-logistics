@@ -63,6 +63,7 @@ const step = async (name, fn) => {
 const shot = async (name) => { if (shots) await page.screenshot({ path: `${root}tests/shots/${name}.png` }); };
 const expectText = async (text) => page.getByText(text, { exact: false }).first().waitFor({ timeout: 4000 });
 const dialog = () => page.locator('.dialog').last();
+const suchen = async (name) => { await page.locator('.nav-btn', { hasText: 'Bestand' }).click(); await page.getByLabel('Artikel suchen').fill(name); };
 
 await page.goto(url);
 
@@ -95,10 +96,35 @@ await step('Zweiter Artikel ohne MHD', async () => {
   await d.locator('label:has-text("Einheit") input').fill('Flasche');
   await d.locator('label:has-text("Mindestbestand") input').fill('6');
   await d.getByRole('button', { name: 'Speichern' }).click();
-  await page.locator('.item-card', { hasText: 'Mineralwasser' }).waitFor();
+  await page.locator('.item-card', { hasText: 'Mineralwasser' }).waitFor(); // neuer Artikel erscheint sofort
+});
+
+await step('Bestand: aufgeräumt, Suche, komplette Liste und Filter', async () => {
+  const cards = page.locator('.item-card');
+  const anzahl = async (n) => { await page.waitForTimeout(150); if (await cards.count() !== n) throw new Error(`${await cards.count()} statt ${n} Artikel`); };
+  await page.getByLabel('Suche leeren').click();
+  await expectText('Suche einen Artikel');
+  await anzahl(0);
+  await shot('18-bestand-aufgeraeumt');
+  await suchen('tomaten');
+  await expectText('1 Artikel gefunden');
+  await anzahl(1);
+  await page.getByRole('button', { name: 'Komplette Liste anzeigen (2)' }).click();
+  await anzahl(2);
+  await page.getByRole('button', { name: 'Filter' }).click();
+  await page.getByRole('button', { name: 'Niedrig', exact: true }).click();
+  await page.getByRole('button', { name: 'Filter (1 aktiv)' }).waitFor();
+  await page.getByRole('button', { name: 'Mit Bestand', exact: true }).click();
+  await anzahl(0);
+  await page.getByRole('button', { name: 'Mit Bestand', exact: true }).click();
+  await anzahl(2);
+  await page.getByRole('button', { name: 'Komplette Liste ausblenden' }).click();
+  await anzahl(0);
+  await page.getByRole('button', { name: 'Filter' }).click();
 });
 
 await step('Zugang ohne MHD wird abgelehnt, mit MHD gebucht', async () => {
+  await suchen('Tomaten gehackt');
   await page.locator('.item-card', { hasText: 'Tomaten gehackt' }).click();
   await dialog().getByRole('button', { name: 'Zugang' }).click();
   const d = dialog();
@@ -148,6 +174,8 @@ await step('Übersicht: Kacheln und MHD-Liste', async () => {
   await expectText('Bald ablaufend');
   await page.locator('.tile', { hasText: 'Niedrige Bestände' }).locator('.tile-num', { hasText: '2' }).waitFor();
   await shot('06-uebersicht');
+  await page.locator('.tile', { hasText: 'MHD in' }).click(); // Kachel öffnet die passende Auswahl
+  await page.locator('.item-card', { hasText: 'Tomaten gehackt' }).waitFor();
 });
 
 await step('Kaufen: Nachkaufbedarf übernehmen, freien Eintrag, teilen', async () => {
@@ -216,7 +244,7 @@ await step('Verlauf und Storno', async () => {
 });
 
 await step('Inventur', async () => {
-  await page.locator('.nav-btn', { hasText: 'Bestand' }).click();
+  await suchen('Mineralwasser');
   await page.locator('.item-card', { hasText: 'Mineralwasser' }).click();
   await dialog().getByRole('button', { name: 'Inventur' }).click();
   const d = dialog();
@@ -242,7 +270,7 @@ await step('Verwaltung: Lagerplatz anlegen, Sicherung speichern', async () => {
 
 await step('Neu laden: Daten bleiben erhalten', async () => {
   await page.reload();
-  await page.locator('.nav-btn', { hasText: 'Bestand' }).click();
+  await suchen('Mineralwasser');
   await page.locator('.item-card', { hasText: 'Mineralwasser' }).locator('.item-qty', { hasText: '5' }).waitFor();
 });
 
@@ -270,7 +298,7 @@ await step('Leere Datenbankdatei → kein leeres Lager', async () => {
   await page.evaluate(() => localStorage.setItem('native-db', ''));
   await page.reload();
   await expectText('Stand davor wurde wiederhergestellt');
-  await page.locator('.nav-btn', { hasText: 'Bestand' }).click();
+  await suchen('Mineralwasser');
   await page.locator('.item-card', { hasText: 'Mineralwasser' }).waitFor();
 });
 

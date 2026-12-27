@@ -225,6 +225,9 @@ export function HelpView() {
         <h2>Artikel anlegen</h2>
         <p><strong>Bestand → + Artikel</strong> oder schneller: <strong>Scannen</strong>, unbekannten Barcode scannen, „Neuer Artikel“. Angaben: Name, Kategorie, Einheit, Mindestbestand (für den Nachkaufbedarf), Standard-Lagerplatz, MHD-Pflicht und beliebig viele Barcodes. Ein unbekannter Barcode kann auch einem vorhandenen Artikel zugeordnet werden (z. B. andere Packungsgröße).</p>
 
+        <h2>Artikel finden</h2>
+        <p>Unter <strong>Bestand</strong> Namen, Barcode, Kategorie oder Lagerplatz eintippen und den Treffer antippen. <strong>Komplette Liste anzeigen</strong> blendet alle Artikel ein und wieder aus. <strong>Filter</strong> grenzt nach Kategorie, Lagerplatz oder Zustand ein, zum Beispiel „Niedrig“ oder „MHD bald“; ein zweites Antippen hebt den Zustand wieder auf. Beim Start der App ist die Liste ausgeblendet.</p>
+
         <h2>Buchen</h2>
         <ul>
           <li><strong>Zugang</strong>: Menge, Lagerplatz, MHD (Pflicht, wenn beim Artikel eingestellt).</li>

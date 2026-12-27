@@ -21,7 +21,7 @@ export function StartView() {
 
   const reminder = backupReminder(db);
 
-  const toStock = (filter) => { setUi({ ...ui, stock: { ...(ui.stock || {}), filter } }); go('stock'); };
+  const toStock = (filter) => { setUi({ ...ui, stock: { filter, filtersOpen: true, fromTile: true } }); go('stock'); };
 
   if (!db.items.length) {
     return (

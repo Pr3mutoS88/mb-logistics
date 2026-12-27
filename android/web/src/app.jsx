@@ -56,6 +56,9 @@ function App() {
   const closeAll = () => setDialogs([]);
   const go = (v) => { setDialogs([]); setView(v); const m = document.querySelector('main'); if (m) m.scrollTop = 0; };
 
+  // Die Auswahl einer Übersichts-Kachel gilt nur für diesen Aufruf, sonst würde sie spätere Suchen einschränken
+  const goNav = (v) => { if (v === 'stock' && ui.stock?.fromTile) setUi({ ...ui, stock: {} }); go(v); };
+
   // Zurück-Taste von Android
   const stateRef = useRef();
   stateRef.current = { dialogs, view };
@@ -85,7 +88,7 @@ function App() {
         <nav class="nav">
           <div class="brand"><img src="logo.svg" alt="" /><span>MB Lager</span></div>
           {NAV.map((n) => (
-            <button key={n.id} class={`nav-btn ${view === n.id || (n.id === 'admin' && view === 'help') ? 'on' : ''}`} onClick={() => go(n.id)}>
+            <button key={n.id} class={`nav-btn ${view === n.id || (n.id === 'admin' && view === 'help') ? 'on' : ''}`} onClick={() => goNav(n.id)}>
               <Icon name={n.icon} size={24} />
               <span>{n.label}</span>
               {n.id === 'shopping' && lowCount > 0 && <span class="nav-badge">{lowCount}</span>}

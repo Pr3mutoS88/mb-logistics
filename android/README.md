@@ -7,6 +7,7 @@ nur, um nach Updates zu suchen; Lagerdaten sendet sie nicht.
 ## Funktionen
 
 - Artikel mit Kategorie, Einheit, Mindestbestand, Standard-Lagerplatz, MHD-Pflicht und mehreren Barcodes
+- Bestand mit Suche im Mittelpunkt, komplette Liste und Filter auf Wunsch
 - Zugang, Entnahme (ältestes MHD zuerst), Umlagern, Inventur, Storno, „Rückgängig“
 - Übersicht: niedrige Bestände, bald ablaufend, abgelaufen, zuletzt gebucht
 - Barcode-Scan mit der Kamera, offline (EAN/UPC, Code 128/39, ITF, QR, Data Matrix)

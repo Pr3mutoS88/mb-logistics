@@ -10,7 +10,6 @@ import { commit } from './store.js';
 // ------------------------------------------------------------------ Bestandsliste
 
 const FILTERS = [
-  { value: 'all', label: 'Alle' },
   { value: 'stock', label: 'Mit Bestand' },
   { value: 'low', label: 'Niedrig' },
   { value: 'mhd', label: 'MHD bald' },
@@ -21,13 +20,20 @@ const FILTERS = [
 export function StockView() {
   const app = useApp();
   const { db, stock, catsById, locsById, ui, setUi } = app;
-  const { q = '', filter = 'all', cat = '', loc = '' } = ui.stock || {};
-  const set = (patch) => setUi({ ...ui, stock: { q, filter, cat, loc, ...patch } });
+  // Die Seite startet aufgeräumt: Artikel erscheinen erst bei einer Suche, einem Filter oder auf Wunsch als komplette Liste.
+  const { q = '', filter = 'all', cat = '', loc = '', listOpen = false, filtersOpen = false } = ui.stock || {};
+  const set = (patch) => setUi({ ...ui, stock: { q, filter, cat, loc, listOpen, filtersOpen, ...patch } });
+  const activeFilters = (filter !== 'all' ? 1 : 0) + (cat ? 1 : 0) + (loc ? 1 : 0);
+  const narrowed = q.trim() !== '' || activeFilters > 0;
+  const showItems = listOpen || narrowed;
+  const fullList = listOpen && !narrowed;
+  const itemCount = db.items.filter((i) => !i.archived).length;
   const today = todayIso();
   const warnLimit = addDays(today, db.settings.expiryWarnDays);
 
   const rows = useMemo(() => {
     const out = [];
+    if (!showItems) return out;
     for (const item of db.items) {
       if (filter === 'archived' ? !item.archived : item.archived) continue;
       if (cat && item.categoryId !== cat) continue;
@@ -47,35 +53,56 @@ export function StockView() {
     }
     if (filter === 'mhd') return out.sort((a, b) => a.nextExpiry.localeCompare(b.nextExpiry));
     return out.sort((a, b) => byName(a.item, b.item));
-  }, [db, stock, q, filter, cat, loc]);
+  }, [db, stock, q, filter, cat, loc, showItems]);
+
+  // Neu angelegter Artikel: gleich anzeigen, auch wenn die Liste ausgeblendet ist
+  const showSaved = (id) => {
+    const item = app.getDb().items.find((i) => i.id === id);
+    if (item && !fullList) set({ q: item.name, filter: 'all', cat: '', loc: '' });
+  };
 
   return (
     <section class="view">
       <div class="view-head">
         <h1>Bestand</h1>
-        <button class="btn primary" onClick={() => app.open('itemForm', {})}><Icon name="plus" />Artikel</button>
+        <button class="btn primary" onClick={() => app.open('itemForm', { onSaved: showSaved })}><Icon name="plus" />Artikel</button>
       </div>
-      <div class="toolbar">
-        <div class="search">
-          <Icon name="search" size={18} />
-          <input type="search" placeholder="Suchen (Name, Barcode, Kategorie, Lagerplatz) …" value={q}
-            onInput={(e) => set({ q: e.currentTarget.value })} />
-          {q && <button class="icon-btn" onClick={() => set({ q: '' })} aria-label="Suche leeren"><Icon name="x" size={18} /></button>}
+      <div class="search stock-search">
+        <Icon name="search" size={22} />
+        <input type="search" placeholder="Name, Barcode, Kategorie …" aria-label="Artikel suchen" value={q}
+          onInput={(e) => set({ q: e.currentTarget.value })} />
+        {q && <button class="icon-btn" onClick={() => set({ q: '' })} aria-label="Suche leeren"><Icon name="x" size={18} /></button>}
+      </div>
+      <div class="stock-actions">
+        <button class="btn ghost" aria-expanded={fullList}
+          onClick={() => set(fullList ? { listOpen: false } : { listOpen: true, q: '', filter: 'all', cat: '', loc: '' })}>
+          <Icon name="box" />{fullList ? 'Komplette Liste ausblenden' : `Komplette Liste anzeigen (${itemCount})`}
+        </button>
+        <button class="btn ghost" aria-expanded={filtersOpen} onClick={() => set({ filtersOpen: !filtersOpen })}>
+          <Icon name="filter" />Filter{activeFilters > 0 && ` (${activeFilters} aktiv)`}
+        </button>
+        {narrowed && <span class="count">{rows.length} Artikel gefunden</span>}
+      </div>
+      {filtersOpen && (
+        <div class="stock-filters">
+          <div class="toolbar">
+            <Select value={cat} onChange={(v) => set({ cat: v })} placeholder="Alle Kategorien"
+              options={[...db.categories].sort(byName).map((c) => ({ value: c.id, label: c.name }))} />
+            <Select value={loc} onChange={(v) => set({ loc: v })} placeholder="Alle Lagerplätze"
+              options={[...db.locations].sort(byName).map((l) => ({ value: l.id, label: l.name }))} />
+          </div>
+          <div class="chips">
+            {FILTERS.map((f) => (
+              <button key={f.value} class={`chip ${filter === f.value ? 'on' : ''}`} aria-pressed={filter === f.value}
+                onClick={() => set({ filter: filter === f.value ? 'all' : f.value })}>{f.label}</button>
+            ))}
+            {activeFilters > 0 && <button class="btn small ghost" onClick={() => set({ filter: 'all', cat: '', loc: '' })}>Filter zurücksetzen</button>}
+          </div>
         </div>
-        <Select value={cat} onChange={(v) => set({ cat: v })} placeholder="Alle Kategorien"
-          options={[...db.categories].sort(byName).map((c) => ({ value: c.id, label: c.name }))} />
-        <Select value={loc} onChange={(v) => set({ loc: v })} placeholder="Alle Lagerplätze"
-          options={[...db.locations].sort(byName).map((l) => ({ value: l.id, label: l.name }))} />
-      </div>
-      <div class="chips">
-        {FILTERS.map((f) => (
-          <button key={f.value} class={`chip ${filter === f.value ? 'on' : ''}`} onClick={() => set({ filter: f.value })}>{f.label}</button>
-        ))}
-        <span class="count">{rows.length} {rows.length === 1 ? 'Artikel' : 'Artikel'}</span>
-      </div>
+      )}
 
       {rows.length === 0
-        ? <Empty>{db.items.length ? 'Keine Artikel für diese Auswahl.' : 'Noch keine Artikel angelegt. Tippe auf „+ Artikel“ oder scanne einen Barcode.'}</Empty>
+        ? <Empty>{db.items.length ? (showItems ? (activeFilters ? 'Kein Artikel passt zu Suche und Filter.' : 'Kein Artikel gefunden.') : 'Suche einen Artikel, um Bestand, Lagerplätze und MHD zu sehen.') : 'Noch keine Artikel angelegt. Tippe auf „+ Artikel“ oder scanne einen Barcode.'}</Empty>
         : (
           <div class="card-grid">
             {rows.map(({ item, total, nextExpiry, low, locNames }) => {
