@@ -9,6 +9,9 @@ Diese Punkte zeigt die App beim Update an.
 - Vor jedem Update werden die Daten automatisch gesichert
 - Beschädigte oder leere Datenbankdateien werden erkannt und nie mehr durch ein leeres Lager ersetzt
 - Daten aus einer neueren App-Version werden nicht mehr überschrieben
+- Ein eingetippter Barcode wird beim Speichern des Artikels übernommen, auch ohne „Hinzufügen“
+- Scannen: Fällt die Erkennung des Geräts aus, übernimmt die eingebaute Erkennung der App
+- Scannen: Die Knöpfe unter dem Ergebnis reagieren auch, solange der Barcode im Bild ist
 
 ## 1.0.1 (26.12.2026)
 

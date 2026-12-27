@@ -45,8 +45,9 @@ export function ScannerBox({ active, onCode }) {
     startScanner(video.current, (code) => {
       vibrate(40);
       beep();
-      cb.current(code, () => ctrl.current && ctrl.current.rearm());
-      setTimeout(() => ctrl.current && ctrl.current.rearm(), 1800);
+      cb.current(code);
+    }, (engine) => {
+      if (!cancelled) setState({ status: 'running', msg: `Barcode in den Rahmen halten · ${engine}` });
     }).then((c) => {
       if (cancelled) { c.stop(); return; }
       ctrl.current = c;
@@ -104,7 +105,9 @@ export function ScanView() {
 
   const handle = (code) => {
     const item = findByBarcode(app.getDb(), code);
-    setResult({ code, itemId: item ? item.id : null, at: Date.now() });
+    const itemId = item ? item.id : null;
+    // Gleiches Ergebnis stehen lassen, sonst würden die Knöpfe unter dem Finger neu aufgebaut
+    setResult((r) => (r && r.code === code && r.itemId === itemId ? r : { code, itemId, at: Date.now() }));
   };
 
   const item = result && result.itemId ? app.itemsById.get(result.itemId) : null;

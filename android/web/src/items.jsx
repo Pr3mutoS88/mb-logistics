@@ -255,11 +255,16 @@ export function ItemFormDialog({ itemId, barcode, name: presetName, onSaved, onC
   const set = (patch) => setF((x) => ({ ...x, ...patch }));
   const usedBy = existing ? db.bookings.filter((b) => b.itemId === existing.id).length : 0;
 
+  const codeError = (c) => {
+    const other = db.items.find((i) => i.id !== itemId && i.barcodes.includes(c));
+    return other ? `Barcode gehört schon zu „${other.name}“.` : null;
+  };
+
   const addCode = (code) => {
     const c = String(code || '').trim();
     if (!c) return;
-    const other = db.items.find((i) => i.id !== itemId && i.barcodes.includes(c));
-    if (other) { setErrors({ ...errors, code: `Barcode gehört schon zu „${other.name}“.` }); return; }
+    const err = codeError(c);
+    if (err) { setErrors({ ...errors, code: err }); return; }
     if (!f.barcodes.includes(c)) set({ barcodes: [...f.barcodes, c] });
     setNewCode('');
     setErrors({ ...errors, code: null });
@@ -274,6 +279,10 @@ export function ItemFormDialog({ itemId, barcode, name: presetName, onSaved, onC
     if (!Number.isFinite(min) || min < 0) e.minStock = 'Bitte eine Zahl ab 0 eingeben.';
     if (!f.unit.trim()) e.unit = 'Bitte eine Einheit angeben.';
     if (newCat.trim() && db.categories.some((c) => norm(c.name) === norm(newCat))) e.cat = 'Diese Kategorie gibt es schon – bitte oben auswählen.';
+    // Eingetippter Barcode ohne „Hinzufügen“ gehört trotzdem zum Artikel
+    const typed = newCode.trim();
+    if (typed && codeError(typed)) e.code = codeError(typed);
+    const barcodes = typed && !f.barcodes.includes(typed) ? [...f.barcodes, typed] : f.barcodes;
     setErrors(e);
     if (Object.keys(e).length) return;
     let catId = f.categoryId || null;
@@ -285,7 +294,7 @@ export function ItemFormDialog({ itemId, barcode, name: presetName, onSaved, onC
       }
       const data = {
         name, categoryId: catId, unit: f.unit.trim(), minStock: round3(min),
-        defaultLocationId: f.defaultLocationId || null, hasExpiry: !!f.hasExpiry, barcodes: f.barcodes, note: (f.note || '').trim(),
+        defaultLocationId: f.defaultLocationId || null, hasExpiry: !!f.hasExpiry, barcodes, note: (f.note || '').trim(),
       };
       if (existing) {
         d.items = d.items.map((i) => (i.id === itemId ? { ...i, ...data } : i));

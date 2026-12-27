@@ -36,11 +36,26 @@ export function decodeImageData(reader, imageData) {
   }
 }
 
+/** So lange muss ein Code aus dem Bild sein, bevor er erneut gemeldet wird. */
+const GONE_MS = 1500;
+/** Die Geräte-Erkennung gilt nach so vielen Fehlern in Folge als ausgefallen. */
+const MAX_DETECT_ERRORS = 3;
+/** Antwortet die Geräte-Erkennung so lange nicht, zählt das als Fehler. */
+const DETECT_TIMEOUT_MS = 2000;
+/** Ab so vielen Bildern ohne Treffer der Geräte-Erkennung sucht ZXing in jedem dritten Bild mit. */
+const HELP_AFTER_EMPTY = 12;
+
+const withTimeout = (promise, ms) => new Promise((resolve, reject) => {
+  const t = setTimeout(() => reject(new Error('Zeitüberschreitung')), ms);
+  promise.then((v) => { clearTimeout(t); resolve(v); }, (e) => { clearTimeout(t); reject(e); });
+});
+
 /**
- * Startet die Kamera im <video>-Element und meldet erkannte Codes.
+ * Startet die Kamera im <video>-Element und meldet jeden erkannten Code einmal, solange er im Bild bleibt.
+ * Fällt die Geräte-Erkennung aus, übernimmt ZXing; `onEngine` bekommt dann den neuen Namen.
  * @returns {Promise<{stop: () => void, engine: string, setTorch?: (on:boolean)=>Promise<void>}>}
  */
-export async function startScanner(video, onCode) {
+export async function startScanner(video, onCode, onEngine) {
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
     throw new Error('Dieses Gerät erlaubt keinen Kamerazugriff.');
   }
@@ -61,26 +76,63 @@ export async function startScanner(video, onCode) {
       if (formats.length) detector = new window.BarcodeDetector({ formats });
     } catch { detector = null; }
   }
-  const reader = detector ? null : makeZxing();
+  let reader = null; // ZXing, erst bei Bedarf
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
 
   let stopped = false;
   let busy = false;
   let lastCode = '';
-  let lastSeen = 0;
-  let confirmCount = 0;
+  let detectErrors = 0;
+  let emptyFrames = 0;
+  const seen = new Map(); // Code → { at, count, reported }
 
-  const report = (code) => {
+  /** `needed`: so oft muss der Code hintereinander gelesen werden (ZXing: 2, weniger Fehlerkennungen). */
+  const report = (code, needed) => {
+    if (stopped) return;
     const now = Date.now();
-    // ZXing: denselben Code zweimal hintereinander verlangen (weniger Fehlerkennungen)
-    if (code === lastCode && now - lastSeen < 1500) confirmCount++;
-    else confirmCount = 1;
+    let s = seen.get(code);
+    if (!s || now - s.at >= GONE_MS) { s = { at: now, count: 0, reported: false }; seen.set(code, s); }
+    if (code !== lastCode) s.count = 0;
     lastCode = code;
-    lastSeen = now;
-    if (detector || confirmCount >= 2) {
-      confirmCount = -1000; // erst nach Pause erneut melden
+    s.at = now;
+    s.count++;
+    if (!s.reported && s.count >= needed) {
+      s.reported = true;
       onCode(code);
+    }
+  };
+
+  const readWithZxing = () => {
+    if (!reader) reader = makeZxing();
+    // Mittleren Bildbereich auswerten (schneller, und dort zielt man hin)
+    const vw = video.videoWidth, vh = video.videoHeight;
+    const cw = Math.round(vw * 0.8), ch = Math.round(vh * 0.6);
+    const scale = Math.min(1, 960 / cw);
+    canvas.width = Math.round(cw * scale);
+    canvas.height = Math.round(ch * scale);
+    ctx.drawImage(video, (vw - cw) / 2, (vh - ch) / 2, cw, ch, 0, 0, canvas.width, canvas.height);
+    const code = decodeImageData(reader, ctx.getImageData(0, 0, canvas.width, canvas.height));
+    if (code) report(code, 2);
+  };
+
+  const readWithDetector = async () => {
+    let found;
+    try {
+      found = await withTimeout(detector.detect(video), DETECT_TIMEOUT_MS);
+      detectErrors = 0;
+    } catch {
+      if (++detectErrors >= MAX_DETECT_ERRORS && !stopped) {
+        detector = null;
+        if (onEngine) onEngine('ZXing');
+      }
+      return;
+    }
+    if (found && found.length) {
+      emptyFrames = 0;
+      report(found[0].rawValue, 1);
+    } else if (++emptyFrames >= HELP_AFTER_EMPTY && emptyFrames % 3 === 0 && !stopped) {
+      readWithZxing();
     }
   };
 
@@ -89,20 +141,8 @@ export async function startScanner(video, onCode) {
     if (!busy && video.readyState >= 2 && video.videoWidth) {
       busy = true;
       try {
-        if (detector) {
-          const found = await detector.detect(video);
-          if (found && found.length) report(found[0].rawValue);
-        } else {
-          // Mittleren Bildbereich auswerten (schneller, und dort zielt man hin)
-          const vw = video.videoWidth, vh = video.videoHeight;
-          const cw = Math.round(vw * 0.8), ch = Math.round(vh * 0.6);
-          const scale = Math.min(1, 960 / cw);
-          canvas.width = Math.round(cw * scale);
-          canvas.height = Math.round(ch * scale);
-          ctx.drawImage(video, (vw - cw) / 2, (vh - ch) / 2, cw, ch, 0, 0, canvas.width, canvas.height);
-          const code = decodeImageData(reader, ctx.getImageData(0, 0, canvas.width, canvas.height));
-          if (code) report(code);
-        }
+        if (detector) await readWithDetector();
+        else readWithZxing();
       } catch { /* einzelnes Bild nicht lesbar */ }
       busy = false;
     }
@@ -116,7 +156,6 @@ export async function startScanner(video, onCode) {
 
   return {
     engine: detector ? 'Geräte-Erkennung' : 'ZXing',
-    rearm: () => { confirmCount = 0; lastCode = ''; },
     setTorch: torchSupported ? (on) => track.applyConstraints({ advanced: [{ torch: !!on }] }) : null,
     stop: () => {
       stopped = true;

@@ -9,7 +9,7 @@
   "scripts": {
     "test": "node --test tests/*.test.mjs",
     "build:web": "node scripts/build-web.mjs",
-    "e2e": "node tests/e2e.mjs && node tests/smartphone.mjs",
+    "e2e": "node tests/e2e.mjs && node tests/scan.mjs && node tests/smartphone.mjs",
     "apk": "bash scripts/build-apk.sh"
   },
   "devDependencies": {
