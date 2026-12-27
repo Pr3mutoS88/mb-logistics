@@ -38,7 +38,7 @@ command -v zipalign >/dev/null || fehlt "zipalign" "sudo apt install zipalign"
 command -v zip >/dev/null && command -v unzip >/dev/null || fehlt "zip" "sudo apt install zip unzip"
 command -v javac >/dev/null || fehlt "javac" "sudo apt install openjdk-17-jdk"
 
-echo "== MB Lager Tablet $VERSION (Code $VERSION_CODE)"
+echo "== MB Logistics für Android $VERSION (Code $VERSION_CODE)"
 
 if [ -z "$OHNE_WEB" ]; then
   [ -d node_modules ] || npm ci

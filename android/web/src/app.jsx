@@ -89,7 +89,7 @@ function App() {
     <AppCtx.Provider value={app}>
       <div class="shell">
         <nav class="nav">
-          <div class="brand"><img src="logo.svg" alt="" /><span>MB Lager</span></div>
+          <div class="brand"><img src="logo.webp" alt="MB Logistics" /></div>
           {NAV.map((n) => (
             <button key={n.id} class={`nav-btn ${view === n.id || (n.id === 'admin' && view === 'help') ? 'on' : ''}`} onClick={() => goNav(n.id)}>
               <Icon name={n.icon} size={24} />

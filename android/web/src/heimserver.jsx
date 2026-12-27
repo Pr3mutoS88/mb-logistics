@@ -100,7 +100,7 @@ function Main() {
         <div class="pair">
           <QrCode text={connectCode(s)} />
           <div>
-            <p>Auf dem anderen Gerät MB Lager öffnen, unter <em>Verwaltung</em> auf <strong>QR-Code scannen</strong> tippen und diesen Code scannen.</p>
+            <p>Auf dem anderen Gerät MB Logistics öffnen, unter <em>Verwaltung</em> auf <strong>QR-Code scannen</strong> tippen und diesen Code scannen.</p>
             <p class="muted small">Wer ihn scannt, kann in deinem WLAN das Lager lesen und ändern. Zeig ihn nur Leuten, die mitmachen sollen.</p>
             <details>
               <summary>Ohne Kamera verbinden</summary>
@@ -113,7 +113,7 @@ function Main() {
       )}
       <label class="check-row">
         <input type="checkbox" checked={!!config.background} onChange={(e) => setBackground(e.currentTarget.checked)} />
-        <span>Auch im Hintergrund erreichbar bleiben. Sonst klappt der Abgleich nur, solange MB Lager hier geöffnet ist. Android zeigt dafür eine Benachrichtigung an, der Akku hält etwas kürzer.</span>
+        <span>Auch im Hintergrund erreichbar bleiben. Sonst klappt der Abgleich nur, solange MB Logistics hier geöffnet ist. Android zeigt dafür eine Benachrichtigung an, der Akku hält etwas kürzer.</span>
       </label>
       {s.port && s.problem && <p class="notice error" role="status">{s.problem}</p>}
       <Conflicts />
@@ -306,7 +306,7 @@ function Connect({ scanOnly, onDone }) {
   if (step.name === 'geraet') {
     return (
       <form class="form" onSubmit={(e) => { e.preventDefault(); scan(); }}>
-        <p>Am Hauptgerät zeigt MB Lager den Code unter <em>Verwaltung → Gemeinsames Lager → Gerät verbinden</em>. Beide Geräte müssen im selben WLAN sein.</p>
+        <p>Am Hauptgerät zeigt MB Logistics den Code unter <em>Verwaltung → Gemeinsames Lager → Gerät verbinden</em>. Beide Geräte müssen im selben WLAN sein.</p>
         {person}
         <div class="action-row">
           <button class="btn primary" type="submit" disabled={busy}><Icon name="scan" />{busy ? 'Wird verbunden …' : 'QR-Code scannen'}</button>

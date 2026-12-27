@@ -398,7 +398,7 @@ export function validateDb(raw) {
   }
   if (!isObj(data)) return { ok: false, error: 'Unbekanntes Dateiformat.' };
   if (data.app !== APP_ID) {
-    return { ok: false, error: 'Diese Datei stammt nicht aus der Android-App MB Lager. (Sicherungen der PC-App haben ein anderes Format.)' };
+    return { ok: false, error: 'Diese Datei stammt nicht aus der Android-App MB Logistics. (Sicherungen der PC-App haben ein anderes Format.)' };
   }
   if (typeof data.schema !== 'number' || data.schema > SCHEMA) {
     return { ok: false, newer: data.schema > SCHEMA, error: 'Die Daten stammen aus einer neueren App-Version. Bitte zuerst die App aktualisieren.' };
@@ -447,7 +447,7 @@ export function validateDb(raw) {
 }
 
 export function backupFileName(date = new Date()) {
-  return `MB-Lager-Sicherung-${todayIso(date)}.json`;
+  return `MB-Logistics-Android-Sicherung-${todayIso(date)}.json`;
 }
 
 export function summary(db) {

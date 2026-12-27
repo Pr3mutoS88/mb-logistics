@@ -1,6 +1,11 @@
-# Neuigkeiten in MB Lager (Android)
+# Neuigkeiten in MB Logistics (Android)
 
 Diese Punkte zeigt die App beim Update an.
+
+## 1.3.2 (27.12.2026)
+
+- Die App heißt jetzt „MB Logistics“ und hat dasselbe Logo wie am PC und auf dem iPhone
+- Artikel, Buchungen, Einkaufsliste und Verbindungen bleiben unverändert, auch ältere Sicherungen lassen sich weiter einlesen
 
 ## 1.3.1 (27.12.2026)
 

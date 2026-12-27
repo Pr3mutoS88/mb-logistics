@@ -462,8 +462,8 @@ zlib-rs 0.6.8 – Zlib – Text [113]
 zmij 1.0.23 – MIT – Text [9]
     https://crates.io/crates/zmij/1.0.23
 
-Android-App MB Lager Tablet
----------------------------
+Android-App MB Logistics
+------------------------
 
 preact 11.3.0 – MIT – Text [114]
     https://www.npmjs.com/package/preact

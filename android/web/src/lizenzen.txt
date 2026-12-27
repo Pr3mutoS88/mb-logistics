@@ -3,8 +3,8 @@ Fremde Bausteine in MB Logistics
 Diese Liste vergibt keine Lizenz für MB Logistics. Sie nennt die mitgelieferten Bausteine anderer Urheber
 und deren Lizenzbedingungen. Die Bausteine werden unverändert verwendet.
 
-Android-App MB Lager Tablet
----------------------------
+Android-App MB Logistics
+------------------------
 
 preact 11.3.0 – MIT – Text [1]
     https://www.npmjs.com/package/preact

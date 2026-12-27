@@ -273,7 +273,7 @@ await step('Verwaltung: Lagerplatz anlegen, Sicherung speichern', async () => {
   await expectText('Sicherung gespeichert');
   const f = await page.evaluate(() => window.__savedFile);
   await page.locator('.facts', { hasText: 'Letzte Sicherung' }).getByText('16.11.2026').waitFor();
-  if (!/^MB-Lager-Sicherung-\d{4}-\d{2}-\d{2}\.json$/.test(f.name)) throw new Error(f.name);
+  if (!/^MB-Logistics-Android-Sicherung-\d{4}-\d{2}-\d{2}\.json$/.test(f.name)) throw new Error(f.name);
   await shot('13-verwaltung');
 });
 
@@ -294,7 +294,7 @@ await step('Sicherung einlesen ersetzt den Stand', async () => {
   await expectText('Sicherung eingelesen');
   await page.evaluate(() => { window.__fileToOpen = '{"kaputt": true}'; });
   await page.getByRole('button', { name: 'Sicherung einlesen' }).click();
-  await expectText('stammt nicht aus der Android-App MB Lager');
+  await expectText('stammt nicht aus der Android-App MB Logistics');
 });
 
 await step('Beschädigter Speicherstand → vorheriger Stand wird genommen', async () => {

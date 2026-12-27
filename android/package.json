@@ -1,8 +1,8 @@
 {
   "name": "mb-logistics-tablet",
   "private": true,
-  "version": "1.3.1",
-  "description": "MB Lager Tablet – eigenständige Android-App",
+  "version": "1.3.2",
+  "description": "MB Logistics – eigenständige Android-App",
   "author": "Maximilian Baumbach",
   "license": "UNLICENSED",
   "type": "module",

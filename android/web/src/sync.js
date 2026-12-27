@@ -78,7 +78,7 @@ const PROBLEM = {
   zertifikat: 'Das Zertifikat des Heimservers hat sich geändert. Bitte trennen, neu verbinden und den Fingerabdruck am PC prüfen.',
 };
 const PROBLEM_GERAET = {
-  netz: 'Hauptgerät nicht erreichbar. Sind beide Geräte im selben WLAN und ist MB Lager dort geöffnet?',
+  netz: 'Hauptgerät nicht erreichbar. Sind beide Geräte im selben WLAN und ist MB Logistics dort geöffnet?',
   zertifikat: 'Unter dieser Adresse antwortet ein anderes Gerät. Bitte den QR-Code am Hauptgerät neu scannen.',
 };
 const problemText = (a, cfg) => {
@@ -160,7 +160,7 @@ const joined = (before, cfg) => ({ deviceId: before ? before.deviceId : uid(), .
 
 /** Gemeinsamen Stand lesen, ohne etwas zu senden. */
 async function fetchShared(cfg, deviceId) {
-  const a = await call(cfg, '/api/sync', { deviceId, deviceName: `${cfg.person || 'MB Lager'} (Android)`, localHasData: true, replaceLocal: true, changes: [] });
+  const a = await call(cfg, '/api/sync', { deviceId, deviceName: `${cfg.person || 'MB Logistics'} (Android)`, localHasData: true, replaceLocal: true, changes: [] });
   if (a.status !== 200 || !a.data || !a.data.ok || !a.data.state) throw new Error(problemText(a, cfg));
   return a.data;
 }
@@ -313,7 +313,7 @@ export async function run({ replace = false, all = false, inventoryId = '', manu
     const sent = getDb();
     const changes = replace ? [] : buildChanges(sent, { person: config.person, all });
     const a = await call(config, '/api/sync', {
-      deviceId: config.deviceId, deviceName: `${config.person || 'MB Lager'} (Android)`,
+      deviceId: config.deviceId, deviceName: `${config.person || 'MB Logistics'} (Android)`,
       inventoryId: (sent.sync && sent.sync.inventoryId) || inventoryId || `android-${config.deviceId}`,
       localHasData: !!sent.sync || hasData(sent), replaceLocal: replace, epoch: all ? '' : (sent.sync && sent.sync.epoch) || '', changes,
     });

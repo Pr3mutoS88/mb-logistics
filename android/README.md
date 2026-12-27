@@ -1,4 +1,4 @@
-# MB Lager für Android – Version 1.3.1
+# MB Logistics für Android – Version 1.3.2
 
 Eigenständige Lager-App für Smartphones und Tablets ab Android 7. Sie braucht weder PC noch Server. Auf Wunsch teilen sich
 mehrere Android-Geräte im WLAN ein Lager, entweder mit einem von ihnen als Hauptgerät oder über den eigenen
@@ -19,7 +19,7 @@ mehrere Android-Geräte im WLAN ein Lager, entweder mit einem von ihnen als Haup
 
 1. [`MB-Lager-Tablet.apk`](https://github.com/Pr3mutoS88/mb-logistics/raw/downloads/MB-Lager-Tablet.apk) auf dem Gerät laden.
 2. Datei antippen. Android fragt einmalig, ob der Browser bzw. die Dateien-App unbekannte Apps installieren darf → erlauben → **Installieren**.
-3. **MB Lager** öffnen, beim ersten Scannen die Kamera erlauben.
+3. **MB Logistics** öffnen, beim ersten Scannen die Kamera erlauben.
 
 **Update:** Ab 1.1.0 meldet die App neue Versionen selbst: **Verwaltung → Installieren**. Vorher legt sie eine Sicherung an, die Daten
 bleiben erhalten. Von 1.0.x auf 1.1.0 einmal die neue APK wie oben installieren, ohne die alte App zu deinstallieren.
@@ -29,7 +29,7 @@ bleiben erhalten. Von 1.0.x auf 1.1.0 einmal die neue APK wie oben installieren,
 Alles steht in der App unter **Verwaltung → Gemeinsames Lager**.
 
 **Ohne PC:** Ein Gerät wird Hauptgerät (**Dieses Gerät als Hauptgerät**) und zeigt einen QR-Code, die anderen wählen **QR-Code scannen**.
-Der Abgleich klappt, solange MB Lager am Hauptgerät geöffnet ist, auf Wunsch auch im Hintergrund. Ist das Hauptgerät defekt,
+Der Abgleich klappt, solange MB Logistics am Hauptgerät geöffnet ist, auf Wunsch auch im Hintergrund. Ist das Hauptgerät defekt,
 übernimmt ein anderes, denn jedes Gerät hat das ganze Lager. PC und iPhone machen nur über den Heimserver mit.
 
 **Mit Heimserver:**

@@ -208,7 +208,7 @@ final class Hauptgeraet {
         handler.onRequest(id, first[1], new String(body, "UTF-8"));
         Object[] a = q.poll(ANSWER_SECONDS, TimeUnit.SECONDS);
         waiting.remove(id);
-        if (a == null) send(out, 503, error("Das Hauptgerät antwortet gerade nicht. Bitte dort MB Lager öffnen."));
+        if (a == null) send(out, 503, error("Das Hauptgerät antwortet gerade nicht. Bitte dort MB Logistics öffnen."));
         else send(out, (Integer) a[0], (String) a[1]);
     }
 

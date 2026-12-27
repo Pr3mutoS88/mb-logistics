@@ -84,7 +84,7 @@ function render(sections) {
 const web = npm("", ["react", "react-dom", "scheduler", "dexie", "lucide-react", "workbox-core", "workbox-precaching", "workbox-routing", "workbox-strategies", "workbox-window", "vite", "vite-plugin-pwa"]);
 const android = npm("android", ["preact", "@zxing/library", "ts-custom-error"]);
 const desktop = rust();
-const W = ["Web-App (in Linux-App und Heimserver)", web], D = ["Linux-App", desktop], A = ["Android-App MB Lager Tablet", android];
+const W = ["Web-App (in Linux-App und Heimserver)", web], D = ["Linux-App", desktop], A = ["Android-App MB Logistics", android];
 writeFileSync(join(ROOT, "public/THIRD-PARTY-NOTICES.txt"), render([W, D]));
 writeFileSync(join(ROOT, "android/web/src/lizenzen.txt"), render([A]));
 writeFileSync(join(ROOT, "THIRD-PARTY-NOTICES.md"), "```text\n" + render([W, D, A]).replace(/```/g, "'''") + "```\n");

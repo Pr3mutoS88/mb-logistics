@@ -36,7 +36,7 @@ export function StartView() {
       <section class="view">
         <div class="view-head"><h1>Willkommen</h1></div>
         <div class="card welcome">
-          <h2>MB Lager</h2>
+          <img class="welcome-logo" src="logo.webp" alt="MB Logistics" />
           <p>Dieses Gerät führt ein <strong>eigenes Lager</strong>, auch ohne PC und ohne Netzwerk. {canSync && <>Gibt es schon ein Lager auf einem anderen Gerät oder am PC, verbinde dieses unter <em>Verwaltung → Gemeinsames Lager</em>.</>}</p>
           <ol>
             <li>Lagerplätze und Kategorien unter <em>Verwaltung</em> prüfen (Beispiele sind schon angelegt).</li>

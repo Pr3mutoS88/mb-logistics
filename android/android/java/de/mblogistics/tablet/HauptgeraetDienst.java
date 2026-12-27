@@ -10,7 +10,7 @@ import android.os.Build;
 import android.os.IBinder;
 
 /**
- * Hält das Hauptgerät erreichbar, während MB Lager im Hintergrund oder der Bildschirm aus ist. Nur auf Wunsch des Nutzers,
+ * Hält das Hauptgerät erreichbar, während MB Logistics im Hintergrund oder der Bildschirm aus ist. Nur auf Wunsch des Nutzers,
  * Android zeigt dafür eine dauerhafte Benachrichtigung. Neuere Android-Klassen per Reflexion: Übersetzt wird gegen Android 6.
  */
 public class HauptgeraetDienst extends Service {

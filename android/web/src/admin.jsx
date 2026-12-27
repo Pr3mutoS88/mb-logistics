@@ -225,7 +225,7 @@ export function HelpView() {
       <div class="view-head"><h1>Anleitung</h1><button class="btn ghost" onClick={() => go('admin')}>zurück</button></div>
       <div class="panel prose">
         <h2>Grundidee</h2>
-        <p>MB Lager führt ein vollständiges Lager auf diesem Gerät und arbeitet auch ohne Verbindung. Auf Wunsch teilen sich mehrere Geräte im WLAN ein Lager. Ins Internet geht die App nur, um nach Updates zu suchen; Lagerdaten sendet sie nie dorthin. Der Bestand wird – wie in der PC-App – nur aus Buchungen berechnet. Falsche Buchungen werden im <em>Verlauf</em> storniert, nicht gelöscht.</p>
+        <p>MB Logistics führt ein vollständiges Lager auf diesem Gerät und arbeitet auch ohne Verbindung. Auf Wunsch teilen sich mehrere Geräte im WLAN ein Lager. Ins Internet geht die App nur, um nach Updates zu suchen; Lagerdaten sendet sie nie dorthin. Der Bestand wird – wie in der PC-App – nur aus Buchungen berechnet. Falsche Buchungen werden im <em>Verlauf</em> storniert, nicht gelöscht.</p>
 
         <h2>Artikel anlegen</h2>
         <p><strong>Bestand → + Artikel</strong> oder schneller: <strong>Scannen</strong>, unbekannten Barcode scannen, „Neuer Artikel“. Angaben: Name, Kategorie, Einheit, Mindestbestand (für den Nachkaufbedarf), Standard-Lagerplatz, MHD-Pflicht und beliebig viele Barcodes. Ein unbekannter Barcode kann auch einem vorhandenen Artikel zugeordnet werden (z. B. andere Packungsgröße).</p>
@@ -257,7 +257,7 @@ export function HelpView() {
         <p>Jede Änderung wird sofort gespeichert; täglich entsteht eine automatische Sicherung (14 Tage), dazu eine vor jedem Update. Unter <em>Verwaltung → Sicherung speichern</em> eine Datei außerhalb der App ablegen. Die Übersicht erinnert daran, wenn das 30 Tage her ist und seitdem gebucht wurde. Wichtig vor einer Neuinstallation oder einem Gerätewechsel. „Sicherung einlesen“ ersetzt den Stand komplett.</p>
 
         <h2>Update</h2>
-        <p>Gibt es eine neue Version, erscheint oben ein Hinweis. Unter <em>Verwaltung</em> auf <strong>Installieren</strong> tippen: Die App sichert die Daten, lädt die neue Version und übergibt sie an Android. Beim ersten Mal fragt Android, ob MB Lager Apps installieren darf. Artikel, Buchungen und Einkaufsliste bleiben erhalten. <strong>Die App dafür nie deinstallieren</strong>, denn dabei löscht Android alle Daten.</p>
+        <p>Gibt es eine neue Version, erscheint oben ein Hinweis. Unter <em>Verwaltung</em> auf <strong>Installieren</strong> tippen: Die App sichert die Daten, lädt die neue Version und übergibt sie an Android. Beim ersten Mal fragt Android, ob MB Logistics Apps installieren darf. Artikel, Buchungen und Einkaufsliste bleiben erhalten. <strong>Die App dafür nie deinstallieren</strong>, denn dabei löscht Android alle Daten.</p>
 
         <h2>Ein Lager auf mehreren Geräten</h2>
         <p>Alles dazu steht unter <em>Verwaltung → Gemeinsames Lager</em>. Es gibt zwei Wege:</p>
@@ -266,7 +266,7 @@ export function HelpView() {
           <li>Auf dem Gerät, das meist zu Hause ist, <strong>Dieses Gerät als Hauptgerät</strong> wählen. Es zeigt einen QR-Code.</li>
           <li>Auf jedem anderen Gerät <strong>QR-Code scannen</strong> wählen. Beide müssen im selben WLAN sein.</li>
         </ol>
-        <p>Der Abgleich klappt, solange MB Lager am Hauptgerät geöffnet ist. Mit <strong>Auch im Hintergrund erreichbar bleiben</strong> geht es auch bei ausgeschaltetem Bildschirm. Wischst du die App dort aus der Übersicht, ist sie bis zum nächsten Öffnen nicht erreichbar.</p>
+        <p>Der Abgleich klappt, solange MB Logistics am Hauptgerät geöffnet ist. Mit <strong>Auch im Hintergrund erreichbar bleiben</strong> geht es auch bei ausgeschaltetem Bildschirm. Wischst du die App dort aus der Übersicht, ist sie bis zum nächsten Öffnen nicht erreichbar.</p>
         <p>Hauptgerät defekt oder verloren? Auf einem der anderen <strong>Hauptgerät defekt?</strong> antippen, die übrigen scannen dessen neuen Code. Jedes Gerät hat das ganze Lager, deshalb geht dabei nur verloren, was allein auf dem alten Gerät lag.</p>
         <h3>Mit Linux-PC: Heimserver</h3>
         <p>Läuft auf deinem PC der Heimserver von MB Logistics (ab 1.7.0), machen auch PC, iPhone und iPad mit.</p>

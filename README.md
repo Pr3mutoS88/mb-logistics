@@ -65,7 +65,7 @@ Neuerungen in [CHANGELOG.md](CHANGELOG.md).
 | `src/`, `public/` | Web-App (React, TypeScript, Dexie), Handbuch |
 | `src-tauri/` | Linux-App (Tauri 2) |
 | `heimserver/` | Heimserver (Node.js, ohne Zusatzpakete) mit [Anleitung](heimserver/ANLEITUNG.md) |
-| `android/` | MB Lager, eigenständige Android-App ([README](android/README.md)) |
+| `android/` | MB Logistics, eigenständige Android-App ([README](android/README.md)) |
 | `installer/`, `pakete/`, `scripts/` | Installer, Debian-Pakete, Paketquelle, Handbuch-PDF, Bildschirmfotos |
 | `docs/` | Produktseite und iOS-Anleitung |
 | `tests/` | Tests mit erfundenen Beispieldaten |
