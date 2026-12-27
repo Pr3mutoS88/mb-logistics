@@ -10,7 +10,9 @@ import { join, dirname, extname, normalize, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { networkInterfaces, hostname as osHostname } from "node:os";
 import { timingSafeEqual, X509Certificate } from "node:crypto";
+import { execFile } from "node:child_process";
 import { datasetToStore, emptyStore, mergeChanges, newEpoch, storeState, storeToDataset, SYNC_TABLES } from "./syncCore.mjs";
+import { needsRenewal } from "./zertifikat.mjs";
 import { allowedOrigins, createRateLimiter, isAllowedClient, normalizeIp, parseNetworks } from "./sicherheit.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -20,7 +22,7 @@ const CONFIG_FILE = join(DATA_DIR, "einstellungen.json");
 const STORE_FILE = join(DATA_DIR, "lager.json");
 const BACKUP_DIR = join(DATA_DIR, "sicherungen");
 const CERT_DIR = join(DATA_DIR, "zertifikate");
-const SERVER_VERSION = "1.6.0";
+const SERVER_VERSION = "1.7.0";
 const MAX_BODY = 50 * 1024 * 1024;
 
 function log(...args) {
@@ -209,19 +211,20 @@ function serveStatic(req, res) {
 function createApi(config, origins) {
   let store = loadStore();
   const limiter = createRateLimiter();
-  return async function api(req, res, { cors }) {
+  return async function api(req, res, { local }) {
     const url = new URL(req.url, "http://x");
     const origin = req.headers.origin;
     // Nur die eigene App (Heimnetz-Adresse oder Desktop-App) darf die Schnittstelle aus einem Browser aufrufen.
     // Auf dem PC selbst (Loopback) sind zusätzlich App-eigene Schemata erlaubt (z. B. tauri://) – Webseiten
     // haben immer http(s) als Herkunft und bleiben damit ausgeschlossen.
-    const appScheme = cors && origin && !/^https?:/i.test(origin) && origin !== "null";
+    const appScheme = local && origin && !/^https?:/i.test(origin) && origin !== "null";
     if (origin && !origins.has(origin) && !appScheme) {
       log(`Anfrage von fremder Herkunft abgewiesen: ${String(origin).slice(0, 100)}`);
       return send(res, 403, { ok: false, error: "Herkunft nicht erlaubt." });
     }
+    // Die Desktop-App ruft immer von einer eigenen Herkunft aus auf (auch von anderen PCs im Heimnetz über HTTPS).
     const corsHeaders =
-      cors && origin
+      origin
         ? {
             "Access-Control-Allow-Origin": origin,
             "Access-Control-Allow-Headers": "Content-Type, X-Sync-Key",
@@ -331,6 +334,33 @@ und in den Profildetails auf dem iPhone (Profil → Mehr Details → SHA-256) ü
 <p><code style="word-break:break-all">${fingerprint}</code></p></main></body></html>`;
 }
 
+// ---------- Serverzertifikat rechtzeitig erneuern ----------
+
+/**
+ * Das Serverzertifikat gilt 825 Tage (mehr akzeptiert Apple nicht). Kurz vor Ablauf stellt einrichten.sh mit der
+ * vorhandenen Zertifizierungsstelle ein neues aus. iPhone, iPad und weitere PCs müssen nicht neu eingerichtet werden.
+ */
+function renewCertificate(httpsServer, keyFile, certFile) {
+  let current;
+  try {
+    current = new X509Certificate(readFileSync(certFile));
+  } catch (error) {
+    return log("Serverzertifikat nicht lesbar:", error);
+  }
+  if (!needsRenewal(current.validTo)) return;
+  log(`Serverzertifikat gilt nur noch bis ${new Date(current.validTo).toLocaleDateString("de-DE")} und wird erneuert.`);
+  const args = [join(HERE, "einrichten.sh"), "--nur-zertifikat", `--ordner=${dirname(DATA_DIR)}`];
+  execFile("bash", args, { timeout: 60_000 }, (error, stdout, stderr) => {
+    if (error) return log("Erneuern fehlgeschlagen, das bisherige Zertifikat bleibt aktiv:", stderr || stdout || error.message);
+    try {
+      httpsServer.setSecureContext({ key: readFileSync(keyFile), cert: readFileSync(certFile) });
+      log("Serverzertifikat erneuert. An den Geräten ist nichts zu tun.");
+    } catch (problem) {
+      log("Neues Serverzertifikat nicht verwendbar:", problem);
+    }
+  });
+}
+
 // ---------- Start ----------
 
 function lanAddresses() {
@@ -371,7 +401,7 @@ function main() {
       const path = new URL(req.url, "http://x").pathname;
       if (path.startsWith("/api/")) {
         if (!opts.api) return send(res, 403, { ok: false, error: "Bitte die HTTPS-Adresse verwenden." });
-        return await api(req, res, { cors: opts.cors });
+        return await api(req, res, { local: opts.local });
       }
       if (opts.setupOnly) {
         if (path === "/mb-logistics-zertifikat.crt")
@@ -388,15 +418,19 @@ function main() {
     }
   };
 
-  const httpsServer = createHttpsServer({ key: readFileSync(keyFile), cert: readFileSync(certFile) }, handle({ api: true, cors: false }));
+  const httpsServer = createHttpsServer({ key: readFileSync(keyFile), cert: readFileSync(certFile) }, handle({ api: true, local: false }));
   httpsServer.on("connection", guard);
   httpsServer.listen(config.httpsPort, "0.0.0.0");
+
+  const checkCertificate = () => renewCertificate(httpsServer, keyFile, certFile);
+  setTimeout(checkCertificate, Number(process.env.MB_ZERTIFIKAT_PRUEFUNG_MS) || 60_000).unref(); // erst, wenn das Netz da ist
+  setInterval(checkCertificate, 24 * 60 * 60_000).unref();
 
   // Unverschlüsselt: im Heimnetz nur Einrichtungsseite; für die Desktop-App auf demselben PC zusätzlich die API.
   const httpServer = createHttpServer((req, res) => {
     const local = ["127.0.0.1", "::1", "::ffff:127.0.0.1"].includes(req.socket.remoteAddress || "");
     const path = new URL(req.url, "http://x").pathname;
-    if (local && path.startsWith("/api/")) return handle({ api: true, cors: true })(req, res);
+    if (local && path.startsWith("/api/")) return handle({ api: true, local: true })(req, res);
     return handle({ setupOnly: true })(req, res);
   });
   httpServer.on("connection", guard);

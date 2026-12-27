@@ -18,6 +18,7 @@ wget -qO /tmp/mb-setup.sh https://pr3mutos88.github.io/mb-logistics/apt/setup.sh
 sudo bash /tmp/mb-setup.sh               # Linux-App, ein vorhandener Heimserver wird mit umgestellt
 sudo bash /tmp/mb-setup.sh komplett      # Linux-App mit Heimserver
 sudo bash /tmp/mb-setup.sh heimserver    # nur der Heimserver
+sudo bash /tmp/mb-setup.sh verbinden=PC-NAME.local   # weiterer PC, der dasselbe Lager benutzt
 ```
 
 ## Einzelne Downloads

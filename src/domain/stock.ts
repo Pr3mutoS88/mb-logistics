@@ -97,6 +97,24 @@ export function stockQueries(index: StockIndex) {
 
 export type StockQueries = ReturnType<typeof stockQueries>;
 
+export type NextIssue = { locationId: string; expiryDate?: string; quantity: number };
+
+/**
+ * Woher eine einzelne Einheit entnommen wird: das älteste MHD zuerst, Ware ohne MHD zuletzt.
+ * Lagerplätze mit widersprüchlichem Bestand werden übergangen; sie müssen erst gezählt werden.
+ */
+export function nextIssue(index: StockIndex, itemId: string, locationIds: readonly string[]): NextIssue | undefined {
+  const stock = stockQueries(index);
+  const usable = locationIds.filter((id) => !stock.lotIntegrityMessage(itemId, id));
+  const lots = usable
+    .flatMap((id) => stock.availableLots(itemId, id))
+    .sort((a, b) => (a.expiryDate < b.expiryDate ? -1 : a.expiryDate > b.expiryDate ? 1 : 0));
+  if (lots.length)
+    return { locationId: lots[0].locationId, expiryDate: lots[0].expiryDate, quantity: Math.min(1, lots[0].quantity) };
+  const locationId = usable.find((id) => stock.undatedBalance(itemId, id) > 0);
+  return locationId ? { locationId, quantity: Math.min(1, stock.undatedBalance(itemId, locationId)) } : undefined;
+}
+
 /** German label for a movement kind, used when a movement has no note. */
 export function movementKindLabel(kind: Movement["kind"]): string {
   switch (kind) {

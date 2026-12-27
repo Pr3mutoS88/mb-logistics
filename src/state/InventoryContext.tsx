@@ -9,17 +9,7 @@ import {
 } from "../domain/stock";
 import { saveBackupFile } from "./backupFile";
 import type { ReceiptAlias } from "../domain/receipt";
-
-function parseAliases(value: unknown): ReceiptAlias[] {
-  try {
-    const parsed = typeof value === "string" ? JSON.parse(value) : [];
-    return Array.isArray(parsed)
-      ? parsed.filter((a) => a && typeof a.id === "string" && typeof a.text === "string")
-      : [];
-  } catch {
-    return [];
-  }
-}
+import { parseAliases } from "./receiptAliases";
 import { migrateLegacyShoppingList, parseShoppingList, saveShoppingList } from "./shoppingList";
 import { readText, writeText } from "./storage";
 import { mergeCategories } from "./categories";

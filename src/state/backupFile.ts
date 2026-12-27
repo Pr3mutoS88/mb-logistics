@@ -2,6 +2,8 @@ import { db, type Dataset, type InventoryCheck } from "../db";
 import { localDateStamp } from "../dateUtils";
 import { downloadBlob } from "../download";
 import { mergeCategories } from "./categories";
+import { parseShoppingList } from "./shoppingList";
+import { parseAliases } from "./receiptAliases";
 import { readText } from "./storage";
 
 function parseArray(value: unknown): unknown[] {
@@ -46,6 +48,8 @@ export async function readDataset(): Promise<Dataset> {
       items.map((i) => i.category),
     ),
     inventoryChecks: parseArray(entry("inventoryChecks")) as InventoryCheck[],
+    shoppingList: parseShoppingList(entry("shoppingList")),
+    receiptAliases: parseAliases(entry("receiptAliases")),
   };
 }
 

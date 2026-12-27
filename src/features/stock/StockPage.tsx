@@ -1,6 +1,7 @@
 import { Suspense, useDeferredValue, useEffect, useRef, useState } from "react";
 import { ArrowDownToLine, ArrowUpFromLine, History, PackageCheck, RefreshCw, ScanLine, Search, Trash2, X, Save } from "lucide-react";
 import { ScanFlow } from "../../scan/ScanFlow";
+import { itemBarcodes } from "../../scan/labels";
 import { lazyNamed } from "../../lazy";
 
 const ReceivingDialog = lazyNamed<{ onClose: () => void }>(() => import("../receiving/ReceivingDialog"), "ReceivingDialog");
@@ -199,7 +200,7 @@ export function StockPage() {
         : stockLocationFilters.includes("none")
           ? !locations.some((l) => byLocation(i.id, l.id) > 0)
           : stockLocationFilters.some((locationId) => byLocation(i.id, locationId) > 0)) &&
-      `${i.name} ${i.sku} ${i.barcode}`
+      `${i.name} ${i.sku} ${itemBarcodes(i).join(" ")}`
         .toLocaleLowerCase("de-DE")
         .includes(listQuery.trim().toLocaleLowerCase("de-DE")) &&
       (stockCategoryFilter === "all" ||
@@ -531,7 +532,7 @@ export function StockPage() {
                 <strong>{i.name}</strong>
                 <span>
                   {i.sku}
-                  {i.barcode ? ` · ${i.barcode}` : ""}
+                  {itemBarcodes(i).map((b) => ` · ${b}`)}
                 </span>
                 <small>
                   Minimum {formatQuantity(i.minimumStock)} {i.unit} · Ziel {formatQuantity(i.targetStock)}{" "}

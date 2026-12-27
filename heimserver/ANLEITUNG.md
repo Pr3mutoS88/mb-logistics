@@ -55,6 +55,19 @@ Gerät im selben WLAN wie der PC.
 6. Die neue App vom Home-Bildschirm starten → **Synchronisieren** → Sync-Schlüssel eingeben → **Jetzt synchronisieren**.
    Danach ist der ganze Lagerbestand auf dem Gerät.
 
+## Weitere PCs mit demselben Lager
+
+Auf dem weiteren PC, während der PC mit dem Heimserver läuft (`linux-pc` durch dessen Namen ersetzen):
+
+```bash
+wget -qO /tmp/mb-setup.sh https://pr3mutos88.github.io/mb-logistics/apt/setup.sh && sudo bash /tmp/mb-setup.sh verbinden=linux-pc.local
+```
+
+Den angezeigten Fingerabdruck mit `mb-logistics-heimserver --info` vergleichen und bestätigen. Dann in der App unter
+**Synchronisieren** die Adresse `https://linux-pc.local:8443` und den Sync-Schlüssel eintragen. Das Zertifikat liegt danach in
+`/usr/local/share/ca-certificates/mb-logistics-heimserver.crt`. Zum Entfernen die Datei löschen und
+`sudo update-ca-certificates --fresh` ausführen.
+
 ## Im Alltag
 
 - Buchen geht wie gewohnt, auch ganz ohne Netz.
@@ -122,6 +135,8 @@ mb-logistics-heimserver --neue-zertifizierungsstelle
 
 Danach auf jedem iPhone/iPad: altes Profil unter **Einstellungen → Allgemein → VPN und Geräteverwaltung** entfernen
 und das neue Zertifikat über die Einrichtungsseite installieren und vertrauen. Lagerdaten und Sync-Schlüssel bleiben erhalten.
+
+Das Serverzertifikat gilt 825 Tage. Der Heimserver erneuert es 90 Tage vor Ablauf selbst, an den Geräten ist nichts zu tun.
 
 ## Schutzmaßnahmen des Heimservers
 

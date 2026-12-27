@@ -124,6 +124,8 @@ test("Sicherung einspielen: nichts geht verloren, ältere Datei überschreibt ni
     movements: structuredClone(backup.movements),
     categories: [...backup.categories!],
     inventoryChecks: structuredClone(backup.inventoryChecks!),
+    shoppingList: [],
+    receiptAliases: [],
   };
   // Auf dem Gerät: ein neuer Artikel, eine neue Buchung, ein geänderter Artikel (neuer als die Sicherung)
   local.items.push({
@@ -143,7 +145,7 @@ test("Sicherung einspielen: nichts geht verloren, ältere Datei überschreibt ni
   assert.equal(r.added.movements, 0);
   // Umgekehrt: leeres Gerät bekommt alles
   const empty = mergeBackup(
-    { items: [], locations: [], movements: [], categories: [], inventoryChecks: [] },
+    { items: [], locations: [], movements: [], categories: [], inventoryChecks: [], shoppingList: [], receiptAliases: [] },
     backup,
   );
   assert.equal(empty.items.length, backup.items.length);

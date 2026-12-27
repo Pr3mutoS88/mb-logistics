@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ClipboardCheck, ScanLine, Search } from "lucide-react";
 import { ScanFlow } from "../../scan/ScanFlow";
+import { itemBarcodes } from "../../scan/labels";
 import { formatQuantity, parseQuantity, roundQuantity } from "../../quantity";
 import { uid, iso } from "../../state/InventoryContext";
 import { db, type Item, type Movement } from "../../db";
@@ -226,7 +227,7 @@ export function InventoryPage() {
             <div className="items">
               {items
                 .filter((i) =>
-                  `${i.name} ${i.sku} ${i.barcode}`
+                  `${i.name} ${i.sku} ${itemBarcodes(i).join(" ")}`
                     .toLowerCase()
                     .includes(inventoryQuery.trim().toLowerCase()),
                 )
@@ -328,7 +329,7 @@ export function InventoryPage() {
                   );
                 })}
               {!items.some((i) =>
-                `${i.name} ${i.sku} ${i.barcode}`.toLowerCase().includes(inventoryQuery.trim().toLowerCase()),
+                `${i.name} ${i.sku} ${itemBarcodes(i).join(" ")}`.toLowerCase().includes(inventoryQuery.trim().toLowerCase()),
               ) && (
                 <p className="empty">
                   Kein passender Artikel gefunden. Prüfe die Materialnummer oder den Barcode.

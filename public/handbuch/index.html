@@ -65,7 +65,7 @@
   @page {
     size: A4; margin: 18mm 16mm 18mm 16mm;
     @top-left { content: "MB Logistics – Benutzerhandbuch"; font: 8pt "DejaVu Sans", Arial, sans-serif; color: #5c6b60; border-bottom: .3pt solid #b9c7bd; }
-    @top-right { content: "Version 2.9.0"; font: 8pt "DejaVu Sans", Arial, sans-serif; color: #5c6b60; border-bottom: .3pt solid #b9c7bd; }
+    @top-right { content: "Version 2.10.0"; font: 8pt "DejaVu Sans", Arial, sans-serif; color: #5c6b60; border-bottom: .3pt solid #b9c7bd; }
     @bottom-left { content: "© 2026 Maximilian Baumbach · Alle Rechte vorbehalten"; font: 8pt "DejaVu Sans", Arial, sans-serif; color: #5c6b60; border-top: .3pt solid #b9c7bd; }
     @bottom-right { content: "Seite " counter(page) " von " counter(pages); font: 8pt "DejaVu Sans", Arial, sans-serif; color: #5c6b60; border-top: .3pt solid #b9c7bd; }
   }
@@ -89,7 +89,7 @@
   }
 </style>
 </head>
-<body data-version="2.9.0" data-server-version="1.6.0" data-date="26.12.2026">
+<body data-version="2.10.0" data-server-version="1.7.0" data-date="27.12.2026">
 <div class="appbar screen-only">
   <span>Handbuch</span>
   <span><a href="MB-Logistics-Handbuch.pdf" download>PDF</a> <a href="../index.html">← Zurück zur App</a></span>
@@ -101,9 +101,9 @@
   <h1>MB Logistics – Lagerverwaltung</h1>
   <p class="sub">Benutzerhandbuch</p>
   <table>
-    <tr><td>App-Version</td><td><b>2.9.0</b></td></tr>
-    <tr><td>Heimserver</td><td><b>1.6.0</b></td></tr>
-    <tr><td>Stand</td><td>26.12.2026</td></tr>
+    <tr><td>App-Version</td><td><b>2.10.0</b></td></tr>
+    <tr><td>Heimserver</td><td><b>1.7.0</b></td></tr>
+    <tr><td>Stand</td><td>27.12.2026</td></tr>
     <tr><td>Geräte</td><td>Linux-Desktop-App, iPhone, iPad, Browser im Heimnetz</td></tr>
   </table>
   <p class="copy">© 2026 Maximilian Baumbach. Alle Rechte vorbehalten.<br />Private Software für den eigenen Haushalt. Weitergabe nur mit Zustimmung des Rechteinhabers.</p>
@@ -198,7 +198,7 @@
 <h3 id="k1-2">1.2 Wichtige Begriffe</h3>
 <table class="grid">
   <tr><th>Begriff</th><th>Bedeutung</th></tr>
-  <tr><td>Artikel</td><td>Ein Produkt mit Name, Artikelnummer, Einheit (z. B. Stück, Dose, VPE), optional Barcode, Kategorie, Mindest- und Zielbestand.</td></tr>
+  <tr><td>Artikel</td><td>Ein Produkt mit Name, Artikelnummer, Einheit (z. B. Stück, Dose, VPE), optional Barcodes, Kategorie, Mindest- und Zielbestand.</td></tr>
   <tr><td>Lagerplatz</td><td>Ein Ort mit Code und Bezeichnung, z. B. „Keller – Vorratsregal, Links“. Ein Lagerplatz kann als „voll“ markiert werden.</td></tr>
   <tr><td>Charge / MHD</td><td>Ware desselben Artikels mit demselben Mindesthaltbarkeitsdatum an einem Lagerplatz. Ware ohne Datum wird als „Ohne MHD“ geführt.</td></tr>
   <tr><td>Buchung</td><td>Jede Bestandsänderung: Wareneingang, Entnahme, Umlagerung, Inventurkorrektur, Storno. Buchungen werden nie gelöscht.</td></tr>
@@ -284,12 +284,13 @@
 <h4>Im Bestand</h4>
 <ol>
   <li>Oben auf <b>Scannen</b> tippen und den Barcode quer ins Bild halten (etwa eine Handbreit Abstand, roter Strich in der Mitte).</li>
-  <li><b>Bekannter Artikel:</b> Es erscheinen der Artikel mit Bestand und die Knöpfe <b>Einlagern</b> / <b>Entnehmen</b>.</li>
-  <li><b>Unbekannter Barcode – „Anlernen“:</b> Die App fragt „Welcher Artikel ist das?“. Artikel suchen, antippen, <b>Barcode … zuordnen</b>. Ab dann genügt ein Scan.</li>
+  <li><b>Bekannter Artikel:</b> Es erscheinen der Artikel mit Bestand und die Knöpfe <b>1 entnehmen</b>, <b>Einlagern</b>, <b>Andere Menge</b> und <b>Weiter scannen</b>.</li>
+  <li><b>1 entnehmen</b> bucht sofort eine Einheit, ohne weiteren Dialog. Auf dem Knopf stehen Lagerplatz und MHD, genommen wird immer das älteste MHD. Mehrmals tippen entnimmt mehrere, <b>Rückgängig</b> nimmt die letzte Entnahme zurück.</li>
+  <li><b>Unbekannter Barcode – „Anlernen“:</b> Die App fragt „Welcher Artikel ist das?“. Artikel suchen, antippen, <b>Barcode … zuordnen</b>. Ab dann genügt ein Scan. Hat der Artikel schon einen Barcode, kommt der neue dazu, z. B. für eine andere Marke oder Packungsgröße.</li>
   <li><b>Lagerplatz-Etikett:</b> Die Bestandsliste zeigt nur noch diesen Lagerplatz.</li>
 </ol>
 <figure class="phone"><img src="bilder/scan-anlernen.jpg" alt="Barcode anlernen" /><figcaption>Abb. 11 – Unbekannten Barcode einem Artikel zuordnen</figcaption></figure>
-<figure class="phone"><img src="bilder/scan-aktion.jpg" alt="Nach dem Scan" /><figcaption>Abb. 12 – Nach dem Scan: Einlagern oder Entnehmen</figcaption></figure>
+<figure class="phone"><img src="bilder/scan-aktion.jpg" alt="Nach dem Scan" /><figcaption>Abb. 12 – Nach dem Scan: 1 entnehmen, Einlagern oder andere Menge</figcaption></figure>
 <h4>In der Inventur</h4>
 <p>Erst das Etikett des Lagerplatzes scannen (<b>Lagerplatz-Etikett scannen</b>), dann die Artikel – die App zeigt jeweils die passenden Zeilen zum Zählen.</p>
 <div class="tip"><b>Tipps:</b> Bei wenig Licht den Knopf <b>Licht</b> nutzen (falls das Gerät eine Taschenlampe hat). Ist ein Barcode beschädigt, die Zahlen unten im Scan-Fenster von Hand eingeben. Ein USB-Handscanner funktioniert überall, wo man tippen kann.</div>
@@ -360,7 +361,7 @@
   <tr><td>Material / Verpackung, Bildmotiv</td><td>Bestimmen das kleine Artikelbild. „Automatisch“ wählt passend zum Namen.</td></tr>
   <tr><td>Artikelnummer</td><td>Pflicht, eindeutig.</td></tr>
   <tr><td>Einheit</td><td>Z. B. Stück, Dose, VPE, kg.</td></tr>
-  <tr><td>Barcode</td><td>Optional, eindeutig. Wird auch beim Scannen angelernt.</td></tr>
+  <tr><td>Barcodes</td><td>Optional, einer pro Zeile. Jeder Barcode gehört zu genau einem Artikel. Wird auch beim Scannen angelernt.</td></tr>
   <tr><td>Mindest- / Zielbestand</td><td>Zahlen ab 0, Komma erlaubt. Siehe Kapitel 10.2 für Vorschläge aus dem Verbrauch.</td></tr>
   <tr><td>Artikel hat ein MHD</td><td>Macht das MHD beim Wareneingang zur Pflicht.</td></tr>
 </table>
@@ -464,7 +465,8 @@
 <figure class="phone"><img src="bilder/kaufen.jpg" alt="Kaufliste" /><figcaption>Abb. 29 – Kaufliste</figcaption></figure>
 <h4>Kaufliste</h4>
 <ul>
-  <li><b>Kaufliste erstellen / aktualisieren</b> übernimmt alle Artikel mit Nachkaufbedarf und deren Mengen. Bereits abgehakte Einträge bleiben abgehakt.</li>
+  <li><b>Kaufliste erstellen / aktualisieren</b> übernimmt alle Artikel mit Nachkaufbedarf und deren Mengen. Bereits abgehakte und von Hand hinzugefügte Einträge bleiben erhalten.</li>
+  <li><b>Hinzufügen</b>: einen Artikel oder freien Text (z. B. „Geschenkpapier“) mit Menge auf die Liste setzen. Freie Einträge gehören zu keinem Artikel und werden nicht eingelagert. Erledigte entfernt <b>Abgehakte freie Einträge entfernen</b>.</li>
   <li><b>Abhaken</b> im Laden, <b>Menge</b> anpassen (Komma erlaubt), Eintrag mit <b>×</b> entfernen, <b>Alle abhaken</b> / <b>Alle zurücksetzen</b>.</li>
   <li>Die Kaufliste ist <b>gemeinsam</b>: Sie wird mit allen Geräten abgeglichen und funktioniert auch im Lesemodus. Abhaken verändert den Lagerbestand nicht.</li>
   <li><b>Als Text</b> oder <b>als Tabelle (CSV)</b> exportieren, z. B. zum Versenden.</li>
@@ -482,10 +484,11 @@
 <figure class="narrow"><img src="bilder/sync-heimserver.jpg" alt="WLAN-Synchronisation" /><figcaption>Abb. 31 – WLAN-Synchronisation</figcaption></figure>
 <p>Jedes Gerät speichert alle Daten selbst. Beim Abgleich sendet es seine Änderungen an den Heimserver und übernimmt die der anderen Geräte.</p>
 <ul>
-  <li><b>Heimserver-Adresse</b> und <b>Sync-Schlüssel</b> einmal eintragen, dann <b>Jetzt synchronisieren</b>. iPhone/iPad: Adresse <code>https://&lt;PC-Name&gt;.local:8443</code>; Desktop-App: <code>http://127.0.0.1:8080</code> (vorbelegt).</li>
+  <li><b>Heimserver-Adresse</b> und <b>Sync-Schlüssel</b> einmal eintragen, dann <b>Jetzt synchronisieren</b>. iPhone/iPad: Adresse <code>https://&lt;PC-Name&gt;.local:8443</code>; Desktop-App auf dem PC mit dem Heimserver: <code>http://127.0.0.1:8080</code> (vorbelegt). Weitere PCs: Kapitel 13.1.</li>
   <li><b>Automatisch synchronisieren</b>: gleicht regelmäßig ab, solange der Heimserver erreichbar ist (in der Desktop-App alle 2 Minuten).</li>
+  <li><b>Offene Änderungen</b>: Oben in der Kachel „Letzter Abgleich“ steht, wie viele Änderungen dieses Geräts noch nicht beim Heimserver sind. Antippen öffnet diesen Reiter.</li>
   <li><b>Bedienername</b>: wird bei Buchungen und Änderungen festgehalten und als Gerätename angezeigt.</li>
-  <li><b>Regeln</b>: Buchungen aller Geräte werden zusammengeführt – keine geht verloren. Ändern zwei Geräte denselben Artikel oder Lagerplatz, gilt die jüngere Änderung. Artikel und Plätze mit Buchungen werden nicht gelöscht.</li>
+  <li><b>Regeln</b>: Buchungen aller Geräte werden zusammengeführt – keine geht verloren. Ändern zwei Geräte denselben Artikel oder Lagerplatz, gilt die jüngere Änderung. Artikel und Plätze mit Buchungen werden nicht gelöscht. Hat ein Gerät offline auf einen inzwischen gelöschten Artikel gebucht, ist der Artikel nach dem Abgleich wieder da.</li>
   <li><b>Nicht übernommene Änderungen</b>: Wurde eine Änderung dieses Geräts nicht übernommen, steht unter Synchronisieren welcher Eintrag, warum und was jetzt gilt („Deine Fassung: …“). <b>Liste leeren</b> entfernt die Meldungen.</li>
   <li>Der Heimserver prüft jeden eingehenden Datensatz und weist fehlerhafte ab.</li>
 </ul>
@@ -495,8 +498,8 @@
 <figure class="narrow"><img src="bilder/sicherung-laden.jpg" alt="Sicherung" /><figcaption>Abb. 32 – Sicherung als Datei</figcaption></figure>
 <ul>
   <li><b>Automatisch</b>: Der Heimserver legt bei jedem Abgleich eine Tagessicherung an und behält die letzten 30 Tage (<code>daten/sicherungen/</code>).</li>
-  <li><b>Sicherung speichern</b>: Alle Daten dieses Geräts als JSON-Datei (iPhone/iPad: „In Dateien sichern“). Geht auch im Lesemodus.</li>
-  <li><b>Sicherung laden</b> (Schreibmodus): Die Datei wird geprüft und angezeigt. <b>Einspielen</b> ergänzt alles, was auf dem Gerät fehlt, und ersetzt nur Älteres – es geht nichts verloren. <b>Gerät ersetzen</b> ersetzt bewusst alle Daten des Geräts durch die Sicherung.</li>
+  <li><b>Sicherung speichern</b>: Alle Daten dieses Geräts als JSON-Datei, auch Kaufliste und gelernte Belegzuordnungen (iPhone/iPad: „In Dateien sichern“). Geht auch im Lesemodus.</li>
+  <li><b>Sicherung laden</b> (Schreibmodus): Die Datei wird geprüft und angezeigt. <b>Einspielen</b> ergänzt alles, was auf dem Gerät fehlt, und ersetzt nur Älteres – es geht nichts verloren. Die Kaufliste der Sicherung wird nur übernommen, wenn das Gerät keine hat. <b>Gerät ersetzen</b> ersetzt bewusst alle Daten des Geräts durch die Sicherung.</li>
   <li><b>Selbstheilung</b>: Ist die Datei des Heimservers beschädigt (z. B. Stromausfall), lädt er beim Start den vorherigen Stand bzw. die neueste Tagessicherung; die Geräte senden danach automatisch alles, was fehlt.</li>
 </ul>
 
@@ -529,7 +532,9 @@
   <tr><td><code>sudo bash /tmp/mb-setup.sh komplett</code></td><td>Desktop-App und Heimserver (empfohlen, wenn auch iPhone oder iPad genutzt werden)</td></tr>
   <tr><td><code>sudo bash /tmp/mb-setup.sh heimserver</code></td><td>Nur den Heimserver mit der Web-App für iPhone/iPad</td></tr>
   <tr><td><code>sudo bash /tmp/mb-setup.sh</code></td><td>Desktop-App; ein vorhandener Heimserver wird mit umgestellt</td></tr>
+  <tr><td><code>sudo bash /tmp/mb-setup.sh verbinden=PC-NAME.local</code></td><td>Desktop-App auf einem <b>weiteren PC</b>, der dasselbe Lager benutzt</td></tr>
 </table>
+<p><b>Weiterer PC mit demselben Lager:</b> <code>PC-NAME</code> ist der Name des PCs mit dem Heimserver. Dieser muss an sein. Das Skript zeigt den Fingerabdruck seines Zertifikats; mit <code>j</code> bestätigen, wenn er mit der Anzeige von <code>mb-logistics-heimserver --info</code> übereinstimmt. Danach in der App unter <b>Synchronisieren</b> die Adresse <code>https://PC-NAME.local:8443</code> und den Sync-Schlüssel eintragen.</p>
 <p>Danach erscheinen neue Versionen in der <b>Aktualisierungsverwaltung</b>, zusammen mit den übrigen Updates des PCs:</p>
 <ol>
   <li><b>Aktualisierungsverwaltung</b> öffnen und <b>Auffrischen</b> anklicken.</li>
@@ -580,6 +585,7 @@
 <h2 id="k15">15 Versionsgeschichte</h2>
 <table class="grid" id="versionen">
   <tr><th>Version</th><th>Datum</th><th>Neu und geändert</th></tr>
+  <tr><td>2.10.0</td><td>27.12.2026</td><td>„1 entnehmen“ direkt nach dem Scan, mehrere Barcodes je Artikel, freie Einträge auf der Kaufliste, Anzeige noch nicht abgeglichener Änderungen, dasselbe Lager auf mehreren PCs. Sicherungen enthalten Kaufliste und Belegzuordnungen. Offline-Buchungen auf inzwischen gelöschte Artikel gehen nicht mehr verloren. Heimserver 1.7.0 erneuert sein Zertifikat selbst.</td></tr>
   <tr><td>2.9.0</td><td>26.12.2026</td><td>Updates für Desktop-App und Heimserver über die Aktualisierungsverwaltung (signierte Paketquelle), Einrichtung mit einem Befehl pro PC. Heimserver 1.6.0 als eigenes Paket mit dem Befehl <code>mb-logistics-heimserver</code> und Eintrag im Startmenü; die Lagerdaten bleiben am bisherigen Ort.</td></tr>
   <tr><td>2.8.1</td><td>26.12.2026</td><td>Veröffentlichung auf GitHub mit eigener Produktseite. Desktop-App als fertiges Paket (kein Bauen auf dem PC mehr), drei Linux-Downloads: Desktop, Heimserver, Komplett. Bildschirmfotos im Handbuch mit Beispieldaten.</td></tr>
   <tr><td>2.8.0</td><td>25.10.2026</td><td>Installer: eine Datei für Erstinstallation und Update mit Fenstern, Fortschrittsanzeige und grafischer Passwortabfrage, schnellerer Bau der Desktop-App, Deinstallieren. Schnellerer Start (Programmteile werden erst bei Bedarf geladen, kleinere Logos) und flüssigere Bedienung bei vielen Buchungen.</td></tr>
@@ -597,7 +603,7 @@
 </table>
 
 <p>Für enthaltene Bausteine Dritter gelten deren eigene Lizenzen: <a href="../THIRD-PARTY-NOTICES.txt">THIRD-PARTY-NOTICES.txt</a> (liegt der App bei).</p>
-<p class="copyright">© 2026 Maximilian Baumbach. Alle Rechte vorbehalten. MB Logistics – Benutzerhandbuch, Version 2.9.0, Stand 26.12.2026.</p>
+<p class="copyright">© 2026 Maximilian Baumbach. Alle Rechte vorbehalten. MB Logistics – Benutzerhandbuch, Version 2.10.0, Stand 27.12.2026.</p>
 </main>
 </body>
 </html>

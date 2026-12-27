@@ -7084,3 +7084,111 @@ body.mb-dark-page .receiving-footer {
 
 /* Ab 2.7.1: Link zum Handbuch in der Fußzeile */
 .footer-link { color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+
+/* ---------- Ab 2.10.0: „1 entnehmen“, freie Kauflisteneinträge, offene Änderungen ---------- */
+
+.scan-take-one {
+  margin-top: 16px;
+}
+
+.scan-take-one > button {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  min-height: 64px;
+  justify-items: center;
+  white-space: normal;
+}
+
+.scan-take-one > button strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 17px;
+}
+
+.scan-take-one p {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 10px 0 0;
+  font-size: 14px;
+}
+
+.scan-item-actions {
+  flex-wrap: wrap;
+}
+
+.scan-item-actions button {
+  flex: 1 1 140px;
+}
+
+.shopping-add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 14px;
+}
+
+.shopping-add input {
+  flex: 1 1 180px;
+  min-width: 0;
+  height: 42px;
+  box-sizing: border-box;
+  border: 1px solid #d7e2d9;
+  border-radius: 10px;
+  padding: 0 10px;
+  font-size: 16px;
+}
+
+.shopping-add input.shopping-add-quantity {
+  flex: 0 1 84px;
+}
+
+body.mb-dark-page .shopping-add input {
+  background: #14231a;
+  border-color: #405b49;
+  color: #e6efe8;
+}
+
+.pending-changes {
+  font-weight: 700;
+  color: #9a5b12;
+}
+
+.theme-dark .pending-changes {
+  color: #e8c78a;
+}
+
+.shopping-add button {
+  flex: 1 0 auto;
+  justify-content: center;
+}
+
+body.mb-dark-page .shopping-add button:disabled {
+  background: #1d2f24 !important;
+  color: #7f9486 !important;
+}
+
+body.mb-dark-page .scan-take-one .linkbutton,
+body.mb-dark-page .scan-take-one .linkbutton:hover {
+  background: none;
+}
+
+.formgrid textarea#addItemBarcode,
+.formgrid textarea#editBarcode {
+  min-height: 62px;
+  padding: 10px;
+  border: 1px solid #d7e2d9;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.4;
+  resize: vertical;
+}
+
+body.mb-dark-page .formgrid textarea#addItemBarcode,
+body.mb-dark-page .formgrid textarea#editBarcode {
+  border-color: #405b49;
+}

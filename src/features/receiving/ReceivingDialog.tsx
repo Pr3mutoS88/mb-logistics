@@ -4,6 +4,7 @@ import { db, type Item, type Movement } from "../../db";
 import { guessItems, itemHasExpiry, parseReceipt, quantityFor, receiptKey, type ReceiptAlias } from "../../domain/receipt";
 import { formatQuantity, roundQuantity } from "../../quantity";
 import { ScanFlow } from "../../scan/ScanFlow";
+import { itemBarcodes } from "../../scan/labels";
 import { iso, uid, useInventory } from "../../state/InventoryContext";
 import { readText, writeText } from "../../state/storage";
 import { QuantityInput } from "../../ui/QuantityInput";
@@ -250,7 +251,7 @@ export function ReceivingDialog({ onClose }: { onClose: () => void }) {
   const searchHits = search.trim()
     ? items
         .filter((i) =>
-          `${i.name} ${i.sku} ${i.barcode}`.toLocaleLowerCase("de-DE").includes(search.trim().toLocaleLowerCase("de-DE")),
+          `${i.name} ${i.sku} ${itemBarcodes(i).join(" ")}`.toLocaleLowerCase("de-DE").includes(search.trim().toLocaleLowerCase("de-DE")),
         )
         .slice(0, 8)
     : [];
