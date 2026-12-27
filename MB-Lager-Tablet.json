@@ -1,12 +1,15 @@
 {
- "versionCode": 10300,
- "versionName": "1.3.0",
+ "versionCode": 10301,
+ "versionName": "1.3.1",
  "size": 259687,
- "sha256": "924967a2a8e35a8bc662e7153353a19609ea111c20f3be93ca13bade0a6db4c4",
+ "sha256": "3eedd3a8fe29911a66b7082a9fa059abb65188c6d54875d6c78e178726a3fd9a",
  "notes": [
-  "Ein Lager auf mehreren Android-Geräten ganz ohne PC: Ein Gerät wird Hauptgerät, die anderen scannen seinen QR-Code (Verwaltung → Gemeinsames Lager)",
-  "Zwei vorhandene Lager zusammenführen, mit Vorschau der gleichen Artikel",
-  "Hauptgerät defekt? Ein anderes Gerät übernimmt, das Lager bleibt erhalten",
-  "Auf Wunsch bleibt das Hauptgerät auch im Hintergrund erreichbar"
+  "Verbinden ersetzt eine vorhandene Einkaufsliste nicht mehr ohne Rückfrage, und die App legt vorher immer eine Sicherung an",
+  "Umbenannte Kategorien können den Abgleich nicht mehr blockieren",
+  "Nach dem Einlesen einer älteren Sicherung holt der nächste Abgleich wieder alles Neuere",
+  "Neu verbinden und Hauptgerät werden klappen auch, während noch ein Abgleich läuft",
+  "Nach „Zugang erneuern“ sperrt sich ein altes Gerät nicht mehr durch eigene Versuche aus",
+  "Beim Beenden des Hauptgeräts bleiben die zuletzt eingegangenen Buchungen auch dort erhalten",
+  "Stornieren und „Rückgängig“ gehen auch, wenn anderswo eine Fehlmenge besteht"
  ]
 }
