@@ -64,6 +64,7 @@ export function validateSnapshot(value: unknown): asserts value is Dataset {
       !isText(i.name) ||
       !isText(i.unit) ||
       !optionalText(i.barcode) ||
+      (i.barcodes !== undefined && !(Array.isArray(i.barcodes) && i.barcodes.every(isText))) ||
       !optionalText(i.notes) ||
       !optionalText(i.category) ||
       !optionalText(i.material) ||
@@ -173,6 +174,27 @@ export function validateSnapshot(value: unknown): asserts value is Dataset {
     unmatched.delete(matches[0]);
   }
   if (unmatched.size) fail("Eine Umlagerung ohne ID hat keinen passenden Gegenposten.");
+  if (s.shoppingList !== undefined) {
+    if (!Array.isArray(s.shoppingList)) fail("Die Kaufliste hat ein ungültiges Format.");
+    uniqueIds(s.shoppingList, "Kaufliste");
+    s.shoppingList.forEach((r: any, n: number) => {
+      if (
+        !isText(r.itemId) ||
+        !Number.isFinite(r.quantity) ||
+        r.quantity < 0 ||
+        typeof r.checked !== "boolean" ||
+        !optionalText(r.name)
+      )
+        fail(`Kaufliste ${n + 1}: Eintrag ist ungültig.`);
+    });
+  }
+  if (s.receiptAliases !== undefined) {
+    if (!Array.isArray(s.receiptAliases)) fail("Die Belegzuordnungen haben ein ungültiges Format.");
+    uniqueIds(s.receiptAliases, "Belegzuordnungen");
+    s.receiptAliases.forEach((a: any, n: number) => {
+      if (!isText(a.text) || !(isText(a.itemId) || a.ignore === true)) fail(`Belegzuordnung ${n + 1} ist ungültig.`);
+    });
+  }
   if (s.inventoryChecks !== undefined) {
     if (!Array.isArray(s.inventoryChecks)) fail("Die Inventurhistorie hat ein ungültiges Format.");
     uniqueIds(s.inventoryChecks, "Inventurhistorie");

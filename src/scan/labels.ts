@@ -18,6 +18,26 @@ export function findLocationByLabel(text: string, locations: readonly Location[]
 
 export const isLocationLabel = (text: string) => text.startsWith(LABEL_PREFIX);
 
+/** Alle Barcodes eines Artikels, der zuerst angelegte vorn. */
+export const itemBarcodes = (item: Pick<Item, "barcode" | "barcodes">): string[] =>
+  [item.barcode || "", ...(item.barcodes || [])].filter((b) => b.trim());
+
+/** Eingabefeld „ein Barcode pro Zeile“ (auch Komma oder Strichpunkt) einlesen, ohne Doppelte. */
+export function parseBarcodes(text: string): string[] {
+  const list: string[] = [];
+  for (const part of text.split(/[\n,;]/)) {
+    const code = part.trim();
+    if (code && !list.some((b) => sameBarcode(b, code))) list.push(code);
+  }
+  return list;
+}
+
+/** Felder eines Artikels für diese Barcodes. Der erste bleibt in barcode, damit ältere App-Versionen ihn weiter erkennen. */
+export const barcodeFields = (codes: readonly string[]): Pick<Item, "barcode" | "barcodes"> => ({
+  barcode: codes[0] || "",
+  barcodes: codes.length > 1 ? codes.slice(1) : undefined,
+});
+
 export function findItemByBarcode(code: string, items: readonly Item[]): Item | undefined {
-  return items.find((i) => i.barcode && sameBarcode(i.barcode, code));
+  return items.find((i) => itemBarcodes(i).some((b) => sameBarcode(b, code)));
 }

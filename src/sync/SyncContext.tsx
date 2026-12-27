@@ -6,6 +6,7 @@ import {
   loadLastSync,
   loadLastOkSync,
   loadSyncSettings,
+  readPending,
   saveSyncSettings,
   synchronize,
   type LastSync,
@@ -23,6 +24,8 @@ type SyncContextValue = {
   running: boolean;
   last: LastSync | null;
   lastOk: string;
+  /** Änderungen dieses Geräts, die der Heimserver noch nicht hat (0, solange kein Abgleich eingerichtet ist). */
+  pending: number;
   syncNow: (options?: { silent?: boolean; settings?: SyncSettings }) => Promise<void>;
 };
 
@@ -35,7 +38,9 @@ export function useHomeSync() {
 }
 
 export function SyncProvider({ children }: { children: ReactNode }) {
-  const { person, refresh, notifyOtherTabs, setNotice, askConfirm } = useInventory();
+  const inventory = useInventory();
+  const { person, refresh, notifyOtherTabs, setNotice, askConfirm } = inventory;
+  const { items, locations, movements, categories, inventoryChecks, shoppingList, receiptAliases } = inventory;
   const [settings, setSettingsState] = useState(loadSyncSettings);
   const [auto, setAutoState] = useState(() => {
     const stored = readText(AUTO_KEY);
@@ -90,6 +95,23 @@ export function SyncProvider({ children }: { children: ReactNode }) {
     }
   }
 
+  const [pending, setPending] = useState(0);
+  useEffect(() => {
+    if (!settings.key || !lastOk) return setPending(0);
+    if (running) return;
+    let current = true;
+    // Kurz warten: Eine Buchung ändert oft mehrere Tabellen nacheinander.
+    const timer = window.setTimeout(() => {
+      void readPending()
+        .then((n) => current && setPending(n))
+        .catch(() => undefined);
+    }, 250);
+    return () => {
+      current = false;
+      window.clearTimeout(timer);
+    };
+  }, [items, locations, movements, categories, inventoryChecks, shoppingList, receiptAliases, settings.key, last, lastOk, running]);
+
   // Automatischer Abgleich: beim Start, beim Zurückkehren zur App und alle zwei Minuten – nur wenn eingeschaltet.
   const syncRef = useRef(syncNow);
   syncRef.current = syncNow;
@@ -107,7 +129,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
   }, [auto, settings.server, settings.key]);
 
   return (
-    <SyncContext.Provider value={{ settings, setSettings, auto, setAuto, running, last, lastOk, syncNow }}>
+    <SyncContext.Provider value={{ settings, setSettings, auto, setAuto, running, last, lastOk, pending, syncNow }}>
       {children}
     </SyncContext.Provider>
   );

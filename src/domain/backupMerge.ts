@@ -1,4 +1,5 @@
-import type { Dataset, InventoryCheck, Item, Location, Movement } from "../db";
+import type { Dataset, InventoryCheck, Item, Location, Movement, ShoppingEntry } from "../db";
+import type { ReceiptAlias } from "./receipt";
 import { mergeCategories } from "../state/categories";
 
 export type LocalData = {
@@ -7,6 +8,8 @@ export type LocalData = {
   movements: Movement[];
   categories: string[];
   inventoryChecks: InventoryCheck[];
+  shoppingList: ShoppingEntry[];
+  receiptAliases: ReceiptAlias[];
 };
 
 export type MergeResult = LocalData & {
@@ -46,6 +49,8 @@ function appendMissing<T extends { id: string }>(local: T[], incoming: T[]) {
  * - Buchungen und Inventuren: fehlende werden ergänzt, nichts wird geändert oder gelöscht.
  * - Artikel und Lagerplätze: fehlende werden ergänzt; vorhandene nur ersetzt, wenn die Sicherung neuer ist.
  * - Kategorien: Vereinigung.
+ * - Belegzuordnungen: wie Artikel.
+ * - Kaufliste: nur, wenn das Gerät keine hat. Sonst stünde längst Gekauftes wieder auf der aktuellen Liste.
  */
 export function mergeBackup(local: LocalData, backup: Dataset): MergeResult {
   const items = mergeRecords(local.items, backup.items);
@@ -63,6 +68,8 @@ export function mergeBackup(local: LocalData, backup: Dataset): MergeResult {
     movements: movements.records,
     inventoryChecks: [...inventoryChecks.records].sort((a, b) => b.occurredAt.localeCompare(a.occurredAt)),
     categories,
+    shoppingList: local.shoppingList.length ? local.shoppingList : backup.shoppingList || [],
+    receiptAliases: mergeRecords(local.receiptAliases, backup.receiptAliases || []).records,
     added: {
       items: items.added,
       locations: locations.added,

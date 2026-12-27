@@ -7,6 +7,7 @@ import { uid, iso, mergeCategories } from "../../state/InventoryContext";
 import { illustrationOptions } from "./illustrationOptions";
 import { useValidation } from "../../ui/useValidation";
 import { useInventory } from "../../state/InventoryContext";
+import { barcodeFields, findItemByBarcode, itemBarcodes, parseBarcodes } from "../../scan/labels";
 import { changedLabel } from "../../ui/changedLabel";
 import { itemHasExpiry } from "../../domain/receipt";
 import { formatQuantity, parseQuantity, formatQuantityInput } from "../../quantity";
@@ -15,8 +16,17 @@ import { formatQuantity, parseQuantity, formatQuantityInput } from "../../quanti
 const parseStockLevel = (raw: string) => (raw.trim() === "" ? 0 : parseQuantity(raw));
 
 export function ItemsSection({ onShowLocations }: { onShowLocations: () => void }) {
-  const { items, movements, categories, canWrite, setNotice, askConfirm, refresh, withWriteTransaction, person } =
-    useInventory();
+  const {
+    items,
+    movements,
+    categories,
+    canWrite,
+    setNotice,
+    askConfirm,
+    refresh,
+    withWriteTransaction,
+    person,
+  } = useInventory();
   const by = () => person.trim() || undefined;
   const [categoryName, setCategoryName] = useState("");
   const [editingCategory, setEditingCategory] = useState("");
@@ -67,6 +77,16 @@ export function ItemsSection({ onShowLocations }: { onShowLocations: () => void 
     return withWriteTransaction(() => db.meta.put({ key: "categories", value: JSON.stringify(next) }));
   }
 
+  /** Fehlertext, wenn einer der Barcodes schon zu einem anderen Artikel gehört, sonst "". */
+  function barcodeTaken(codes: string[], exceptId = "") {
+    const others = items.filter((i) => i.id !== exceptId);
+    for (const code of codes) {
+      const owner = findItemByBarcode(code, others);
+      if (owner) return `Der Barcode ${code} gehört bereits zu „${owner.name}“.`;
+    }
+    return "";
+  }
+
   async function addItem() {
     if (!canWrite) return setNotice("Nur im Schreibmodus möglich.");
     const errors: Record<string, string> = {};
@@ -74,11 +94,9 @@ export function ItemsSection({ onShowLocations }: { onShowLocations: () => void 
     if (!sku.trim()) errors.addItemSku = "Bitte eine Artikelnummer eingeben.";
     else if (items.some((i) => normalizeIdentifier(i.sku) === normalizeIdentifier(sku)))
       errors.addItemSku = "Diese Artikelnummer ist bereits vergeben.";
-    if (
-      barcode.trim() &&
-      items.some((i) => normalizeIdentifier(i.barcode || "") === normalizeIdentifier(barcode))
-    )
-      errors.addItemBarcode = "Dieser Barcode ist bereits einem anderen Artikel zugeordnet.";
+    const barcodeList = parseBarcodes(barcode);
+    const barcodeProblem = barcodeTaken(barcodeList);
+    if (barcodeProblem) errors.addItemBarcode = barcodeProblem;
     const minimumValue = parseStockLevel(minimum);
     const targetValue = parseStockLevel(target);
     if (Number.isNaN(minimumValue) || Number.isNaN(targetValue))
@@ -92,7 +110,7 @@ export function ItemsSection({ onShowLocations }: { onShowLocations: () => void 
       sku: sku.trim(),
       name: itemName.trim(),
       unit: unit.trim() || "Stück",
-      barcode: barcode.trim(),
+      ...barcodeFields(barcodeList),
       minimumStock: minimumValue,
       targetStock: targetValue,
       hasExpiry,
@@ -133,7 +151,7 @@ export function ItemsSection({ onShowLocations }: { onShowLocations: () => void 
     setEditSku(item.sku);
     setEditUnit(item.unit);
     setEditItemDescription(item.notes || "");
-    setEditBarcode(item.barcode || "");
+    setEditBarcode(itemBarcodes(item).join("\n"));
     setEditItemCategory(item.category || NO_CATEGORY);
     setEditItemMaterial(item.material || "");
     setEditIllustrationKind(item.illustrationKind || "");
@@ -145,7 +163,7 @@ export function ItemsSection({ onShowLocations }: { onShowLocations: () => void 
     if (!canWrite) return setNotice("Nur im Schreibmodus möglich.");
     const name = editItemName.trim(),
       skuValue = editSku.trim(),
-      barcodeValue = editBarcode.trim();
+      barcodeList = parseBarcodes(editBarcode);
     const errors: Record<string, string> = {};
     if (!name) errors.editItemName = "Bitte einen Artikelnamen eingeben.";
     if (!skuValue) errors.editSku = "Bitte eine Artikelnummer eingeben.";
@@ -155,15 +173,8 @@ export function ItemsSection({ onShowLocations }: { onShowLocations: () => void 
       )
     )
       errors.editSku = "Diese Artikelnummer ist bereits vergeben.";
-    if (
-      barcodeValue &&
-      items.some(
-        (i) =>
-          i.id !== editingItemId &&
-          normalizeIdentifier(i.barcode || "") === normalizeIdentifier(barcodeValue),
-      )
-    )
-      errors.editBarcode = "Dieser Barcode ist bereits einem anderen Artikel zugeordnet.";
+    const barcodeProblem = barcodeTaken(barcodeList, editingItemId);
+    if (barcodeProblem) errors.editBarcode = barcodeProblem;
     const editMinimumValue = parseStockLevel(editMinimum);
     const editTargetValue = parseStockLevel(editTarget);
     if (Number.isNaN(editMinimumValue) || Number.isNaN(editTargetValue))
@@ -184,7 +195,7 @@ export function ItemsSection({ onShowLocations }: { onShowLocations: () => void 
           notes: editItemDescription.trim(),
           sku: skuValue,
           unit: editUnit.trim() || "Stück",
-          barcode: barcodeValue,
+          ...barcodeFields(barcodeList),
           minimumStock: editMinimumValue,
           targetStock: editTargetValue,
           hasExpiry: editHasExpiry,
@@ -241,7 +252,9 @@ export function ItemsSection({ onShowLocations }: { onShowLocations: () => void 
         // category is intentionally not indexed; scan the local item table instead.
         const all = await db.items.toArray();
         await db.items.bulkPut(
-          all.filter((i) => i.category === oldName).map((i) => ({ ...i, category: name, updatedAt: iso(), updatedBy: by() })),
+          all
+            .filter((i) => i.category === oldName)
+            .map((i) => ({ ...i, category: name, updatedAt: iso(), updatedBy: by() })),
         );
         await db.meta.put({ key: "categories", value: JSON.stringify(next) });
       }))
@@ -394,17 +407,18 @@ export function ItemsSection({ onShowLocations }: { onShowLocations: () => void 
             <input disabled={!canWrite} value={unit} onChange={(e) => setUnit(e.target.value)} />
           </label>
           <label className={validationErrors.addItemBarcode ? "field-invalid" : ""}>
-            Barcode
-            <input
+            Barcodes (einer pro Zeile)
+            <textarea
               id="addItemBarcode"
               aria-invalid={Boolean(validationErrors.addItemBarcode)}
+              rows={2}
               disabled={!canWrite}
               value={barcode}
               onChange={(e) => {
                 setBarcode(e.target.value);
                 clearValidationField("addItemBarcode", "addItem");
               }}
-              placeholder="Manuell eingeben"
+              placeholder="Optional, einer pro Zeile"
             />
             {validationErrors.addItemBarcode && (
               <small className="field-error">{validationErrors.addItemBarcode}</small>
@@ -527,7 +541,7 @@ export function ItemsSection({ onShowLocations }: { onShowLocations: () => void 
               <strong>{i.name}</strong>
               <span>
                 {i.sku}
-                {i.barcode ? ` · ${i.barcode}` : ""}
+                {itemBarcodes(i).map((b) => ` · ${b}`)}
               </span>
               <small>
                 Einheit: {i.unit} · Minimum: {formatQuantity(i.minimumStock)} · Ziel:{" "}
@@ -635,10 +649,11 @@ export function ItemsSection({ onShowLocations }: { onShowLocations: () => void 
                     />
                   </label>
                   <label className={validationErrors.editBarcode ? "field-invalid" : ""}>
-                    Barcode
-                    <input
+                    Barcodes (einer pro Zeile)
+                    <textarea
                       id="editBarcode"
                       aria-invalid={Boolean(validationErrors.editBarcode)}
+                      rows={2}
                       disabled={!canWrite}
                       value={editBarcode}
                       onChange={(e) => {

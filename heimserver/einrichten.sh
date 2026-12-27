@@ -5,6 +5,7 @@
 #   mb-logistics-heimserver --info              Adressen, Sync-Schlüssel, Zertifikat-Fingerabdruck, Geräte anzeigen
 #   mb-logistics-heimserver --neuer-schluessel  Neuen Sync-Schlüssel erzeugen (alter Schlüssel wird ungültig)
 #   mb-logistics-heimserver --neues-zertifikat  Serverzertifikat neu ausstellen (z. B. nach Namenswechsel des PCs)
+#                                               (geschieht 90 Tage vor Ablauf von selbst)
 #   mb-logistics-heimserver --neue-zertifizierungsstelle
 #                                               Zertifizierungsstelle neu erzeugen (beschränkt auf diesen PC und das
 #                                               Heimnetz). Danach das Zertifikat auf iPhone/iPad neu installieren.
@@ -30,17 +31,19 @@ NEUES_ZERT=0
 NEUE_CA=0
 NEUER_SCHLUESSEL=0
 NUR_INFO=0
+NUR_ZERT=0
 AUTOSTART=1
 for arg in "$@"; do
   case "$arg" in
     --neues-zertifikat) NEUES_ZERT=1 ;;
+    --nur-zertifikat) NEUES_ZERT=1; NUR_ZERT=1 ;; # vom Heimserver aufgerufen, ohne Neustart
     --neue-zertifizierungsstelle) NEUE_CA=1; NEUES_ZERT=1 ;;
     --ohne-autostart) AUTOSTART=0 ;;
     --neuer-schluessel) NEUER_SCHLUESSEL=1 ;;
     --info) NUR_INFO=1 ;;
     --ordner=*) ORDNER="${arg#--ordner=}" ;;
     --menue) MENUE=1 ;;
-    -h|--hilfe|--help) sed -n '2,17p' "$PROGRAMM/einrichten.sh" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--hilfe|--help) sed -n '2,18p' "$PROGRAMM/einrichten.sh" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "Unbekannte Option: $arg"; exit 1 ;;
   esac
 done
@@ -139,6 +142,7 @@ SCHLUESSEL="$("$NODE" -e 'console.log(JSON.parse(require("fs").readFileSync(proc
 LOCALNAME="$("$NODE" -e 'console.log(JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).hostname)' "$EINST")"
 
 # ---------- Zertifikate ----------
+if [ "$NUR_ZERT" = 1 ] && [ ! -f "$ZERT/mb-logistics-ca.key" ]; then echo "Zertifizierungsstelle fehlt: $ZERT"; exit 1; fi
 # Eigene kleine Zertifizierungsstelle. Sie ist per „Name Constraints“ fest auf diesen PC und das Heimnetz
 # beschränkt: iPhone/iPad akzeptieren damit keine Zertifikate für andere Adressen – selbst wenn jemand den
 # Schlüssel stehlen würde. Sie bleibt erhalten, damit Geräte nicht neu eingerichtet werden müssen.
@@ -202,22 +206,28 @@ if [ ! -f "$ZERT/server.crt" ] || [ "$NEUES_ZERT" = 1 ]; then
       process.exit(ok ? 0 : 1);
     ' "$ip" "$NETZE"; then SAN="$SAN,IP:$ip"; fi
   done
+  # Erst vollständig ausstellen und prüfen, dann ersetzen: Schlägt etwas fehl, bleibt das bisherige Zertifikat gültig.
+  NEU="$ZERT/server-neu"
   cat >"$ZERT/server.ext" <<EOF
 basicConstraints=CA:FALSE
 keyUsage=critical,digitalSignature,keyEncipherment
 extendedKeyUsage=serverAuth
 subjectAltName=$SAN
 EOF
-  openssl req -newkey rsa:2048 -nodes -sha256 -keyout "$ZERT/server.key" -out "$ZERT/server.csr" \
+  openssl req -newkey rsa:2048 -nodes -sha256 -keyout "$NEU.key" -out "$NEU.csr" \
     -subj "/CN=$LOCALNAME/O=MB Logistics" 2>/dev/null
   # Apple akzeptiert Serverzertifikate mit höchstens 825 Tagen Laufzeit.
-  openssl x509 -req -in "$ZERT/server.csr" -CA "$CA_CRT" -CAkey "$CA_KEY" \
-    -CAcreateserial -out "$ZERT/server.crt" -days 825 -sha256 -extfile "$ZERT/server.ext" 2>/dev/null
-  chmod 600 "$ZERT/server.key"
-  rm -f "$ZERT/server.csr"
-  openssl verify -CAfile "$CA_CRT" "$ZERT/server.crt" >/dev/null || { echo "FEHLER: Serverzertifikat ist ungültig."; exit 1; }
+  openssl x509 -req -in "$NEU.csr" -CA "$CA_CRT" -CAkey "$CA_KEY" \
+    -CAcreateserial -out "$NEU.crt" -days 825 -sha256 -extfile "$ZERT/server.ext" 2>/dev/null
+  chmod 600 "$NEU.key"
+  rm -f "$NEU.csr"
+  openssl verify -CAfile "$CA_CRT" "$NEU.crt" >/dev/null || { rm -f "$NEU".*; echo "FEHLER: Serverzertifikat ist ungültig."; exit 1; }
+  mv "$NEU.key" "$ZERT/server.key"
+  mv "$NEU.crt" "$ZERT/server.crt"
   echo "Serverzertifikat ausgestellt für: $SAN"
 fi
+
+[ "$NUR_ZERT" = 0 ] || exit 0
 
 if [ ! -f "$PROGRAMM/app/index.html" ]; then
   echo "Hinweis: Neben dem Programm fehlt der Ordner app/ mit der gebauten Web-App (npm run build, dist/ nach app/ kopieren)."
@@ -248,7 +258,7 @@ EOF
     ALTPROG="$ORDNER/altes-programm"
     [ ! -e "$ALTPROG" ] || ALTPROG="$ALTPROG-$(date +%Y%m%d-%H%M%S)"
     mkdir -p "$ALTPROG"
-    for teil in heimserver.mjs syncCore.mjs sicherheit.mjs einrichten.sh app-aktualisieren.sh ANLEITUNG.md app app-alt; do
+    for teil in heimserver.mjs syncCore.mjs sicherheit.mjs zertifikat.mjs einrichten.sh app-aktualisieren.sh ANLEITUNG.md app app-alt; do
       [ ! -e "$ORDNER/$teil" ] || mv "$ORDNER/$teil" "$ALTPROG/"
     done
     echo "Umgestellt auf das Paket. Alte Programmdateien (nicht mehr nötig): $ALTPROG"

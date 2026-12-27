@@ -7,6 +7,9 @@ export const SYNC_TABLES = ["items", "locations", "categories", "movements", "in
 /** Buchungen und Inventurprotokolle werden nie geändert oder gelöscht – nur ergänzt. */
 export const IMMUTABLE_TABLES = new Set(["movements", "inventoryChecks"]);
 
+/** Kauflisteneinträge ohne Artikel („Klopapier für Oma“): itemId und id beginnen damit, der Text steht in name. */
+export const FREE_ENTRY_PREFIX = "frei:";
+
 /** JSON mit sortierten Schlüsseln; undefined-Werte fallen weg (wie bei JSON.stringify). */
 export function stableStringify(value) {
   if (value === null || typeof value !== "object") return JSON.stringify(value) ?? "null";
@@ -47,6 +50,7 @@ export function emptyStore() {
     updatedAt: "",
     tables: { items: {}, locations: {}, categories: {}, movements: {}, inventoryChecks: {}, shoppingList: {}, receiptAliases: {} },
     devices: {},
+    deleted: { items: {}, locations: {} },
   };
 }
 
@@ -78,6 +82,7 @@ export function validateRecord(t, r, refs) {
       if (![r.barcode, r.notes, r.category, r.material, r.illustrationKind, r.imageDataUrl, r.updatedBy].every(optText))
         return "Artikel enthält ungültige Textfelder";
       if (!nonNegative(r.minimumStock) || !nonNegative(r.targetStock)) return "Mindest- oder Zielbestand ungültig";
+      if (r.barcodes !== undefined && !(Array.isArray(r.barcodes) && r.barcodes.every(isText))) return "Weitere Barcodes ungültig";
       if (r.hasExpiry !== undefined && typeof r.hasExpiry !== "boolean") return "MHD-Angabe ungültig";
       if (!isDate(r.createdAt) || !optDate(r.updatedAt)) return "Datum ungültig";
       return "";
@@ -106,7 +111,9 @@ export function validateRecord(t, r, refs) {
       return "";
     case "shoppingList":
       if (!isText(r.itemId) || !nonNegative(r.quantity) || typeof r.checked !== "boolean") return "Kauflisteneintrag ungültig";
-      if (!optDate(r.updatedAt) || !optText(r.updatedBy)) return "Kauflisteneintrag ungültig";
+      if (!optDate(r.updatedAt) || !optText(r.updatedBy) || !optText(r.name)) return "Kauflisteneintrag ungültig";
+      if (r.manual !== undefined && typeof r.manual !== "boolean") return "Kauflisteneintrag ungültig";
+      if (r.itemId.startsWith(FREE_ENTRY_PREFIX) && !isText(r.name)) return "Freier Kauflisteneintrag ohne Namen";
       return "";
     case "receiptAliases":
       if (!isText(r.text) || (r.itemId !== undefined && !isText(r.itemId))) return "Belegzuordnung ungültig";
@@ -128,6 +135,8 @@ export function validateRecord(t, r, refs) {
  * - Artikel, Lagerplätze, Kategorien: Hat seit dem letzten Abgleich niemand anderes den Datensatz geändert,
  *   gilt die Änderung. Sonst gewinnt die jüngere Änderung (updatedAt); ohne Zeitstempel bleibt der Serverstand.
  * - Artikel/Lagerplätze mit Buchungen werden nicht gelöscht.
+ * - Bucht ein Gerät offline auf einen Artikel oder Lagerplatz, den inzwischen ein anderes gelöscht hat, wird dieser
+ *   wiederhergestellt. Dafür hebt der Server gelöschte Artikel und Lagerplätze in store.deleted auf.
  */
 export function mergeChanges(store, changes) {
   const rejected = [];
@@ -150,6 +159,15 @@ export function mergeChanges(store, changes) {
   const known = { items: new Set(Object.keys(store.tables.items)), locations: new Set(Object.keys(store.tables.locations)) };
   for (const c of changes)
     if (c && c.op === "put" && (c.t === "items" || c.t === "locations") && typeof c.id === "string") known[c.t].add(c.id);
+  const deleted = (store.deleted ||= { items: {}, locations: {} });
+  const revive = (t, id) => {
+    const rec = deleted[t]?.[id];
+    if (!rec || known[t].has(id)) return;
+    store.tables[t][id] = t === "items" ? withoutDuplicates(rec, Object.values(store.tables.items)) : rec;
+    delete deleted[t][id];
+    known[t].add(id);
+    applied++;
+  };
   for (const change of ordered) {
     const table = store.tables[change?.t];
     if (!table || typeof change.id !== "string" || !change.id) {
@@ -157,7 +175,12 @@ export function mergeChanges(store, changes) {
       continue;
     }
     const current = table[change.id];
+    if (change.op === "put" && change.t === "shoppingList") change.rec = keepShoppingFields(change.rec, current);
     if (change.op === "put") {
+      if (change.t === "movements" && !current && change.rec && !validateRecord("movements", change.rec)) {
+        revive("items", change.rec.itemId);
+        revive("locations", change.rec.locationId);
+      }
       const problem = change.rec?.id === change.id ? validateRecord(change.t, change.rec, known) : "Ungültiger Datensatz";
       if (problem) {
         rejected.push({ t: change.t, id: change.id, reason: problem, invalid: true });
@@ -206,6 +229,7 @@ export function mergeChanges(store, changes) {
         rejected.push({ t: change.t, id: change.id, reason: "Wurde auf einem anderen Gerät geändert" });
         continue;
       }
+      if (deleted[change.t]) deleted[change.t][change.id] = current;
       delete table[change.id];
       applied++;
       continue;
@@ -213,6 +237,31 @@ export function mergeChanges(store, changes) {
     rejected.push({ t: change.t, id: change.id, reason: "Unbekannte Operation" });
   }
   return { applied, rejected };
+}
+
+/**
+ * Geräte mit einer App vor 2.10 kennen die Felder name und manual der Kaufliste nicht und schicken den Eintrag
+ * ohne sie zurück. Dann gelten die Werte des Servers weiter.
+ */
+function keepShoppingFields(rec, current) {
+  if (!rec || typeof rec !== "object" || !current) return rec;
+  const kept = {};
+  for (const field of ["name", "manual"]) if (rec[field] === undefined && current[field] !== undefined) kept[field] = current[field];
+  return { ...rec, ...kept };
+}
+
+/** Wurde der gelöschte Artikel inzwischen neu angelegt, darf der wiederhergestellte dessen Nummer und Barcodes nicht doppelt führen. */
+function withoutDuplicates(item, others) {
+  const norm = (v) => String(v || "").trim().toLocaleLowerCase("de-DE");
+  const skus = new Set(others.map((o) => norm(o.sku)));
+  let sku = item.sku;
+  for (let n = 2; skus.has(norm(sku)); n++) sku = `${item.sku} (${n})`;
+  const taken = new Set(others.flatMap((o) => [o.barcode, ...(o.barcodes || [])]).map(norm));
+  const [barcode = "", ...barcodes] = [item.barcode, ...(item.barcodes || [])].filter((b) => norm(b) && !taken.has(norm(b)));
+  const next = { ...item, sku, barcode };
+  if (barcodes.length) next.barcodes = barcodes;
+  else delete next.barcodes;
+  return next;
 }
 
 /** Kompletter Stand als Listen (für die Antwort an ein Gerät). */
@@ -238,6 +287,8 @@ export function storeToDataset(store, { version = 0, publishedBy = "Heimserver",
     movements: state.movements,
     categories: state.categories.map((c) => c.name).sort((a, b) => a.localeCompare(b, "de-DE")),
     inventoryChecks: [...state.inventoryChecks].sort((a, b) => String(b.occurredAt).localeCompare(String(a.occurredAt))),
+    shoppingList: state.shoppingList,
+    receiptAliases: state.receiptAliases,
   };
 }
 
@@ -258,6 +309,8 @@ export function datasetToStore(dataset) {
   put("locations", dataset.locations);
   put("movements", dataset.movements);
   put("inventoryChecks", dataset.inventoryChecks);
+  put("shoppingList", dataset.shoppingList);
+  put("receiptAliases", dataset.receiptAliases);
   for (const name of Array.isArray(dataset.categories) ? dataset.categories : [])
     if (typeof name === "string" && name.trim()) store.tables.categories[categoryId(name)] = { id: categoryId(name), name: name.trim() };
   return store;

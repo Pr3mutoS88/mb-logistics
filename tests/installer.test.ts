@@ -18,7 +18,7 @@ test("Kein Installations- oder Paketskript löscht Lagerdaten", () => {
 
 test("Paket enthält alle Module, die der Heimserver lädt", () => {
   const build = read("scripts/pakete-bauen.sh");
-  for (const f of ["heimserver.mjs", "syncCore.mjs", "sicherheit.mjs"]) {
+  for (const f of ["heimserver.mjs", "syncCore.mjs", "sicherheit.mjs", "zertifikat.mjs"]) {
     assert.ok(build.includes(`heimserver/${f}`), f);
     for (const [, dep] of read(`heimserver/${f}`).matchAll(/from "\.\/([^"]+)"/g)) {
       assert.ok(existsSync(`heimserver/${dep}`) && build.includes(`heimserver/${dep}`), dep);

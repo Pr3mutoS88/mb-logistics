@@ -105,11 +105,11 @@ function Shell() {
     .sort((a, b) => b[1] - a[1])
     .map(([unit, qty]) => `${formatQuantity(qty)} ${unit}`)
     .join(" · ");
-  const { lastOk: lastOkSync } = useHomeSync();
+  const { lastOk: lastOkSync, pending } = useHomeSync();
   useAppBadge(expiryLots);
   const [tab, setTab] = useState<Tab>("stock");
-  const openOrders = () => {
-    setTab("orders");
+  const openTab = (target: Tab) => {
+    setTab(target);
     requestAnimationFrame(() => document.querySelector("nav.tabs")?.scrollIntoView({ behavior: "smooth", block: "start" }));
   };
   const [darkMode, setDarkMode] = useState(() => readText("mb-logistics-theme") === "dark");
@@ -162,9 +162,26 @@ function Shell() {
         </div>
       </header>
       <section className="statusbar">
-        <div>
+        <div
+          className="statusbar-link"
+          role="button"
+          tabIndex={0}
+          title="Zum Reiter „Synchronisieren“"
+          onClick={() => openTab("handover")}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              openTab("handover");
+            }
+          }}
+        >
           <span className="muted">Letzter Abgleich</span>
           <strong>{lastSyncLabel(lastOkSync)}</strong>
+          {pending > 0 && (
+            <small className="pending-changes">
+              {pending} {pending === 1 ? "Änderung" : "Änderungen"} noch nicht abgeglichen →
+            </small>
+          )}
         </div>
         <div>
           <span className="muted">Artikel</span>
@@ -175,11 +192,11 @@ function Shell() {
           role="button"
           tabIndex={0}
           title="Zum Reiter „Kaufen“"
-          onClick={() => openOrders()}
+          onClick={() => openTab("orders")}
           onKeyDown={(e) => {
             if (e.key === "Enter" || e.key === " ") {
               e.preventDefault();
-              openOrders();
+              openTab("orders");
             }
           }}
         >

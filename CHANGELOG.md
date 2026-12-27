@@ -1,5 +1,17 @@
 # Änderungen
 
+## 2.10.0 „Alltag“ (27.12.2026)
+
+- „1 entnehmen“ direkt nach dem Scan: bucht sofort eine Einheit mit dem ältesten MHD, mit Rückgängig.
+- Mehrere Barcodes je Artikel. Anlernen ergänzt einen Barcode, statt den vorhandenen zu überschreiben.
+- Kaufliste: Artikel oder freien Text von Hand hinzufügen. Diese Einträge bleiben beim Aktualisieren stehen.
+- Kachel „Letzter Abgleich“ zeigt, wie viele Änderungen noch nicht beim Heimserver sind.
+- Weitere PCs können dasselbe Lager benutzen: `sudo bash setup.sh verbinden=PC-NAME.local`.
+- Behoben: Buchte ein Gerät offline auf einen Artikel, den ein anderes inzwischen gelöscht hatte, wurde die Buchung abgelehnt.
+  Artikel und Lagerplatz werden jetzt wiederhergestellt.
+- Behoben: Sicherungen enthalten jetzt auch Kaufliste und gelernte Belegzuordnungen. Ältere Sicherungen bleiben ladbar.
+- Heimserver 1.7.0 erneuert sein Zertifikat 90 Tage vor Ablauf selbst. An den Geräten ist nichts zu tun.
+
 ## 2.9.0 „Aktualisierungsverwaltung“ (26.12.2026)
 
 - Updates für Linux-App und Heimserver kommen über die Aktualisierungsverwaltung (signierte Paketquelle). Einrichtung mit einem

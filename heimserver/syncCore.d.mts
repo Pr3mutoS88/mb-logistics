@@ -11,9 +11,12 @@ export type ServerStore = {
   updatedAt: string;
   tables: Record<SyncTable, Record<string, SyncRecord>>;
   devices: Record<string, { name: string; lastSync: string }>;
+  /** Gelöschte Artikel und Lagerplätze, falls ein Gerät sie offline noch bebucht hat. */
+  deleted?: { items: Record<string, SyncRecord>; locations: Record<string, SyncRecord> };
 };
 
 export const SYNC_TABLES: SyncTable[];
+export const FREE_ENTRY_PREFIX: string;
 export const IMMUTABLE_TABLES: Set<string>;
 export function stableStringify(value: unknown): string;
 export function recordHash(record: unknown): string;
