@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Baut die Android-App (APK) – ohne Android Studio und ohne Gradle.
 # Benötigt (Ubuntu/Linux Mint):
-#   sudo apt install openjdk-17-jdk android-sdk-platform-23 aapt apksigner zipalign dalvik-exchange nodejs npm unzip
+#   sudo apt install openjdk-17-jdk android-sdk-platform-23 aapt apksigner zipalign dalvik-exchange nodejs npm zip unzip
 # Aufruf im Ordner android/:   bash scripts/build-apk.sh
 # Ergebnis:                    ausgabe/MB-Lager-Tablet-<Version>.apk
 #
@@ -35,7 +35,7 @@ fehlt() { echo "FEHLT: $1"; echo "  → $2"; exit 1; }
 [ -n "$DX" ] && [ -x "$DX" ] || fehlt "dx" "sudo apt install dalvik-exchange"
 command -v aapt >/dev/null || fehlt "aapt" "sudo apt install aapt"
 command -v zipalign >/dev/null || fehlt "zipalign" "sudo apt install zipalign"
-command -v unzip >/dev/null || fehlt "unzip" "sudo apt install unzip"
+command -v zip >/dev/null && command -v unzip >/dev/null || fehlt "zip" "sudo apt install zip unzip"
 command -v javac >/dev/null || fehlt "javac" "sudo apt install openjdk-17-jdk"
 
 echo "== MB Lager Tablet $VERSION (Code $VERSION_CODE)"
@@ -62,7 +62,7 @@ echo "== Ressourcen"
 aapt package -f -M "$B/AndroidManifest.xml" -S "$B/res" -A "$B/assets" -J "$B/gen" -I "$ANDROID_JAR" -F "$B/unsigned.apk"
 
 (cd "$B" && unzip -qo unsigned.apk AndroidManifest.xml -d manifest && node ../../scripts/dienst-typ.mjs manifest/AndroidManifest.xml \
-  && aapt remove unsigned.apk AndroidManifest.xml && cd manifest && aapt add ../unsigned.apk AndroidManifest.xml >/dev/null)
+  && cd manifest && zip -q ../unsigned.apk AndroidManifest.xml) # „aapt remove“ hinterließe ein Archiv, das zipalign ablehnt
 
 echo "== Java übersetzen"
 javac -nowarn -Xlint:-options -source 8 -target 8 -encoding UTF-8 -bootclasspath "$ANDROID_JAR" -d "$B/classes" \

@@ -48,7 +48,7 @@ und nur für Adressen im Heimnetz. Zusammengeführt wird auf beiden Wegen mit `.
 ## Selbst bauen (Linux Mint / Ubuntu, ohne Android Studio)
 
 ```bash
-sudo apt install openjdk-17-jdk android-sdk-platform-23 aapt apksigner zipalign dalvik-exchange nodejs npm unzip
+sudo apt install openjdk-17-jdk android-sdk-platform-23 aapt apksigner zipalign dalvik-exchange nodejs npm zip unzip
 npm ci
 npm test
 KEYSTORE_DIR=/pfad/zum/schluessel bash scripts/build-apk.sh
