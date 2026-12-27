@@ -34,7 +34,9 @@ let searchedAt = 0;
 let applying = false;
 let paused = false;
 let timer = 0;
-let lastState = '';
+let lastState = { text: '', sync: null }; // zuletzt übernommener Stand
+let session = 0; // ändert sich mit der Verbindung: Eine Antwort auf eine frühere wird verworfen
+let denied = false; // Schlüssel abgelehnt: nicht von selbst weiter versuchen, sonst sperrt die Gegenstelle dieses Gerät
 const listeners = new Set();
 
 export const getSync = () => ({ ...state, config });
@@ -145,6 +147,14 @@ export async function checkServer(cfg) {
   return { mode: hasData(db) ? 'anderes' : 'uebernehmen', inventoryId, counts };
 }
 
+/** Noch laufenden Abgleich mit der bisherigen Gegenstelle aufgeben. Was er schon gesendet hat, geht später noch einmal mit und zählt nur einmal. */
+function newSession() {
+  session++;
+  denied = false;
+  clearTimeout(timer);
+  set({ running: false });
+}
+
 /** Neue Verbindung, gleiches Gerät: Die Kennung bleibt, alles andere kommt aus cfg. */
 const joined = (before, cfg) => ({ deviceId: before ? before.deviceId : uid(), ...cfg });
 
@@ -164,24 +174,23 @@ export async function previewMerge(cfg) {
 /** Schritt 3: Verbindung merken und zum ersten Mal abgleichen. replace: Stand des Heimservers ersetzt den hiesigen. */
 export async function connect(cfg, { replace = false, inventoryId = '', merge = null } = {}) {
   const before = config;
-  config = joined(before, cfg);
+  const next = joined(before, cfg);
   if (merge) {
     // Erst sichern, dann hier zusammenführen; gesendet wird danach wie bei jedem Abgleich nur das Neue.
-    try {
-      const answer = await fetchShared(config, config.deviceId);
-      const problem = backupBefore('zusammenfuehren') || applyQuietly(combine(getDb(), answer, merge));
-      if (problem) throw new Error(`${problem} Es wurde nichts zusammengeführt.`);
-    } catch (e) {
-      config = before;
-      throw e;
-    }
+    const answer = await fetchShared(next, next.deviceId);
+    newSession();
+    const problem = backupBefore('zusammenfuehren') || applyQuietly(combine(getDb(), answer, merge));
+    if (problem) throw new Error(`${problem} Es wurde nichts zusammengeführt.`);
+    config = next;
     write(CONFIG, config);
     set({ otherInventory: false, last: null });
     await run();
     return;
   }
+  newSession();
+  config = next;
   if (!(await run({ replace, inventoryId }))) {
-    const text = state.last.text;
+    const text = (state.last && state.last.text) || 'Bitte noch einmal versuchen.';
     config = before;
     set({ last: null });
     localStorage.removeItem(LAST);
@@ -192,12 +201,17 @@ export async function connect(cfg, { replace = false, inventoryId = '', merge = 
 }
 
 /** Lager und Kenntnis des letzten Abgleichs bleiben: Ein späteres Verbinden macht dort weiter. */
-export function disconnect() {
-  if (isMain()) { mainStop(); shared = null; mainProblem = ''; }
+export async function disconnect() {
+  newSession();
+  if (isMain()) {
+    await run(); // zuletzt Empfangenes von anderen Geräten noch in das eigene Lager übernehmen
+    mainStop();
+    shared = null;
+    mainProblem = '';
+  }
   localStorage.removeItem(CONFIG);
   localStorage.removeItem(LAST);
   config = null;
-  lastState = '';
   clearTimeout(timer);
   set({ last: null, otherInventory: false });
 }
@@ -238,6 +252,7 @@ function serve() {
 export async function becomeMain(person) {
   const before = config;
   const db = getDb();
+  newSession();
   config = { ...joined(before, { art: 'haupt', person, key: newKey(), port: 8443, background: false }) };
   shared = newStore((db.sync && db.sync.inventoryId) || `android-${config.deviceId}`);
   const problem = mainSave(JSON.stringify(shared)) || serve();
@@ -289,9 +304,10 @@ export async function run({ replace = false, all = false, inventoryId = '', manu
   if (manual) searchedAt = 0;
   clearTimeout(timer);
   set({ running: true });
+  const mine = session;
   try {
     if (replace) {
-      const problem = hasData(getDb()) ? backupBefore('verbinden') : '';
+      const problem = backupBefore('verbinden');
       if (problem) return finish(false, `${problem} Es wurde nichts ersetzt.`);
     }
     const sent = getDb();
@@ -301,7 +317,8 @@ export async function run({ replace = false, all = false, inventoryId = '', manu
       inventoryId: (sent.sync && sent.sync.inventoryId) || inventoryId || `android-${config.deviceId}`,
       localHasData: !!sent.sync || hasData(sent), replaceLocal: replace, epoch: all ? '' : (sent.sync && sent.sync.epoch) || '', changes,
     });
-    if (!config) return finish(false, 'Getrennt.');
+    if (mine !== session) return false;
+    denied = a.status === 401;
     if (a.status === 409 && a.data && a.data.conflict === 'epoch' && !all) {
       state = { ...state, running: false };
       return await run({ all: true });
@@ -312,10 +329,10 @@ export async function run({ replace = false, all = false, inventoryId = '', manu
     }
     if (a.status !== 200 || !a.data || !a.data.ok || !a.data.state) return finish(false, problemText(a, config));
     const stateText = JSON.stringify(a.data.state);
-    if (changes.length || replace || stateText !== lastState || getDb() !== sent) {
+    if (changes.length || replace || stateText !== lastState.text || getDb().sync !== lastState.sync || getDb() !== sent) {
       const problem = applyQuietly(applyState(getDb(), sent, a.data, { replace }));
       if (problem) return finish(false, `Der Stand ${peer().des} passt nicht zu dieser App-Version, es wurde nichts geändert. ${problem}`);
-      lastState = stateText;
+      lastState = { text: stateText, sync: getDb().sync };
     }
     if (a.data.rejected && a.data.rejected.length) {
       const fresh = describeRejected(a.data.rejected, changes, a.data.state);
@@ -328,6 +345,7 @@ export async function run({ replace = false, all = false, inventoryId = '', manu
     if (getDb() !== sent && pendingCount(getDb())) later();
     return finish(true, '');
   } catch (e) {
+    if (mine !== session) return false;
     return finish(false, `Abgleich fehlgeschlagen: ${e.message}`);
   }
 }
@@ -342,7 +360,7 @@ const busy = () => state.running || !!document.querySelector('.dialog');
 
 /** Bald abgleichen, aber nicht mitten in einer Eingabe. */
 function later(ms = AFTER_CHANGE_MS) {
-  if (!config) return;
+  if (!config || denied) return;
   clearTimeout(timer);
   timer = setTimeout(() => {
     if (paused) return;

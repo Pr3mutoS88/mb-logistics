@@ -1,4 +1,4 @@
-# MB Lager für Android – Version 1.3.0
+# MB Lager für Android – Version 1.3.1
 
 Eigenständige Lager-App für Smartphones und Tablets ab Android 7. Sie braucht weder PC noch Server. Auf Wunsch teilen sich
 mehrere Android-Geräte im WLAN ein Lager, entweder mit einem von ihnen als Hauptgerät oder über den eigenen

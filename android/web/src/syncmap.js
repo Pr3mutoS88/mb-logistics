@@ -6,14 +6,14 @@
 // Der Stand liegt in lager.json neben den Daten: Auch nach dem Einlesen einer Sicherung passt beides zusammen.
 
 import { categoryId, recordHash, FREE_ENTRY_PREFIX } from '../../../heimserver/syncCore.mjs';
-import { makeStorno, round3 } from './domain.js';
+import { makeStorno, round3, uid } from './domain.js';
 
 const TABLES = ['items', 'locations', 'categories', 'shoppingList'];
 const byId = (rows) => new Map((rows || []).map((r) => [r.id, r]));
 const recordsOf = (db) => (db.sync && db.sync.records) || {};
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
-export const hasData = (db) => db.items.length > 0 || db.bookings.length > 0;
+export const hasData = (db) => db.items.length > 0 || db.bookings.length > 0 || db.shopping.length > 0;
 
 // ------------------------------------------------------------------ Buchungen
 
@@ -236,7 +236,8 @@ export function applyState(cur, sent, answer, { replace = false } = {}) {
     for (const rec of state[t] || []) {
       seen.add(rec.id);
       const now = mine.get(rec.id);
-      if (now !== before.get(rec.id)) { if (now) out.push(now); continue; }
+      if (now && now !== before.get(rec.id)) { out.push(now); continue; }
+      if (!now && before.has(rec.id) && !keepAlso(rec.id)) continue; // gerade hier gelöscht, und niemand hat inzwischen darauf gebucht
       const next = fromServer(rec, now);
       if (next) out.push(next);
     }
@@ -272,11 +273,13 @@ export function applyState(cur, sent, answer, { replace = false } = {}) {
   const names = byId(state.categories);
   for (const rec of state.items || []) if (rec.category && rec.category.trim() && !names.has(categoryId(rec.category))) names.set(categoryId(rec.category), { name: rec.category.trim() });
   const sentCats = new Set(sent.categories.map(catKey));
+  // „snacks“ kann hier schon die Kennung einer inzwischen umbenannten Kategorie sein
+  const takenIds = new Set(cur.categories.map((c) => c.id));
   const categories = [];
   for (const [id, rec] of names) {
     const mine = mineByName.get(id);
     if (!replace && !mine && sentCats.has(id)) continue; // gerade hier gelöscht oder umbenannt
-    categories.push({ id: mine ? mine.id : id, name: rec.name });
+    categories.push({ id: mine ? mine.id : takenIds.has(id) ? uid() : id, name: rec.name });
   }
   if (!replace) for (const c of cur.categories) if (!names.has(catKey(c)) && !sentCats.has(catKey(c))) categories.push(c);
 

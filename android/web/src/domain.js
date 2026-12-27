@@ -258,16 +258,19 @@ export function makeAdjust(db, { itemId, locationId, expiry, counted, note }, st
   return makeBooking({ type: 'adjust', itemId, locationId, expiry, counted, delta: round3(counted - cur), note });
 }
 
+/** Würde der Bestand ohne diese Buchung negativ? Fehlmengen, die es schon vorher gab (zwei Geräte ohne Verbindung), zählen nicht. */
+export function neededLater(db, booking) {
+  const now = computeStock(db);
+  const without = computeStock(db, { skipId: booking.id });
+  return [...without.positions.values()].some((p) => p.itemId === booking.itemId && p.qty < -0.0005
+    && p.qty < available(now, p.itemId, p.locationId, p.expiry) - 0.0005);
+}
+
 /** Darf diese Buchung storniert werden? Rückgabe: Fehlermeldung oder null */
 export function stornoProblem(db, booking) {
   if (booking.type === 'storno') return 'Ein Storno kann nicht storniert werden.';
   if (cancelledIds(db).has(booking.id)) return 'Diese Buchung ist bereits storniert.';
-  const without = computeStock(db, { skipId: booking.id });
-  for (const p of without.positions.values()) {
-    if (p.itemId === booking.itemId && p.qty < -0.0005) {
-      return 'Storno nicht möglich: Der Bestand würde negativ (die Ware wurde inzwischen schon entnommen oder umgelagert).';
-    }
-  }
+  if (neededLater(db, booking)) return 'Storno nicht möglich: Der Bestand würde negativ (die Ware wurde inzwischen schon entnommen oder umgelagert).';
   return null;
 }
 

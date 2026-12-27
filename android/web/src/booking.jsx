@@ -2,7 +2,7 @@
 import { useMemo, useState } from 'preact/hooks';
 import { Dialog, Field, Icon, QtyInput, Segmented, Select, useApp } from './ui.jsx';
 import {
-  BOOKING_TYPES, available, fmtDate, fmtQty, fmtQtyInput, locName, makeAdjust, makeBooking, makeStorno, parseQty, positionsOf, validateBooking, computeStock,
+  BOOKING_TYPES, available, fmtDate, fmtQty, fmtQtyInput, locName, makeAdjust, makeBooking, makeStorno, neededLater, parseQty, positionsOf, validateBooking, computeStock,
 } from './domain.js';
 import { commit, getDb } from './store.js';
 
@@ -27,9 +27,7 @@ export function bookAndNotify(app, booking) {
       label: 'Rückgängig',
       run: () => {
         const db = getDb();
-        const without = computeStock(db, { skipId: booking.id });
-        const negative = [...without.positions.values()].some((p) => p.qty < -0.0005);
-        if (negative) { app.toast('Rückgängig nicht mehr möglich – bitte im Verlauf stornieren.', { kind: 'warn' }); return; }
+        if (neededLater(db, booking)) { app.toast('Rückgängig nicht mehr möglich – bitte im Verlauf stornieren.', { kind: 'warn' }); return; }
         const now = db.bookings.find((b) => b.id === booking.id);
         if (!now || computeStock(db).cancelled.has(booking.id)) return;
         // Schon beim Heimserver: Dort wird nichts gelöscht, ein Storno hebt die Buchung für alle Geräte auf.

@@ -2,6 +2,16 @@
 
 Diese Punkte zeigt die App beim Update an.
 
+## 1.3.1 (27.12.2026)
+
+- Verbinden ersetzt eine vorhandene Einkaufsliste nicht mehr ohne Rückfrage, und die App legt vorher immer eine Sicherung an
+- Umbenannte Kategorien können den Abgleich nicht mehr blockieren
+- Nach dem Einlesen einer älteren Sicherung holt der nächste Abgleich wieder alles Neuere
+- Neu verbinden und Hauptgerät werden klappen auch, während noch ein Abgleich läuft
+- Nach „Zugang erneuern“ sperrt sich ein altes Gerät nicht mehr durch eigene Versuche aus
+- Beim Beenden des Hauptgeräts bleiben die zuletzt eingegangenen Buchungen auch dort erhalten
+- Stornieren und „Rückgängig“ gehen auch, wenn anderswo eine Fehlmenge besteht
+
 ## 1.3.0 (27.12.2026)
 
 - Ein Lager auf mehreren Android-Geräten ganz ohne PC: Ein Gerät wird Hauptgerät, die anderen scannen seinen QR-Code (Verwaltung → Gemeinsames Lager)

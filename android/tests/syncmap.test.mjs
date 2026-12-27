@@ -277,3 +277,30 @@ test('Zufallsprobe: drei Geräte, 400 Schritte, am Ende überall derselbe Bestan
   for (const db of geraete) { gleicherBestand(db, srv.store); assert.deepEqual(buildChanges(db), []); assert.deepEqual(db.bookings.map((b) => b.id), geraete[0].bookings.map((b) => b.id)); }
   assert.ok(fromMovements(Object.values(srv.store.tables.movements)).length > 200);
 });
+
+test('Kategorie umbenannt, während ein anderes Gerät noch die alte benutzt: Der Abgleich läuft weiter', () => {
+  const srv = heimserver();
+  const start = lager();
+  let a = srv.abgleichen(start.db);
+  let b = srv.abgleichen(emptyDb(), { replace: true });
+  const alt = b.categories.find((c) => c.id === b.items.find((i) => i.id === start.reis).categoryId);
+  b = aendern(b, 'categories', alt.id, { name: 'Umbenannt' });
+  a = aendern(a, 'items', start.reis, { name: 'Basmati' });
+  a = srv.abgleichen(a);
+  b = srv.abgleichen(b);
+  a = srv.abgleichen(a);
+  b = srv.abgleichen(b);
+  const kategorie = (x) => x.categories.find((c) => c.id === x.items.find((i) => i.id === start.reis).categoryId).name;
+  assert.equal(kategorie(a), kategorie(b));
+  assert.deepEqual(buildChanges(b), []);
+});
+
+test('Artikel hier gelöscht, während im selben Abgleich eine Buchung darauf ankommt: Er bleibt', () => {
+  const srv = heimserver();
+  const { db, l1 } = lager();
+  const a = srv.abgleichen(db);
+  const [b] = buchen(srv.abgleichen(emptyDb(), { replace: true }), { type: 'in', itemId: 'id-reis', locationId: l1, qty: 2 });
+  srv.abgleichen(b);
+  const danach = srv.abgleichen(a, { waehrend: (x) => ({ ...x, items: x.items.filter((i) => i.id !== 'id-reis') }) });
+  gleicherBestand(danach, srv.store);
+});

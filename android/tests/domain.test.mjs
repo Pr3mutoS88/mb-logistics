@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  emptyDb, computeStock, makeBooking, makeAdjust, validateBooking, stornoProblem, makeStorno, lowStock,
+  emptyDb, computeStock, makeBooking, makeAdjust, validateBooking, neededLater, stornoProblem, makeStorno, lowStock,
   backupReminder, isLow, latestExport, expiringPositions, shoppingText, makeShoppingEntry, validateDb, parseQty, fmtQty, fmtQtyInput, sameBarcode, positionsOf, findByBarcode,
   isValidIsoDate, addDays, daysBetween, norm, matchesSearch,
 } from '../web/src/domain.js';
@@ -180,4 +180,12 @@ test('UPC-Code mit und ohne führende Null ist derselbe Barcode', () => {
   assert.equal(findByBarcode(db, '0012345678905').id, db.items[0].id);
   assert.equal(sameBarcode('', ''), false);
   assert.equal(sameBarcode('4001234567890', '4001234567891'), false);
+});
+
+test('Fehlmenge nach zwei gleichzeitigen Entnahmen: Storno einer Entnahme bleibt möglich', () => {
+  const b = (id, type, itemId, qty) => ({ id, ts: '2026-12-01T08:00:00.000Z', type, itemId, locationId: 'l', expiry: null, qty });
+  const db = { bookings: [b('a', 'in', 'reis', 1), b('b', 'out', 'reis', 1), b('c', 'out', 'reis', 1), b('d', 'out', 'reis', 1), b('e', 'in', 'milch', 1)] };
+  assert.equal(stornoProblem(db, db.bookings[3]), null);
+  assert.match(stornoProblem(db, db.bookings[0]), /negativ/);
+  assert.equal(neededLater(db, db.bookings[4]), false); // ein anderer Artikel mit Fehlmenge stört nicht
 });
