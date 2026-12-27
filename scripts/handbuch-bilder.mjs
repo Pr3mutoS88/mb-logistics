@@ -87,7 +87,7 @@ const top = (page) => page.evaluate(() => window.scrollTo(0, 0));
   await shot("desktop", async (f) => { await top(w.page); await w.page.screenshot(jpg(f)); });
   await w.page.context().close();
   const wd = await open({ width: 1000, height: 700, dark: true });
-  await shot("site-desktop", async () => { await top(wd.page); await wd.page.screenshot({ path: join(SITE, "desktop-dunkel.png") }); });
+  await shot("site-desktop", async () => { await wd.find("Tomaten"); await wd.page.waitForTimeout(300); await top(wd.page); await wd.page.screenshot({ path: join(SITE, "desktop-dunkel.png") }); });
   await wd.tab("Historie");
   await shot("site-analyse", async () => {
     await wd.vis.getByRole("button", { name: "Analyse", exact: true }).click();
@@ -105,9 +105,14 @@ const top = (page) => page.evaluate(() => window.scrollTo(0, 0));
 {
   const g = await open();
   const p = g.page;
-  await shot("bestand", (f) => part(p, g.vis.locator(".panel").first(), f, 780));
+  await shot("bestand", async (f) => { await g.find("Tomaten"); await p.waitForTimeout(300); await part(p, g.vis.locator(".panel").first(), f, 780); await g.vis.getByLabel("Suche leeren").click(); });
   await shot("zuletzt-gebucht", (f) => part(p, g.vis.locator(".recent-items"), f, 300, 6));
-  await shot("bestand-filter", (f) => part(p, g.vis.locator(".stock-filters"), f, 300, 6));
+  await shot("bestand-filter", async (f) => {
+    const filter = g.vis.getByRole("button", { name: "Filter", exact: true });
+    await filter.click();
+    await part(p, g.vis.locator("#stock-filter-panel"), f, 300, 6);
+    await filter.click();
+  });
   await shot("buchung-einlagern", async (f) => {
     await (await g.find("Spaghetti")).getByRole("button", { name: "Einlagern" }).click();
     await p.locator(".booking-modal input[inputmode=decimal]").fill("3");

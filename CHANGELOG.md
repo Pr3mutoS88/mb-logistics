@@ -1,5 +1,10 @@
 # Änderungen
 
+## 2.11.0 „Aufgeräumt“ (27.12.2026)
+
+- Bestand startet mit der Suche im Mittelpunkt. Die komplette Liste lässt sich ein- und ausblenden, die Filter ebenso.
+- Die Suche findet auch Artikel, die gerade keinen Bestand haben.
+
 ## 2.10.0 „Alltag“ (27.12.2026)
 
 - „1 entnehmen“ direkt nach dem Scan: bucht sofort eine Einheit mit dem ältesten MHD, mit Rückgängig.
