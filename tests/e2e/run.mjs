@@ -213,6 +213,38 @@ try {
   });
   const parse = (t) => Number(String(t).replace(/[^\d,.-]/g, "").replace(/\./g, "").replace(",", "."));
   let before = 0;
+  await check("Buchen: MHD wandert nicht zum nächsten Artikel, Doppeltippen bucht einmal, ohne MHD richtig gemeldet", async () => {
+    await A.tab("Bestand");
+    const v = A.visible();
+    const modal = A.page.locator(".booking-modal");
+    const open = async (n, button) => {
+      await v.locator("article.item").nth(n).getByRole("button", { name: button }).click();
+    };
+    const bookings = () => A.page.evaluate(async () => {
+      const db = await new Promise((ok) => { const r = indexedDB.open("private-inventory-variante-a"); r.onsuccess = () => ok(r.result); });
+      return new Promise((ok) => { const r = db.transaction("movements").objectStore("movements").count(); r.onsuccess = () => { db.close(); ok(r.result); }; });
+    });
+    await v.getByRole("button", { name: /Komplette Liste anzeigen/ }).click();
+    await open(0, "Einlagern");
+    await modal.locator("input[type=date]").fill("2027-12-24");
+    await modal.getByRole("button", { name: "Abbrechen" }).click();
+    await open(1, "Einlagern");
+    expect((await modal.locator("input[type=date]").inputValue()) === "", "MHD des vorigen Artikels übernommen");
+    const place = modal.locator("select").nth(1);
+    if (!(await place.inputValue())) await place.selectOption({ index: 1 });
+    const start = await bookings();
+    await modal.getByRole("button", { name: /buchen/ }).evaluate((b) => { b.click(); b.click(); });
+    await A.page.getByRole("button", { name: "OK", exact: true }).click();
+    expect((await bookings()) === start + 1, `${(await bookings()) - start} Buchungen nach Doppeltippen`);
+    await open(1, "Entnehmen");
+    if (!(await place.inputValue())) await place.selectOption({ index: 1 });
+    await modal.locator("select").nth(2).selectOption("__NO_EXPIRY__");
+    await modal.getByRole("button", { name: /buchen/ }).click();
+    const text = await A.page.locator(".result-message").innerText();
+    expect(!/Invalid/.test(text), text);
+    await A.page.getByRole("button", { name: "OK", exact: true }).click();
+    await v.getByRole("button", { name: "Komplette Liste ausblenden" }).click();
+  });
   await check("Bestand: aufgeräumter Start, Suche, komplette Liste und Filter ein- und ausblenden", async () => {
     await A.tab("Bestand");
     const v = A.visible();

@@ -27,6 +27,7 @@ import { formatDateOnly } from "../../domain/stock";
 import { uid, iso } from "../../state/InventoryContext";
 import { db, type Movement } from "../../db";
 import { useInventory } from "../../state/InventoryContext";
+import { useOnce } from "../../ui/useOnce";
 
 export function StockPage() {
   const {
@@ -44,6 +45,7 @@ export function StockPage() {
     withWriteTransaction,
     movements,
   } = useInventory();
+  const once = useOnce();
   const [scanOpen, setScanOpen] = useState(false);
   const [receivingOpen, setReceivingOpen] = useState(false);
   const { totalFor, byLocation, availableLots, undatedBalance, lotIntegrityMessage } = stock;
@@ -139,7 +141,10 @@ export function StockPage() {
     chooseBookingItem(itemId, kind);
     setAmount("1");
     setNote("");
-    setExpiryDate("");
+    // Liegt der Artikel nur an einem Platz, ist dieser schon gewählt: dann auch gleich das älteste MHD vorschlagen.
+    const stocked = kind === "issue" ? locations.filter((l) => byLocation(itemId, l.id) > 0) : [];
+    if (stocked.length === 1) suggestExpiryForIssue(itemId, stocked[0].id);
+    else setExpiryDate("");
     setBookingMessage("");
     setBookingModalOpen(true);
     setNotice(
@@ -219,7 +224,8 @@ export function StockPage() {
   const narrowed = Boolean(searchText) || activeFilterCount > 0;
   const showItems = listOpen || narrowed;
   const fullListVisible = listOpen && !narrowed;
-  const hasStock = (itemId: string) => locations.some((l) => byLocation(itemId, l.id) > 0);
+  // Auch widersprüchliche (negative) Bestände zeigen, damit sie gezählt werden können.
+  const hasStock = (itemId: string) => locations.some((l) => byLocation(itemId, l.id) !== 0);
   const fullListCount = items.filter((i) => hasStock(i.id)).length;
   const matchesLocation = (itemId: string) => {
     // Wer gezielt sucht, findet auch Artikel, die gerade aufgebraucht sind.
@@ -315,7 +321,7 @@ export function StockPage() {
     const itemNameForReceipt = items.find((i) => i.id === selectedItem)?.name || "Artikel";
     const locationForReceipt = locations.find((l) => l.id === selectedLocation);
     const actionLabel = kind === "receipt" ? "Wareneingang" : "Entnahme";
-    const message = `${actionLabel} erfolgreich gebucht!\n\nArtikel: ${itemNameForReceipt}\nMenge: ${formatQuantity(qty)} ${items.find((i) => i.id === selectedItem)?.unit || ""}\nLagerplatz: ${locationForReceipt?.code || ""} – ${locationForReceipt?.name || ""}${expiryDate ? `\nMHD: ${new Date(expiryDate + "T00:00:00").toLocaleDateString("de-DE")}` : ""}`;
+    const message = `${actionLabel} erfolgreich gebucht!\n\nArtikel: ${itemNameForReceipt}\nMenge: ${formatQuantity(qty)} ${items.find((i) => i.id === selectedItem)?.unit || ""}\nLagerplatz: ${locationForReceipt?.code || ""} – ${locationForReceipt?.name || ""}${m.expiryDate ? `\nMHD: ${formatDateOnly(m.expiryDate)}` : ""}`;
     setNotice(`${actionLabel} erfolgreich gebucht: ${itemNameForReceipt} (${formatQuantity(qty)}).`);
     showResult(message);
     setBookingModalOpen(false);
@@ -339,6 +345,7 @@ export function StockPage() {
                 setAmount("1");
                 setExpiryDate("");
                 setNote("");
+                setBookingMessage("");
                 setBookingModalOpen(true);
                 setNotice("Wareneingang vorbereiten: Artikel auswählen, Menge und Lagerplatz prüfen.");
               }}
@@ -671,26 +678,14 @@ export function StockPage() {
                   <button
                     className="primary compact"
                     disabled={!canWrite}
-                    onClick={() => {
-                      setSelectedItem(i.id);
-                      setBookingKind("receipt");
-                      chooseBookingItem(i.id, "receipt");
-                      setBookingModalOpen(true);
-                      setNotice(`Wareneingang für ${i.name} vorbereitet.`);
-                    }}
+                    onClick={() => openBooking(i.id, "receipt")}
                   >
                     <ArrowDownToLine size={14} /> Einlagern
                   </button>
                   <button
                     className="secondary compact"
                     disabled={!canWrite || totalFor(i.id) <= 0}
-                    onClick={() => {
-                      setSelectedItem(i.id);
-                      setBookingKind("issue");
-                      chooseBookingItem(i.id, "issue");
-                      setBookingModalOpen(true);
-                      setNotice(`Entnahme für ${i.name} vorbereitet.`);
-                    }}
+                    onClick={() => openBooking(i.id, "issue")}
                   >
                     <ArrowUpFromLine size={14} /> Entnehmen
                   </button>
@@ -891,7 +886,7 @@ export function StockPage() {
               <button className="secondary" onClick={() => setBookingModalOpen(false)}>
                 Abbrechen
               </button>
-              <button className="primary" disabled={!canWrite} onClick={() => void book(bookingKind)}>
+              <button className="primary" disabled={!canWrite} onClick={() => void once(() => book(bookingKind))}>
                 {bookingKind === "receipt" ? <ArrowDownToLine size={16} /> : <ArrowUpFromLine size={16} />}{" "}
                 {bookingKind === "receipt" ? "Wareneingang buchen" : "Entnahme buchen"}
               </button>

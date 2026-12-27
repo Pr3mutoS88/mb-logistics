@@ -65,7 +65,7 @@
   @page {
     size: A4; margin: 18mm 16mm 18mm 16mm;
     @top-left { content: "MB Logistics – Benutzerhandbuch"; font: 8pt "DejaVu Sans", Arial, sans-serif; color: #5c6b60; border-bottom: .3pt solid #b9c7bd; }
-    @top-right { content: "Version 2.11.0"; font: 8pt "DejaVu Sans", Arial, sans-serif; color: #5c6b60; border-bottom: .3pt solid #b9c7bd; }
+    @top-right { content: "Version 2.11.1"; font: 8pt "DejaVu Sans", Arial, sans-serif; color: #5c6b60; border-bottom: .3pt solid #b9c7bd; }
     @bottom-left { content: "© 2026 Maximilian Baumbach · Alle Rechte vorbehalten"; font: 8pt "DejaVu Sans", Arial, sans-serif; color: #5c6b60; border-top: .3pt solid #b9c7bd; }
     @bottom-right { content: "Seite " counter(page) " von " counter(pages); font: 8pt "DejaVu Sans", Arial, sans-serif; color: #5c6b60; border-top: .3pt solid #b9c7bd; }
   }
@@ -89,10 +89,10 @@
   }
 </style>
 </head>
-<body data-version="2.11.0" data-server-version="1.7.0" data-date="27.12.2026">
+<body data-version="2.11.1" data-server-version="1.7.1" data-date="27.12.2026">
 <div class="appbar screen-only">
   <span>Handbuch</span>
-  <span><a href="MB-Logistics-Handbuch.pdf" download>PDF</a> <a href="../index.html">← Zurück zur App</a></span>
+  <span><a href="MB-Logistics-Handbuch.pdf?v=2.11.1" download>PDF</a> <a href="../index.html">← Zurück zur App</a></span>
 </div>
 <main>
 
@@ -101,8 +101,8 @@
   <h1>MB Logistics – Lagerverwaltung</h1>
   <p class="sub">Benutzerhandbuch</p>
   <table>
-    <tr><td>App-Version</td><td><b>2.11.0</b></td></tr>
-    <tr><td>Heimserver</td><td><b>1.7.0</b></td></tr>
+    <tr><td>App-Version</td><td><b>2.11.1</b></td></tr>
+    <tr><td>Heimserver</td><td><b>1.7.1</b></td></tr>
     <tr><td>Stand</td><td>27.12.2026</td></tr>
     <tr><td>Geräte</td><td>Linux-Desktop-App, iPhone, iPad, Browser im Heimnetz</td></tr>
   </table>
@@ -259,7 +259,7 @@
 <ol>
   <li>Beim Artikel auf <b>Einlagern</b> tippen (oder oben auf <b>Einlagern</b> und den Artikel auswählen).</li>
   <li><b>Lagerplatz</b> prüfen: Vorgeschlagen ist ein Platz, an dem der Artikel schon liegt. Als voll markierte Plätze sind nicht möglich.</li>
-  <li><b>Menge</b> eingeben – Komma oder Punkt, z. B. „0,5“.</li>
+  <li><b>Menge</b> eingeben – Komma oder Punkt, z. B. „0,5“. „1.500“ bedeutet 1500.</li>
   <li>Optional <b>MHD</b> und eine <b>Notiz</b> eintragen.</li>
   <li><b>Wareneingang buchen</b>. Eine Bestätigung fasst die Buchung zusammen.</li>
 </ol>
@@ -587,6 +587,7 @@
 <h2 id="k15">15 Versionsgeschichte</h2>
 <table class="grid" id="versionen">
   <tr><th>Version</th><th>Datum</th><th>Neu und geändert</th></tr>
+  <tr><td>2.11.1</td><td>27.12.2026</td><td>Fehlerbehebungen beim Buchen (MHD des vorigen Artikels, doppeltes Tippen, Meldung bei Ware ohne MHD), Mengen mit Tausenderpunkt. Heimserver 1.7.1 gleicht große Lager schneller über WLAN ab und schont die Festplatte.</td></tr>
   <tr><td>2.11.0</td><td>27.12.2026</td><td>Aufgeräumter Reiter Bestand: Suche im Mittelpunkt, komplette Liste und Filter auf Wunsch ein- und ausblendbar. Die Suche findet auch Artikel ohne Bestand.</td></tr>
   <tr><td>2.10.0</td><td>27.12.2026</td><td>„1 entnehmen“ direkt nach dem Scan, mehrere Barcodes je Artikel, freie Einträge auf der Kaufliste, Anzeige noch nicht abgeglichener Änderungen, dasselbe Lager auf mehreren PCs. Sicherungen enthalten Kaufliste und Belegzuordnungen. Offline-Buchungen auf inzwischen gelöschte Artikel gehen nicht mehr verloren. Heimserver 1.7.0 erneuert sein Zertifikat selbst.</td></tr>
   <tr><td>2.9.0</td><td>26.12.2026</td><td>Updates für Desktop-App und Heimserver über die Aktualisierungsverwaltung (signierte Paketquelle), Einrichtung mit einem Befehl pro PC. Heimserver 1.6.0 als eigenes Paket mit dem Befehl <code>mb-logistics-heimserver</code> und Eintrag im Startmenü; die Lagerdaten bleiben am bisherigen Ort.</td></tr>
@@ -606,7 +607,7 @@
 </table>
 
 <p>Für enthaltene Bausteine Dritter gelten deren eigene Lizenzen: <a href="../THIRD-PARTY-NOTICES.txt">THIRD-PARTY-NOTICES.txt</a> (liegt der App bei).</p>
-<p class="copyright">© 2026 Maximilian Baumbach. Alle Rechte vorbehalten. MB Logistics – Benutzerhandbuch, Version 2.11.0, Stand 27.12.2026.</p>
+<p class="copyright">© 2026 Maximilian Baumbach. Alle Rechte vorbehalten. MB Logistics – Benutzerhandbuch, Version 2.11.1, Stand 27.12.2026.</p>
 </main>
 </body>
 </html>

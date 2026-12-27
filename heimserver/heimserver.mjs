@@ -11,6 +11,8 @@ import { fileURLToPath } from "node:url";
 import { networkInterfaces, hostname as osHostname } from "node:os";
 import { timingSafeEqual, X509Certificate } from "node:crypto";
 import { execFile } from "node:child_process";
+import { promisify } from "node:util";
+import { gzip } from "node:zlib";
 import { datasetToStore, emptyStore, mergeChanges, newEpoch, storeState, storeToDataset, SYNC_TABLES } from "./syncCore.mjs";
 import { needsRenewal } from "./zertifikat.mjs";
 import { allowedOrigins, createRateLimiter, isAllowedClient, normalizeIp, parseNetworks } from "./sicherheit.mjs";
@@ -22,8 +24,9 @@ const CONFIG_FILE = join(DATA_DIR, "einstellungen.json");
 const STORE_FILE = join(DATA_DIR, "lager.json");
 const BACKUP_DIR = join(DATA_DIR, "sicherungen");
 const CERT_DIR = join(DATA_DIR, "zertifikate");
-const SERVER_VERSION = "1.7.0";
+const SERVER_VERSION = "1.7.1";
 const MAX_BODY = 50 * 1024 * 1024;
+const IDLE_SAVE_MS = 15 * 60_000;
 
 function log(...args) {
   console.log(new Date().toLocaleString("de-DE"), "–", ...args);
@@ -104,6 +107,12 @@ function loadStore() {
   throw new Error(`lager.json ${problem} und es gibt keine lesbare Sicherung. Bitte die Dateien in ${DATA_DIR} prüfen.`);
 }
 
+/** Tagessicherung nach lokalem Datum (nicht UTC), damit Abgleiche kurz nach Mitternacht richtig zugeordnet werden. */
+function dailyBackupFile(now = new Date()) {
+  const day = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  return join(BACKUP_DIR, `lager-${day}.json`);
+}
+
 /** Atomar speichern (erst Zwischendatei, dann umbenennen) und täglich eine Sicherung anlegen. */
 function saveStore(store, keepBackups) {
   mkdirSync(DATA_DIR, { recursive: true });
@@ -113,10 +122,7 @@ function saveStore(store, keepBackups) {
   if (existsSync(STORE_FILE)) renameSync(STORE_FILE, PREVIOUS_FILE);
   renameSync(tmp, STORE_FILE);
   mkdirSync(BACKUP_DIR, { recursive: true });
-  // Tagessicherung nach lokalem Datum (nicht UTC), damit Abgleiche kurz nach Mitternacht richtig zugeordnet werden.
-  const now = new Date();
-  const day = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-  const daily = join(BACKUP_DIR, `lager-${day}.json`);
+  const daily = dailyBackupFile();
   writeFileSync(`${daily}.tmp`, JSON.stringify(storeToDataset(store), null, 1));
   renameSync(`${daily}.tmp`, daily);
   const backups = readdirSync(BACKUP_DIR)
@@ -135,6 +141,9 @@ const MIME = {
   ".json": "application/json; charset=utf-8",
   ".webmanifest": "application/manifest+json; charset=utf-8",
   ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".webp": "image/webp",
+  ".pdf": "application/pdf",
   ".svg": "image/svg+xml",
   ".ico": "image/x-icon",
   ".woff2": "font/woff2",
@@ -150,6 +159,16 @@ function send(res, status, body, headers = {}) {
     ...headers,
   });
   res.end(data);
+}
+
+const compress = promisify(gzip);
+
+/** Große JSON-Antworten im WLAN gepackt senden: Der komplette Lagerstand schrumpft damit auf etwa ein Zehntel. */
+async function sendState(req, res, body, headers, local) {
+  const text = JSON.stringify(body);
+  if (local || text.length < 2048 || !/\bgzip\b/.test(String(req.headers["accept-encoding"] || "")))
+    return send(res, 200, text, { ...headers, "Content-Type": MIME[".json"] });
+  return send(res, 200, await compress(text, { level: 1 }), { ...headers, "Content-Type": MIME[".json"], "Content-Encoding": "gzip" });
 }
 
 function readBody(req) {
@@ -197,10 +216,11 @@ function serveStatic(req, res) {
   }
   if (!existsSync(target)) return send(res, 503, "Die App-Dateien fehlen. Bitte das Paket mb-logistics-heimserver neu installieren.");
   const ext = extname(target);
-  const noCache = ext === ".html" || target.endsWith("sw.js") || target.endsWith("registerSW.js") || ext === ".webmanifest";
+  // Nur assets/ trägt eine Prüfsumme im Dateinamen. Alles andere (z. B. das Handbuch) ändert sich unter gleichem Namen.
+  const hashed = target.startsWith(join(APP_DIR, "assets") + sep);
   res.writeHead(200, {
     "Content-Type": MIME[ext] || "application/octet-stream",
-    "Cache-Control": noCache ? "no-cache" : "public, max-age=31536000, immutable",
+    "Cache-Control": hashed ? "public, max-age=31536000, immutable" : "no-cache",
     "X-Content-Type-Options": "nosniff",
   });
   res.end(readFileSync(target));
@@ -210,6 +230,7 @@ function serveStatic(req, res) {
 
 function createApi(config, origins) {
   let store = loadStore();
+  let lastSaved = 0;
   const limiter = createRateLimiter();
   return async function api(req, res, { local }) {
     const url = new URL(req.url, "http://x");
@@ -286,16 +307,21 @@ function createApi(config, origins) {
       const { applied, rejected } = replaceLocal ? { applied: 0, rejected: [] } : mergeChanges(next, changes);
       const now = new Date().toISOString();
       next.devices[deviceId] = { name: String(deviceName || "Unbekanntes Gerät").slice(0, 80), lastSync: now };
-      if (applied || !store.inventoryId) next.updatedAt = now;
+      const changed = applied > 0 || !store.inventoryId;
+      if (changed) next.updatedAt = now;
       try {
-        saveStore(next, config.keepBackups);
+        // Ohne neue Daten genügt es, den Zeitpunkt des Abgleichs ab und zu zu speichern (schont die Festplatte).
+        if (changed || !store.devices[deviceId] || Date.now() - lastSaved >= IDLE_SAVE_MS || !existsSync(dailyBackupFile())) {
+          saveStore(next, config.keepBackups);
+          lastSaved = Date.now();
+        }
       } catch (error) {
         log("Speichern fehlgeschlagen:", error);
         return send(res, 500, { ok: false, error: "Der Heimserver konnte die Daten nicht speichern." }, corsHeaders);
       }
       store = next;
       log(`Abgleich mit „${next.devices[deviceId].name}“: ${applied} übernommen, ${rejected.length} abgelehnt, ${changes.length} gesendet.`);
-      return send(res, 200, { ok: true, inventoryId: store.inventoryId, epoch: store.epoch, serverTime: now, applied, rejected, state: storeState(store) }, corsHeaders);
+      return await sendState(req, res, { ok: true, inventoryId: store.inventoryId, epoch: store.epoch, serverTime: now, applied, rejected, state: storeState(store) }, corsHeaders, local);
     }
     return send(res, 404, { ok: false, error: "Unbekannte Adresse." }, corsHeaders);
   };

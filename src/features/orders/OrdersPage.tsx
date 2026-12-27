@@ -12,7 +12,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { ItemIllustration } from "../../components/ItemIllustration";
-import { formatQuantity, parseQuantity, roundQuantity } from "../../quantity";
+import { formatQuantity, formatQuantityInput, parseQuantity, roundQuantity } from "../../quantity";
 import { localDateStamp } from "../../dateUtils";
 import { downloadBlob } from "../../download";
 import { uid, useInventory } from "../../state/InventoryContext";
@@ -110,7 +110,7 @@ export function OrdersPage() {
         : [
             "Erledigt;Artikel;Kategorie;Menge;Einheit",
             ...rows.map((r) =>
-              [r.checked ? "Ja" : "Nein", r.name, r.category || "Ohne Kategorie", String(r.quantity), r.unit]
+              [r.checked ? "Ja" : "Nein", r.name, r.category || "Ohne Kategorie", formatQuantityInput(r.quantity), r.unit]
                 .map((v) => csvCell(String(v)))
                 .join(";"),
             ),

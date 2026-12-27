@@ -6,6 +6,7 @@ import { NO_CATEGORY, resolveCategory } from "../../catalog";
 import { uid, iso, mergeCategories } from "../../state/InventoryContext";
 import { illustrationOptions } from "./illustrationOptions";
 import { useValidation } from "../../ui/useValidation";
+import { useOnce } from "../../ui/useOnce";
 import { useInventory } from "../../state/InventoryContext";
 import { barcodeFields, findItemByBarcode, itemBarcodes, parseBarcodes } from "../../scan/labels";
 import { changedLabel } from "../../ui/changedLabel";
@@ -16,6 +17,7 @@ import { formatQuantity, parseQuantity, formatQuantityInput } from "../../quanti
 const parseStockLevel = (raw: string) => (raw.trim() === "" ? 0 : parseQuantity(raw));
 
 export function ItemsSection({ onShowLocations }: { onShowLocations: () => void }) {
+  const once = useOnce();
   const {
     items,
     movements,
@@ -460,7 +462,7 @@ export function ItemsSection({ onShowLocations }: { onShowLocations: () => void 
               {validationSummary.addItem}
             </p>
           )}
-          <button disabled={!canWrite} className="primary full" onClick={addItem}>
+          <button disabled={!canWrite} className="primary full" onClick={() => void once(addItem)}>
             Artikel speichern
           </button>
         </div>
@@ -702,7 +704,7 @@ export function ItemsSection({ onShowLocations }: { onShowLocations: () => void 
                     </p>
                   )}
                   <div className="actions full">
-                    <button disabled={!canWrite} className="primary" onClick={() => void saveItemEdit()}>
+                    <button disabled={!canWrite} className="primary" onClick={() => void once(saveItemEdit)}>
                       <Save size={15} /> Änderungen speichern
                     </button>
                     <button className="secondary" onClick={() => setEditingItemId("")}>

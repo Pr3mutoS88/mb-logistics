@@ -99,7 +99,7 @@ export function ReceivingDialog({ onClose }: { onClose: () => void }) {
 
   function addPositions(entries: Array<{ item: Item; quantity: number; source: Position["source"] }>) {
     setDraft((d) => {
-      const positions = [...d.positions];
+      const positions = d.positions.map((p) => ({ ...p }));
       for (const { item, quantity, source } of entries) {
         // Gleicher Artikel ohne abweichendes MHD → Menge erhöhen statt neue Zeile
         const same = positions.find((p) => p.itemId === item.id && !p.expiryDate);
@@ -114,7 +114,7 @@ export function ReceivingDialog({ onClose }: { onClose: () => void }) {
             source,
           });
       }
-      return { ...d, positions: positions.map((p) => ({ ...p })) };
+      return { ...d, positions };
     });
   }
   const updatePosition = (id: string, patch: Partial<Position>) =>
