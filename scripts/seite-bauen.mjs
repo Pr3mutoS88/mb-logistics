@@ -2,6 +2,7 @@
 //   node scripts/seite-bauen.mjs docs DOWNLOADS-ORDNER ZIEL FINGERABDRUCK
 import { cpSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { execFileSync } from "node:child_process";
 
 const [quelle, downloads, ziel, fingerabdruck] = process.argv.slice(2);
 if (!/^[0-9A-F]{40}$/.test(fingerabdruck ?? "")) throw new Error("Fingerabdruck fehlt");
@@ -19,6 +20,12 @@ if (existsSync(join(downloads, "MB-Lager-Tablet.json"))) {
   mkdirSync(join(ziel, "android"), { recursive: true });
   cpSync(join(downloads, "MB-Lager-Tablet.apk"), join(ziel, "android/MB-Lager-Tablet.apk"));
   cpSync(join(downloads, "MB-Lager-Tablet.json"), join(ziel, "android/version.json"));
+}
+// Eigenständige Web-App für iPhone und iPad, gebaut zusammen mit den Paketen derselben Version
+const web = join(downloads, "MB-Logistics-Web.tar.gz");
+if (existsSync(web)) {
+  mkdirSync(join(ziel, "app"), { recursive: true });
+  execFileSync("tar", ["-xzf", web, "-C", join(ziel, "app"), "--no-same-owner"]);
 }
 const seite = join(ziel, "index.html");
 const html = readFileSync(seite, "utf8")

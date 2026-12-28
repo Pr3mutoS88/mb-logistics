@@ -4,6 +4,8 @@ import { db, type Dataset } from "../../db";
 import { validateSnapshot } from "../../snapshotValidation";
 import { mergeBackup } from "../../domain/backupMerge";
 import { useInventory } from "../../state/InventoryContext";
+import { useHomeSync } from "../../sync/SyncContext";
+import { EIGENSTAENDIG } from "../../variante";
 import { HomeSyncBox } from "./HomeSyncBox";
 
 const formatCount = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
@@ -30,7 +32,9 @@ export function SyncPage() {
     withWriteTransaction,
     createNewInventory,
     exportBackup,
+    noteBackup,
   } = useInventory();
+  const connected = Boolean(useHomeSync().settings.key);
   const [fileName, setFileName] = useState("");
   const [pending, setPending] = useState<Dataset | null>(null);
 
@@ -85,6 +89,7 @@ export function SyncPage() {
       if (!hasLocalData) await db.meta.put({ key: "inventoryId", value: pending.inventoryId });
     });
     if (!ok) return;
+    if (!hasLocalData) noteBackup(pending.publishedAt);
     reset();
     await refresh();
     const a = result.added;
@@ -97,7 +102,7 @@ export function SyncPage() {
     const updated = result.updated.items + result.updated.locations;
     setNotice(
       parts.length || updated
-        ? `Sicherung eingespielt: ${parts.length ? `${parts.join(", ")} ergänzt` : "nichts ergänzt"}${updated ? `, ${updated} Stammdaten aktualisiert` : ""}. Beim nächsten Abgleich geht alles an den Heimserver.`
+        ? `Sicherung eingespielt: ${parts.length ? `${parts.join(", ")} ergänzt` : "nichts ergänzt"}${updated ? `, ${updated} Stammdaten aktualisiert` : ""}.${EIGENSTAENDIG && !connected ? "" : " Beim nächsten Abgleich geht alles an den Heimserver."}`
         : "Sicherung geprüft: Alles aus der Datei ist auf diesem Gerät bereits vorhanden.",
     );
   }
@@ -139,6 +144,7 @@ export function SyncPage() {
         ]);
       });
       notifyOtherTabs();
+      noteBackup(s.publishedAt);
       reset();
       await refresh();
       setNotice("Die Daten dieses Geräts wurden durch die Sicherung ersetzt.");
@@ -153,12 +159,12 @@ export function SyncPage() {
     <section className="panel">
       <div className="heading">
         <div>
-          <h2>Synchronisieren</h2>
-          <p>Im WLAN über den Heimserver</p>
+          <h2>{EIGENSTAENDIG ? "Sicherung und Heimserver" : "Synchronisieren"}</h2>
+          <p>{EIGENSTAENDIG ? "Dein Lager liegt auf diesem Gerät" : "Im WLAN über den Heimserver"}</p>
         </div>
         <FileUp size={21} />
       </div>
-      <HomeSyncBox />
+      {!EIGENSTAENDIG && <HomeSyncBox />}
       <label className="formlabel">
         Bedienername für dieses Gerät
         <input
@@ -178,8 +184,9 @@ export function SyncPage() {
           <HardDrive size={16} /> Sicherung als Datei
         </h3>
         <p>
-          Der Heimserver sichert bei jedem Abgleich automatisch (die letzten 30 Tage). Eine eigene Datei
-          brauchst du nur zum Aufheben oder für ein Gerät ohne WLAN-Abgleich.
+          {EIGENSTAENDIG && !connected
+            ? "Löschst du die App oder verlierst das Gerät, ist auch das Lager weg. Speichere deshalb ab und zu eine Sicherung, zum Beispiel über „In Dateien sichern“. Mit ihr ziehst du auch auf ein neues Gerät um."
+            : "Der Heimserver sichert bei jedem Abgleich automatisch (die letzten 30 Tage). Eine eigene Datei brauchst du nur zum Aufheben oder für ein Gerät ohne WLAN-Abgleich."}
         </p>
         <div className="backup-actions">
           <button className="secondary" onClick={() => void exportBackup()}>
@@ -230,6 +237,29 @@ export function SyncPage() {
         )}
       </div>
 
+      {EIGENSTAENDIG && (
+        <details className="homeserver-option" open={connected || undefined}>
+          <summary>Mit Heimserver verbinden (auf Wunsch)</summary>
+          <p>
+            Damit teilst du dein Lager mit PC, iPhone, iPad und Android im eigenen WLAN. Du brauchst dafür den
+            Heimserver ab Version 1.8.0 auf einem Linux-PC.
+          </p>
+          <ol>
+            <li>
+              In Safari <code>http://&lt;PC-Name&gt;.local:8080</code> öffnen und dort nur <b>Schritt 1</b> ausführen: das
+              Zertifikat laden, installieren und ihm vertrauen.
+            </li>
+            <li>
+              Hier die Adresse <code>https://&lt;PC-Name&gt;.local:8443</code> und den Sync-Schlüssel eintragen. Beides zeigt am
+              PC <code>mb-logistics-heimserver --info</code>.
+            </li>
+            <li>Fragt das Gerät nach dem Zugriff auf das lokale Netzwerk, erlauben.</li>
+          </ol>
+          <HomeSyncBox />
+        </details>
+      )}
+      {!EIGENSTAENDIG && (
+        <>
       <p className="mobile-help">
         <strong>Neues iPhone oder iPad:</strong> In Safari die Einrichtungsseite des Heimservers öffnen (
         <code>http://&lt;PC-Name&gt;.local:8080</code>) und den Schritten folgen. Danach startet die App vom
@@ -239,6 +269,8 @@ export function SyncPage() {
         <strong>Weiterer Linux-PC mit demselben Lager:</strong> Wie du ihn verbindest, steht im Handbuch in
         Kapitel 13.1.
       </p>
+        </>
+      )}
       {!ready && (
         <button className="primary fullbutton" onClick={createNewInventory}>
           <PackagePlus size={17} /> Neuen Lagerbestand anlegen

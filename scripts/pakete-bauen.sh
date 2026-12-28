@@ -7,6 +7,7 @@
 #   MB-Logistics-Heimserver.deb   Paket mb-logistics-heimserver (Heimserver mit Web-App für iPhone/iPad)
 #   MB-Logistics-Heimserver.run   Installer mit Einrichtung, nur Heimserver
 #   MB-Logistics-Komplett.run     Installer mit Einrichtung, Desktop-App und Heimserver
+#   MB-Logistics-Web.tar.gz       eigenständige Web-App für die Produktseite (Ordner app/)
 #
 # Umgebung:
 #   SCHLUESSEL   öffentlicher Schlüssel der Paketquelle (ASCII), wird in die Pakete eingesetzt. Pflicht.
@@ -29,10 +30,15 @@ if [ -z "${DEB:-}" ]; then
 fi
 [ -f "$DEB" ] || { echo "Tauri-Paket nicht gefunden"; exit 1; }
 [ -f dist/index.html ] || { echo "dist/ fehlt (npm run build)"; exit 1; }
+[ -f dist-app/index.html ] || { echo "dist-app/ fehlt (npm run build:app)"; exit 1; }
 
 T="$(mktemp -d)"
 trap 'rm -rf "$T"' EXIT
 mkdir -p "$AUS"
+
+# ----------------------------------------------------- Eigenständige Web-App
+tar -C dist-app --sort=name --owner=0 --group=0 --mode='u=rwX,go=rX' -czf "$AUS/MB-Logistics-Web.tar.gz" .
+echo "✔ MB-Logistics-Web.tar.gz ($(du -h "$AUS/MB-Logistics-Web.tar.gz" | cut -f1))"
 
 einsetzen() { # Vorlage mit Schlüssel und Adresse ausgeben
   node -e '

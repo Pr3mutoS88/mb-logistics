@@ -24,7 +24,7 @@ const CONFIG_FILE = join(DATA_DIR, "einstellungen.json");
 const STORE_FILE = join(DATA_DIR, "lager.json");
 const BACKUP_DIR = join(DATA_DIR, "sicherungen");
 const CERT_DIR = join(DATA_DIR, "zertifikate");
-const SERVER_VERSION = "1.7.1";
+const SERVER_VERSION = "1.8.0";
 const MAX_BODY = 50 * 1024 * 1024;
 const IDLE_SAVE_MS = 15 * 60_000;
 
@@ -235,7 +235,7 @@ function createApi(config, origins) {
   return async function api(req, res, { local }) {
     const url = new URL(req.url, "http://x");
     const origin = req.headers.origin;
-    // Nur die eigene App (Heimnetz-Adresse oder Desktop-App) darf die Schnittstelle aus einem Browser aufrufen.
+    // Nur die eigene App (Heimnetz-Adresse, Desktop-App oder eigenständige Web-App) darf die Schnittstelle aus einem Browser aufrufen.
     // Auf dem PC selbst (Loopback) sind zusätzlich App-eigene Schemata erlaubt (z. B. tauri://) – Webseiten
     // haben immer http(s) als Herkunft und bleiben damit ausgeschlossen.
     const appScheme = local && origin && !/^https?:/i.test(origin) && origin !== "null";
@@ -354,6 +354,8 @@ Das Zertifikat gilt nur für deinen PC und dein Heimnetz und kann für keine and
 <ol><li>In Safari auf <b>Teilen → Zum Home-Bildschirm</b>, „Als Web-App öffnen“ eingeschaltet lassen → <b>Hinzufügen</b>.</li>
 <li>App vom Home-Bildschirm starten → <b>Synchronisieren</b> → Sync-Schlüssel eingeben → <b>Jetzt synchronisieren</b>.</li></ol>
 <p>Adresse der App: <code>${appUrl}</code></p>
+<div class="box"><b>Du nutzt schon die eigenständige App ohne PC?</b> Dann genügt Schritt 1. Trage danach in der App unter
+<b>Sicherung → Mit Heimserver verbinden</b> die Adresse <code>https://${config.hostname}:${config.httpsPort}</code> und den Sync-Schlüssel ein.</div>
 <h2>Prüfen (optional)</h2>
 <p>Fingerabdruck des echten Zertifikats (SHA-256) – er muss mit der Anzeige im Terminal des PCs (<code>mb-logistics-heimserver --info</code>)
 und in den Profildetails auf dem iPhone (Profil → Mehr Details → SHA-256) übereinstimmen:</p>

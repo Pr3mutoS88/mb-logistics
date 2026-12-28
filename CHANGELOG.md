@@ -1,5 +1,15 @@
 # Änderungen
 
+## 2.12.0 „Eigenständig“ (28.12.2026)
+
+- Neu: eigenständige Web-App für iPhone und iPad unter https://pr3mutos88.github.io/mb-logistics/app/. Eigenes Lager auf dem
+  Gerät, offline nutzbar, ohne PC und ohne App Store.
+- Sie erinnert an die Sicherung als Datei, wenn die letzte 30 Tage her ist und seitdem gebucht wurde.
+- Der Heimserver lässt sich dort auf Wunsch dazunehmen. Liegen auf beiden Seiten schon Daten, führt die App die Lager zusammen.
+- Die App vom Heimserver, die Linux-App und die Android-App bleiben, wie sie sind.
+- Behoben: Auf schmalen iPhones ragte der Knopf „Wareneingang“ über den Rand.
+- Heimserver 1.8.0 lässt die eigenständige Web-App zu. Sync-Schlüssel und Beschränkung auf das Heimnetz gelten auch für sie.
+
 ## 2.11.1 „Nachgeprüft“ (27.12.2026)
 
 - Buchen: Ein eingetragenes MHD wird nicht mehr zum nächsten Artikel mitgenommen.

@@ -19,6 +19,8 @@ import { uid, useInventory } from "../../state/InventoryContext";
 import { addShoppingEntry, isFreeEntry, refreshFromNeeds } from "../../state/shoppingList";
 import { QuantityInput } from "../../ui/QuantityInput";
 import { lazyNamed } from "../../lazy";
+import { useHomeSync } from "../../sync/SyncContext";
+import { EIGENSTAENDIG } from "../../variante";
 
 const ReceivingDialog = lazyNamed<{ onClose: () => void }>(
   () => import("../receiving/ReceivingDialog"),
@@ -28,6 +30,7 @@ const ReceivingDialog = lazyNamed<{ onClose: () => void }>(
 const NEEDS_OPEN_KEY = "mb-logistics-needs-open";
 
 export function OrdersPage() {
+  const connected = Boolean(useHomeSync().settings.key);
   const { items, purchaseItems, lowStock, setNotice, stock, shoppingList, updateShoppingList, canWrite } =
     useInventory();
   const lowIds = new Set(lowStock.map((i) => i.id));
@@ -264,8 +267,9 @@ export function OrdersPage() {
           </button>
         </div>
         <p className="analysis-note">
-          Die Kaufliste wird beim Synchronisieren mit allen Geräten abgeglichen – was im Laden abgehakt wird,
-          sehen die anderen nach dem nächsten Abgleich. Abhaken oder Mengen ändern verändert den Lagerbestand
+          {(!EIGENSTAENDIG || connected) &&
+            "Die Kaufliste wird beim Synchronisieren mit allen Geräten abgeglichen – was im Laden abgehakt wird, sehen die anderen nach dem nächsten Abgleich. "}
+          Abhaken oder Mengen ändern verändert den Lagerbestand
           nicht und geht auch im Lesemodus.
         </p>
       </section>

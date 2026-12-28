@@ -25,10 +25,13 @@ test("Nur eigene Herkunft und Desktop-App sind erlaubt", () => {
     "https://192.168.2.20:8443",
     "tauri://localhost",
     "http://tauri.localhost",
+    "https://pr3mutos88.github.io",
   ])
     assert.ok(o.has(ok), ok);
   for (const bad of [
     "https://evil.example",
+    "https://evil.github.io",
+    "http://pr3mutos88.github.io",
     "http://mein-pc.local:8443",
     "https://mein-pc.local:9999",
     "null",

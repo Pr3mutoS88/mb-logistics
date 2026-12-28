@@ -7,7 +7,7 @@ import {
   type StockIndex,
   type StockQueries,
 } from "../domain/stock";
-import { saveBackupFile } from "./backupFile";
+import { loadLastBackup, saveBackupFile, saveLastBackup } from "./backupFile";
 import type { ReceiptAlias } from "../domain/receipt";
 import { parseAliases } from "./receiptAliases";
 import { migrateLegacyShoppingList, parseShoppingList, saveShoppingList } from "./shoppingList";
@@ -37,7 +37,8 @@ function loadWriterSessionId(): string {
   return id;
 }
 
-type ConfirmState = { message: string; resolve: (value: boolean) => void } | null;
+export type Choice = { value: string; label: string };
+type ConfirmState = { message: string; choices: Choice[]; resolve: (value: string) => void } | null;
 type ResultState = { message: string; subtitle: string } | null;
 
 type InventoryContextValue = {
@@ -69,9 +70,11 @@ type InventoryContextValue = {
   notice: string;
   setNotice: (value: string) => void;
   askConfirm: (message: string) => Promise<boolean>;
+  /** Frage mit mehreren Antworten; die erste ist hervorgehoben. Abbrechen ergibt "". */
+  askChoice: (message: string, choices: Choice[]) => Promise<string>;
   showResult: (message: string, subtitle?: string) => void;
   confirmState: ConfirmState;
-  closeConfirm: (value: boolean) => void;
+  closeConfirm: (value: string) => void;
   resultState: ResultState;
   closeResult: () => void;
   refresh: () => Promise<void>;
@@ -81,6 +84,10 @@ type InventoryContextValue = {
   releaseWriteMode: () => Promise<void>;
   createNewInventory: () => Promise<void>;
   exportBackup: () => Promise<void>;
+  /** Zeitpunkt der letzten Sicherungsdatei dieses Geräts (oder ""). */
+  lastBackup: string;
+  /** Der Stand dieses Geräts stammt aus einer Sicherungsdatei von diesem Zeitpunkt. */
+  noteBackup: (at: string) => void;
 };
 
 const InventoryContext = createContext<InventoryContextValue | null>(null);
@@ -110,9 +117,10 @@ export function InventoryProvider({ children }: { children: ReactNode }) {
   const writerChannelRef = useRef<BroadcastChannel | null>(null);
 
   const [confirmState, setConfirmState] = useState<ConfirmState>(null);
-  const askConfirm = (message: string) =>
-    new Promise<boolean>((resolve) => setConfirmState({ message, resolve }));
-  const closeConfirm = (value: boolean) => {
+  const askChoice = (message: string, choices: Choice[]) =>
+    new Promise<string>((resolve) => setConfirmState({ message, choices, resolve }));
+  const askConfirm = async (message: string) => Boolean(await askChoice(message, [{ value: "ja", label: "Bestätigen" }]));
+  const closeConfirm = (value: string) => {
     confirmState?.resolve(value);
     setConfirmState(null);
   };
@@ -133,6 +141,7 @@ export function InventoryProvider({ children }: { children: ReactNode }) {
     "Lesemodus aktiv. Zum Importieren oder Ändern zuerst den Schreibmodus aktivieren.",
   );
   const [person, setPerson] = useState(() => readText("mb-logistics-operator"));
+  const [lastBackup, setLastBackup] = useState(loadLastBackup);
   useEffect(() => writeText("mb-logistics-operator", person.trim()), [person]);
 
   async function refresh() {
@@ -442,6 +451,11 @@ export function InventoryProvider({ children }: { children: ReactNode }) {
 
   async function exportBackup() {
     setNotice(await saveBackupFile());
+    setLastBackup(loadLastBackup());
+  }
+  function noteBackup(at: string) {
+    saveLastBackup(at);
+    setLastBackup(at);
   }
 
   const value: InventoryContextValue = {
@@ -474,6 +488,7 @@ export function InventoryProvider({ children }: { children: ReactNode }) {
     notice,
     setNotice,
     askConfirm,
+    askChoice,
     showResult,
     confirmState,
     closeConfirm,
@@ -486,6 +501,8 @@ export function InventoryProvider({ children }: { children: ReactNode }) {
     releaseWriteMode,
     createNewInventory,
     exportBackup,
+    lastBackup,
+    noteBackup,
   };
   return <InventoryContext.Provider value={value}>{children}</InventoryContext.Provider>;
 }

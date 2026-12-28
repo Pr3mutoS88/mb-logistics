@@ -3,7 +3,7 @@
 Lagerverwaltung für zu Hause: Was liegt wo, was läuft bald ab, was muss auf den Einkaufszettel? Für Linux, iPhone, iPad und
 Android. Ohne Cloud, ohne Konto, offline nutzbar.
 
-**[Produktseite mit allen Downloads](https://pr3mutos88.github.io/mb-logistics/)** · Version 2.9.0 · © 2026 Maximilian Baumbach
+**[Produktseite mit allen Downloads](https://pr3mutos88.github.io/mb-logistics/)** · Version 2.12.0 · © 2026 Maximilian Baumbach
 
 ![Desktop-App mit Kennzahlen, Reitern und Artikelsuche](docs/img/desktop-dunkel.webp)
 
@@ -43,7 +43,11 @@ meldet neue Versionen ab 1.1.0 selbst.
 
 ## iPhone und iPad
 
-Die App kommt vom eigenen Heimserver auf den Home-Bildschirm: **[Schritt-für-Schritt-Anleitung](docs/iOS-Einrichtung.md)**
+- **Ohne PC:** [eigenständige Web-App](https://pr3mutos88.github.io/mb-logistics/app/) mit eigenem Lager auf dem Gerät. In Safari öffnen, dann **Teilen → Zum
+  Home-Bildschirm**. Der Heimserver lässt sich später dazunehmen.
+- **Mit Heimserver:** ein gemeinsames Lager für PC, iPhone und iPad.
+
+**[Schritt-für-Schritt-Anleitung](docs/iOS-Einrichtung.md)** für beide Wege
 
 ## Funktionen
 
@@ -77,6 +81,7 @@ npm ci
 npm run dev                          # Web-App unter http://localhost:5173
 npm run check                        # Typprüfung und Tests
 npm run build && npm run test:e2e    # Browser-Test mit Test-Heimserver
+npm run build:app && npm run test:app   # eigenständige Web-App (dist-app/) bauen und prüfen
 ```
 
 Pakete und Paketquelle baut GitHub Actions, siehe [VEROEFFENTLICHEN.md](VEROEFFENTLICHEN.md).

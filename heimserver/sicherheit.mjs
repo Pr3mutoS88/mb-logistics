@@ -37,6 +37,9 @@ export function isAllowedClient(address, networks) {
 /** Erlaubte Herkunft (Origin) für API-Aufrufe aus dem Browser bzw. der Desktop-App. */
 export function allowedOrigins({ hostname, httpsPort }, lanIps = []) {
   const origins = new Set([
+    // Eigenständige Web-App von der Produktseite, wenn sie auf Wunsch mit dem Heimserver abgleicht.
+    // Der Aufruf kommt vom Gerät im Heimnetz, Netzbeschränkung und Sync-Schlüssel gelten wie sonst.
+    "https://pr3mutos88.github.io",
     // Desktop-App (Tauri) unter Linux/Windows/macOS
     "tauri://localhost",
     "http://tauri.localhost",

@@ -1,7 +1,27 @@
 # MB Logistics auf iPhone und iPad einrichten
 
-MB Logistics gibt es nicht im App Store. Die App kommt direkt vom Heimserver auf deinem Linux-PC auf den Home-Bildschirm.
-Du richtest sie einmal pro Gerät ein, danach läuft sie auch offline.
+MB Logistics gibt es nicht im App Store. Die App kommt über Safari auf den Home-Bildschirm und läuft danach auch offline.
+Es gibt zwei Wege:
+
+- **Ohne PC:** eigenes Lager auf dem Gerät, in einer Minute eingerichtet
+- **Mit Heimserver:** ein gemeinsames Lager für PC, iPhone und iPad
+
+# Ohne PC
+
+1. In **Safari** <https://pr3mutos88.github.io/mb-logistics/app/> öffnen.
+2. **Teilen → Zum Home-Bildschirm → Hinzufügen**. Den Schalter **Als Web-App öffnen** eingeschaltet lassen.
+3. MB Logistics über das neue Symbol starten und erst dort Artikel anlegen. Eingaben im Browser kommen nicht mit.
+
+Das Lager liegt nur auf diesem Gerät. Speichere deshalb ab und zu eine Datei über **Sicherung → Sicherung speichern**. Löschst du
+die App, ist ihr Lager weg.
+
+**Später mit dem Heimserver verbinden:** Heimserver ab Version 1.8.0 einrichten (Schritt 1 unten), Zertifikat laden und
+vertrauen (Schritte 2 bis 4), dann in der App unter **Sicherung → Mit Heimserver verbinden** die Adresse
+`https://<PC-Name>.local:8443` und den Sync-Schlüssel eintragen. Vorhandene Daten lassen sich zusammenführen.
+
+# Mit Heimserver
+
+Die App kommt direkt vom Heimserver auf deinem Linux-PC. Du richtest sie einmal pro Gerät ein.
 
 **Du brauchst:** einen Linux-PC mit dem Heimserver, iPhone oder iPad im selben WLAN (kein Gastnetz) und Safari.
 

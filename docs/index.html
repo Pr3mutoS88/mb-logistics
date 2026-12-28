@@ -221,7 +221,7 @@
           <div class="code"><pre><code>sudo apt install ~/Downloads/MB-Logistics-Desktop.deb</code></pre><button class="copy" type="button">Kopieren</button></div></div>
       </article>
       <article class="dl">
-        <p class="for">Für iPhone und iPad</p>
+        <p class="for">Mehrere Geräte, ohne Desktop-App</p>
         <h3>Heimserver</h3>
         <p>Stellt die App im WLAN bereit und gleicht die Geräte ab. Ohne Desktop-App.</p>
         <a class="btn primary" href="https://github.com/Pr3mutoS88/mb-logistics/raw/downloads/MB-Logistics-Heimserver.run">Heimserver laden</a>
@@ -237,6 +237,14 @@
         <p class="file">MB-Logistics-Komplett.run · <span data-groesse="MB-Logistics-Komplett.run">9,9 MB</span></p>
         <div class="how"><p>Im Terminal starten und auswählen, was installiert werden soll:</p>
           <div class="code"><pre><code>bash ~/Downloads/MB-Logistics-Komplett.run</code></pre><button class="copy" type="button">Kopieren</button></div></div>
+      </article>
+      <article class="dl">
+        <p class="for">Eigenständig, ohne PC</p>
+        <h3>iPhone und iPad</h3>
+        <p>Web-App mit eigenem Bestand auf dem Gerät, ohne App Store. Auf Wunsch mit dem Heimserver verbunden.</p>
+        <a class="btn primary" href="app/">Web-App öffnen</a>
+        <p class="file">Version <span data-version>2.12.0</span></p>
+        <div class="how"><p>In Safari öffnen, dann <b>Teilen → Zum Home-Bildschirm</b>. <a href="#ios-app">Schritt für Schritt</a></p></div>
       </article>
       <article class="dl">
         <p class="for">Eigenständig, ohne PC</p>
@@ -269,7 +277,20 @@
 <section class="alt" id="ios">
   <div class="wrap">
     <h2>Auf iPhone und iPad einrichten</h2>
-    <p class="sub">Im App Store gibt es MB Logistics nicht. Die App kommt direkt von deinem Heimserver auf den Home-Bildschirm. Das richtest du einmal pro Gerät ein, danach läuft sie auch offline.</p>
+    <p class="sub">Im App Store gibt es MB Logistics nicht, die App kommt über Safari auf den Home-Bildschirm. Du hast zwei Möglichkeiten, beide laufen danach auch offline.</p>
+    <h3 id="ios-app">Ohne PC: eigenes Lager auf dem Gerät</h3>
+    <p class="sub">Die Lagerdaten bleiben auf dem iPhone oder iPad. Den Heimserver kannst du später dazunehmen, die Bestände werden dann zusammengeführt.</p>
+    <ol class="steps">
+      <li><h3>App in Safari öffnen</h3>
+        <p><a class="btn primary" href="app/">MB Logistics öffnen</a></p>
+        <p>Am PC gelesen? Dann auf dem iPhone <code>pr3mutos88.github.io/mb-logistics/app/</code> eingeben.</p></li>
+      <li><h3>Auf den Home-Bildschirm legen</h3>
+        <p><b>Teilen → Zum Home-Bildschirm → Hinzufügen</b>. Gibt es den Schalter <b>Als Web-App öffnen</b>, lass ihn eingeschaltet. Starte die App danach über das neue Symbol und lege erst dort Artikel an.</p></li>
+      <li><h3>Ab und zu sichern</h3>
+        <p>Unter <b>Sicherung → Sicherung speichern</b> legst du eine Datei ab, zum Beispiel in „Dateien“. Löschst du die App, ist ihr Lager weg. Die App erinnert dich nach 30 Tagen.</p></li>
+    </ol>
+    <h3 id="ios-heimserver" style="margin-top:56px">Mit Heimserver: ein Lager für PC, iPhone und iPad</h3>
+    <p class="sub">Die App kommt direkt von deinem Heimserver. Das richtest du einmal pro Gerät ein.</p>
     <ol class="steps">
       <li><h3>Heimserver auf dem PC installieren</h3>
         <p>Installiere <a href="#download">Linux-App mit Heimserver oder nur den Heimserver</a>. Am Ende zeigt das Terminal die Einrichtungsadresse und den <b>Sync-Schlüssel</b>. Beides brauchst du gleich.</p>
@@ -295,7 +316,7 @@
       <details><summary>„Profil geladen“ fehlt in den Einstellungen</summary><p>Unter <b>Allgemein → VPN und Geräteverwaltung</b> nachsehen. Ein nicht installiertes Profil verschwindet nach etwa acht Minuten, dann das Zertifikat einfach erneut herunterladen.</p></details>
       <details><summary>Die Adresse mit „.local“ lädt nicht</summary><p>Prüfe, ob der PC an ist, du dort angemeldet bist und beide Geräte im selben WLAN sind (kein Gastnetz). Sonst die IP-Adresse des PCs verwenden, sie steht nach <code>hostname -I</code> im Terminal: <code>http://192.168.x.x:8080</code>.</p></details>
       <details><summary>Safari meldet „Verbindung ist nicht privat“</summary><p>Dann fehlt Schritt 4: Der Schalter in den Zertifikatsvertrauenseinstellungen muss eingeschaltet sein.</p></details>
-      <details><summary>So kommt eine neue Version aufs Gerät</summary><p>Auf dem PC das Update in der Aktualisierungsverwaltung installieren, dann die App im WLAN öffnen. Oben erscheint <b>Neue Version verfügbar</b>, dort <b>Jetzt aktualisieren</b> antippen.</p></details>
+      <details><summary>So kommt eine neue Version aufs Gerät</summary><p>Auf dem PC das Update in der Aktualisierungsverwaltung installieren, dann die App im WLAN öffnen. Oben erscheint <b>Neue Version verfügbar</b>, dort <b>Jetzt aktualisieren</b> antippen. Die App ohne PC lädt neue Versionen selbst, sobald du sie mit Internet öffnest.</p></details>
     </div>
   </div>
 </section>

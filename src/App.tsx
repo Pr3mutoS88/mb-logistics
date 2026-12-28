@@ -27,6 +27,8 @@ import { lazyNamed } from "./lazy";
 import { UpdateBanner } from "./ui/UpdateBanner";
 import { useAppBadge } from "./ui/appBadge";
 import { isDesktopApp } from "./sync/homeSync";
+import { BackupReminder } from "./ui/BackupReminder";
+import { EIGENSTAENDIG } from "./variante";
 
 const APP_VERSION = packageInfo.version;
 
@@ -49,7 +51,7 @@ const nav = [
   { id: "inventory" as const, label: "Inventur", icon: ClipboardCheck },
   { id: "history" as const, label: "Historie & Analyse", icon: BarChart3 },
   { id: "orders" as const, label: "Kaufen", icon: ShoppingCart },
-  { id: "handover" as const, label: "Synchronisieren", icon: FileUp },
+  { id: "handover" as const, label: EIGENSTAENDIG ? "Sicherung" : "Synchronisieren", icon: FileUp },
 ];
 
 export default function App() {
@@ -79,7 +81,7 @@ function TabPage({ active, children }: { active: boolean; children: ReactNode })
   );
 }
 
-/** „heute 15:01“, „gestern 09:12“ oder „12.10.2026“ – für die Statusleiste. */
+/** Zeitpunkt von Abgleich oder Sicherung: „heute 15:01“, „gestern 09:12“ oder „12.10.2026“ – für die Statusleiste. */
 function lastSyncLabel(at: string): string {
   if (!at) return "Noch nie";
   const date = new Date(at);
@@ -94,7 +96,7 @@ function lastSyncLabel(at: string): string {
 }
 
 function Shell() {
-  const { items, lowStock, notice, canWrite, ready, online, refresh, takeWriteMode, releaseWriteMode, expiryLots, stock } =
+  const { items, lowStock, notice, canWrite, ready, online, refresh, takeWriteMode, releaseWriteMode, expiryLots, stock, lastBackup } =
     useInventory();
   // Gesamtbestand: Summe aller verfügbaren Mengen (nur positive Bestände), dazu die Aufteilung je Einheit.
   const inStock = items.filter((i) => stock.totalFor(i.id) > 0);
@@ -105,7 +107,9 @@ function Shell() {
     .sort((a, b) => b[1] - a[1])
     .map(([unit, qty]) => `${formatQuantity(qty)} ${unit}`)
     .join(" · ");
-  const { lastOk: lastOkSync, pending } = useHomeSync();
+  const { lastOk: lastOkSync, pending, settings: syncSettings } = useHomeSync();
+  // Eigenständige App ohne Heimserver: Statt des Abgleichs zählt die Sicherung als Datei.
+  const backupOnly = EIGENSTAENDIG && !syncSettings.key;
   useAppBadge(expiryLots);
   const [tab, setTab] = useState<Tab>("stock");
   const openTab = (target: Tab) => {
@@ -166,7 +170,7 @@ function Shell() {
           className="statusbar-link"
           role="button"
           tabIndex={0}
-          title="Zum Reiter „Synchronisieren“"
+          title={EIGENSTAENDIG ? "Zum Reiter „Sicherung“" : "Zum Reiter „Synchronisieren“"}
           onClick={() => openTab("handover")}
           onKeyDown={(e) => {
             if (e.key === "Enter" || e.key === " ") {
@@ -175,8 +179,8 @@ function Shell() {
             }
           }}
         >
-          <span className="muted">Letzter Abgleich</span>
-          <strong>{lastSyncLabel(lastOkSync)}</strong>
+          <span className="muted">{backupOnly ? "Letzte Sicherung" : "Letzter Abgleich"}</span>
+          <strong>{lastSyncLabel(backupOnly ? lastBackup : lastOkSync)}</strong>
           {pending > 0 && (
             <small className="pending-changes">
               {pending} {pending === 1 ? "Änderung" : "Änderungen"} noch nicht abgeglichen →
@@ -213,6 +217,7 @@ function Shell() {
         </div>
       </section>
       {!isDesktopApp() && <UpdateBanner />}
+      {EIGENSTAENDIG && <BackupReminder />}
       <div className="notice" role="status">
         {notice}
       </div>
@@ -277,7 +282,7 @@ function Dialogs() {
           className="modal-backdrop confirm-backdrop"
           role="presentation"
           onMouseDown={(e) => {
-            if (e.target === e.currentTarget) closeConfirm(false);
+            if (e.target === e.currentTarget) closeConfirm("");
           }}
         >
           <section className="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
@@ -289,18 +294,24 @@ function Dialogs() {
                 <h2 id="confirm-title">Lagerverwaltung MB Logistics</h2>
                 <p>Bitte bestätige diese Aktion</p>
               </div>
-              <button className="iconbtn" aria-label="Schließen" onClick={() => closeConfirm(false)}>
+              <button className="iconbtn" aria-label="Schließen" onClick={() => closeConfirm("")}>
                 <X size={18} />
               </button>
             </div>
             <div className="confirm-message">{confirmState.message}</div>
-            <div className="confirm-actions">
-              <button className="secondary" onClick={() => closeConfirm(false)}>
+            <div className={`confirm-actions${confirmState.choices.length > 1 ? " several" : ""}`}>
+              <button className="secondary" onClick={() => closeConfirm("")}>
                 Abbrechen
               </button>
-              <button className="primary" onClick={() => closeConfirm(true)}>
-                Bestätigen
-              </button>
+              {[...confirmState.choices].reverse().map((c) => (
+                <button
+                  key={c.value}
+                  className={c === confirmState.choices[0] ? "primary" : "secondary"}
+                  onClick={() => closeConfirm(c.value)}
+                >
+                  {c.label}
+                </button>
+              ))}
             </div>
           </section>
         </div>

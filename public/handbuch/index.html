@@ -65,7 +65,7 @@
   @page {
     size: A4; margin: 18mm 16mm 18mm 16mm;
     @top-left { content: "MB Logistics – Benutzerhandbuch"; font: 8pt "DejaVu Sans", Arial, sans-serif; color: #5c6b60; border-bottom: .3pt solid #b9c7bd; }
-    @top-right { content: "Version 2.11.1"; font: 8pt "DejaVu Sans", Arial, sans-serif; color: #5c6b60; border-bottom: .3pt solid #b9c7bd; }
+    @top-right { content: "Version 2.12.0"; font: 8pt "DejaVu Sans", Arial, sans-serif; color: #5c6b60; border-bottom: .3pt solid #b9c7bd; }
     @bottom-left { content: "© 2026 Maximilian Baumbach · Alle Rechte vorbehalten"; font: 8pt "DejaVu Sans", Arial, sans-serif; color: #5c6b60; border-top: .3pt solid #b9c7bd; }
     @bottom-right { content: "Seite " counter(page) " von " counter(pages); font: 8pt "DejaVu Sans", Arial, sans-serif; color: #5c6b60; border-top: .3pt solid #b9c7bd; }
   }
@@ -89,10 +89,10 @@
   }
 </style>
 </head>
-<body data-version="2.11.1" data-server-version="1.7.1" data-date="27.12.2026">
+<body data-version="2.12.0" data-server-version="1.8.0" data-date="28.12.2026">
 <div class="appbar screen-only">
   <span>Handbuch</span>
-  <span><a href="MB-Logistics-Handbuch.pdf?v=2.11.1" download>PDF</a> <a href="../index.html">← Zurück zur App</a></span>
+  <span><a href="MB-Logistics-Handbuch.pdf?v=2.12.0" download>PDF</a> <a href="../index.html">← Zurück zur App</a></span>
 </div>
 <main>
 
@@ -101,10 +101,10 @@
   <h1>MB Logistics – Lagerverwaltung</h1>
   <p class="sub">Benutzerhandbuch</p>
   <table>
-    <tr><td>App-Version</td><td><b>2.11.1</b></td></tr>
-    <tr><td>Heimserver</td><td><b>1.7.1</b></td></tr>
-    <tr><td>Stand</td><td>27.12.2026</td></tr>
-    <tr><td>Geräte</td><td>Linux-Desktop-App, iPhone, iPad, Browser im Heimnetz</td></tr>
+    <tr><td>App-Version</td><td><b>2.12.0</b></td></tr>
+    <tr><td>Heimserver</td><td><b>1.8.0</b></td></tr>
+    <tr><td>Stand</td><td>28.12.2026</td></tr>
+    <tr><td>Geräte</td><td>Linux-Desktop-App, iPhone, iPad (mit oder ohne Heimserver), Browser im Heimnetz</td></tr>
   </table>
   <p class="copy">© 2026 Maximilian Baumbach. Alle Rechte vorbehalten.<br />Private Software für den eigenen Haushalt. Weitergabe nur mit Zustimmung des Rechteinhabers.</p>
 </section>
@@ -166,6 +166,7 @@
         <li><a href="#k12-1">12.1 So funktioniert der Abgleich</a><span class="dots"></span><span class="toc-page" data-for="k12-1"></span></li>
         <li><a href="#k12-2">12.2 Sicherungen</a><span class="dots"></span><span class="toc-page" data-for="k12-2"></span></li>
         <li><a href="#k12-3">12.3 Heimserver am PC</a><span class="dots"></span><span class="toc-page" data-for="k12-3"></span></li>
+        <li><a href="#k12-4">12.4 iPhone und iPad ohne PC</a><span class="dots"></span><span class="toc-page" data-for="k12-4"></span></li>
       </ol>
     </li>
     <li><a href="#k13">13 Installieren und aktualisieren</a><span class="dots"></span><span class="toc-page" data-for="k13"></span>
@@ -192,7 +193,7 @@
   <li><span class="key">Wareneingang</span> nach dem Einkauf: mehrere Artikel auf einmal, auch aus dem Text eines Kassenzettels oder Lieferscheins.</li>
   <li><span class="key">Einkaufen</span>: automatischer Nachkaufbedarf und eine gemeinsame Kaufliste für alle Geräte.</li>
   <li><span class="key">Auswerten</span>: Verbrauch je Woche und Monat mit Vorschlägen für den Mindestbestand, Bestand nach Kategorie, Auslastung der Lagerplätze.</li>
-  <li><span class="key">Mehrere Geräte und Personen</span>: Linux-Desktop-App, iPhone, iPad – abgeglichen über den eigenen Heimserver im WLAN.</li>
+  <li><span class="key">Mehrere Geräte und Personen</span>: Linux-Desktop-App, iPhone, iPad – abgeglichen über den eigenen Heimserver im WLAN. iPhone und iPad laufen auf Wunsch auch ganz ohne PC (Kapitel 12.4).</li>
 </ul>
 
 <h3 id="k1-2">1.2 Wichtige Begriffe</h3>
@@ -209,7 +210,7 @@
 </table>
 
 <h3 id="k1-3">1.3 Datenschutz und Unabhängigkeit</h3>
-<p>Alle Daten liegen auf deinen Geräten und auf deinem PC. Es gibt keinen Anbieter, kein Konto und keine Cloud. Die App funktioniert vollständig offline; eine Verbindung zum Heimserver wird nur zum Abgleichen gebraucht. Auch die Barcode-Erkennung läuft auf dem Gerät selbst.</p>
+<p>Alle Daten liegen auf deinen Geräten und auf deinem PC. Es gibt keinen Anbieter, kein Konto und keine Cloud. Die App funktioniert vollständig offline; eine Verbindung zum Heimserver wird nur zum Abgleichen gebraucht. Auch die Barcode-Erkennung läuft auf dem Gerät selbst. Die eigenständige App für iPhone und iPad lädt nur das Programm von der Produktseite, Lagerdaten sendet sie nicht dorthin.</p>
 <div class="note"><b>Hinweis:</b> Der PC muss nicht dauernd laufen. Jedes Gerät arbeitet allein weiter und gleicht seine Buchungen ab, sobald der Heimserver wieder erreichbar ist.</div>
 
 <!-- ===================================================================== -->
@@ -220,7 +221,7 @@
 <p>Ganz oben stehen das Logo, der Umschalter <b>Hell/Dunkel</b> und die Umschaltung <b>Lesen/Schreiben</b>. Darunter vier Kacheln:</p>
 <table class="grid">
   <tr><th>Kachel</th><th>Bedeutung</th></tr>
-  <tr><td>Letzter Abgleich</td><td>Wann dieses Gerät zuletzt erfolgreich mit dem Heimserver abgeglichen hat („heute 17:44“, „gestern …“ oder Datum).</td></tr>
+  <tr><td>Letzter Abgleich</td><td>Wann dieses Gerät zuletzt erfolgreich mit dem Heimserver abgeglichen hat („heute 17:44“, „gestern …“ oder Datum). In der eigenständigen App ohne Heimserver steht hier „Letzte Sicherung“.</td></tr>
   <tr><td>Artikel</td><td>Anzahl der angelegten Artikel.</td></tr>
   <tr><td>Niedrige Bestände</td><td>Artikel, deren Bestand den Mindestbestand erreicht oder unterschritten hat (nur Artikel mit Mindestbestand über 0). <b>Antippen öffnet den Reiter „Kaufen“.</b></td></tr>
   <tr><td>Bestand gesamt</td><td>Summe aller eingelagerten Mengen und Zahl der Artikel mit Bestand. Am PC zeigt das Darüberfahren mit der Maus die Aufteilung je Einheit.</td></tr>
@@ -523,6 +524,29 @@
 </ol>
 <div class="warn"><b>Wichtig:</b> Den Ordner <code>daten/</code> des Heimservers (Lagerdaten und Zertifikatsschlüssel) nicht weitergeben und nicht in eine Cloud laden.</div>
 
+<h3 id="k12-4">12.4 iPhone und iPad ohne PC</h3>
+<p>Neben der App vom Heimserver gibt es eine <b>eigenständige Web-App</b>. Sie führt ein eigenes Lager auf dem Gerät und braucht weder PC noch App Store. Buchen, Scannen, Kaufliste und Auswertung funktionieren wie in diesem Handbuch beschrieben, der Reiter <b>Synchronisieren</b> heißt dort <b>Sicherung</b>.</p>
+<figure class="phone"><img src="bilder/app-installieren.jpg" alt="Installationsseite" /><figcaption>Abb. 33 – Eigenständige App: auf den Home-Bildschirm legen</figcaption></figure>
+<h4>Installieren</h4>
+<ol>
+  <li>In Safari <code>https://pr3mutos88.github.io/mb-logistics/app/</code> öffnen.</li>
+  <li><b>Teilen → Zum Home-Bildschirm → Hinzufügen</b>. Den Schalter <b>Als Web-App öffnen</b> eingeschaltet lassen.</li>
+  <li>MB Logistics über das neue Symbol starten und erst dort Artikel anlegen. Was im Browser eingegeben wurde, kommt nicht mit.</li>
+</ol>
+<p>Danach läuft die App offline. Neue Versionen lädt sie, wenn sie mit Internet geöffnet wird, und fragt vor dem Umstellen.</p>
+<figure class="phone"><img src="bilder/app-sicherung.jpg" alt="Reiter Sicherung" /><figcaption>Abb. 34 – Reiter Sicherung der eigenständigen App</figcaption></figure>
+<h4>Sicherung</h4>
+<p>Ohne Heimserver liegt das Lager nur auf diesem Gerät. Unter <b>Sicherung → Sicherung speichern</b> entsteht eine Datei, zum Beispiel über „In Dateien sichern“. Die App erinnert daran, wenn die letzte Sicherung 30 Tage her ist und seitdem gebucht wurde. Auf einem neuen Gerät holt <b>Sicherung laden</b> das Lager zurück.</p>
+<div class="warn"><b>Wichtig:</b> Wird die App vom Home-Bildschirm gelöscht, ist auch ihr Lager gelöscht. Vorher eine Sicherung speichern.</div>
+<h4>Mit dem Heimserver verbinden</h4>
+<ol>
+  <li>Auf dem PC den Heimserver ab Version 1.8.0 einrichten (Kapitel 13).</li>
+  <li>Auf dem Gerät in Safari <code>http://&lt;PC-Name&gt;.local:8080</code> öffnen und nur Schritt 1 ausführen: Zertifikat laden, installieren und vertrauen.</li>
+  <li>In der App unter <b>Sicherung → Mit Heimserver verbinden</b> die Adresse <code>https://&lt;PC-Name&gt;.local:8443</code> und den Sync-Schlüssel eintragen, dann <b>Jetzt synchronisieren</b>.</li>
+</ol>
+<p>Gibt es auf dem Heimserver schon ein anderes Lager, fragt die App nach. <b>Zusammenführen</b> behält alle Buchungen beider Seiten und zählt die Bestände zusammen. Artikel mit gleicher Einheit und gleichem Barcode oder Namen werden zu einem, ebenso Lagerplätze mit gleichem Code und gleicher Bezeichnung. <b>Nur Heimserver</b> ersetzt die Daten des Geräts.</p>
+<div class="note"><b>Beide Apps auf einem Gerät</b> haben getrennte Daten. Wer schon die App vom Heimserver nutzt, muss nichts ändern.</div>
+
 <!-- ===================================================================== -->
 <h2 id="k13">13 Installieren und aktualisieren</h2>
 
@@ -544,7 +568,7 @@
   <li>Die Desktop-App schließen und neu öffnen. Der Heimserver startet von selbst neu.</li>
 </ol>
 <div class="tip"><b>iPhone/iPad</b> danach: App im WLAN öffnen – oben erscheint <b>Neue Version verfügbar</b>. Auf <b>Jetzt aktualisieren</b> tippen, sobald gerade nichts eingegeben wird; <b>Später</b> arbeitet ungestört weiter.</div>
-<div class="note"><b>Android-Tablet:</b> MB Lager Tablet wird weiter von Hand aktualisiert, mit der neuen APK von der Produktseite.</div>
+<div class="note"><b>Android:</b> Die App MB Logistics für Android meldet neue Versionen selbst und installiert sie nach deiner Bestätigung.</div>
 
 <h3 id="k13-2">13.2 Umstieg von Version 2.8 und älter</h3>
 <p>Denselben Befehl ausführen. Der vorhandene Heimserver wird erkannt und umgestellt:</p>
@@ -587,6 +611,7 @@
 <h2 id="k15">15 Versionsgeschichte</h2>
 <table class="grid" id="versionen">
   <tr><th>Version</th><th>Datum</th><th>Neu und geändert</th></tr>
+  <tr><td>2.12.0</td><td>28.12.2026</td><td>Eigenständige Web-App für iPhone und iPad: eigenes Lager auf dem Gerät, ohne PC und ohne App Store, mit Erinnerung an die Sicherung. Der Heimserver lässt sich auf Wunsch dazunehmen, vorhandene Lager werden dabei zusammengeführt. Der bisherige Weg über den Heimserver bleibt unverändert. Heimserver 1.8.0 lässt die eigenständige App zu. Knopf „Wareneingang“ passt auf schmale iPhones.</td></tr>
   <tr><td>2.11.1</td><td>27.12.2026</td><td>Fehlerbehebungen beim Buchen (MHD des vorigen Artikels, doppeltes Tippen, Meldung bei Ware ohne MHD), Mengen mit Tausenderpunkt. Heimserver 1.7.1 gleicht große Lager schneller über WLAN ab und schont die Festplatte.</td></tr>
   <tr><td>2.11.0</td><td>27.12.2026</td><td>Aufgeräumter Reiter Bestand: Suche im Mittelpunkt, komplette Liste und Filter auf Wunsch ein- und ausblendbar. Die Suche findet auch Artikel ohne Bestand.</td></tr>
   <tr><td>2.10.0</td><td>27.12.2026</td><td>„1 entnehmen“ direkt nach dem Scan, mehrere Barcodes je Artikel, freie Einträge auf der Kaufliste, Anzeige noch nicht abgeglichener Änderungen, dasselbe Lager auf mehreren PCs. Sicherungen enthalten Kaufliste und Belegzuordnungen. Offline-Buchungen auf inzwischen gelöschte Artikel gehen nicht mehr verloren. Heimserver 1.7.0 erneuert sein Zertifikat selbst.</td></tr>
@@ -607,7 +632,7 @@
 </table>
 
 <p>Für enthaltene Bausteine Dritter gelten deren eigene Lizenzen: <a href="../THIRD-PARTY-NOTICES.txt">THIRD-PARTY-NOTICES.txt</a> (liegt der App bei).</p>
-<p class="copyright">© 2026 Maximilian Baumbach. Alle Rechte vorbehalten. MB Logistics – Benutzerhandbuch, Version 2.11.1, Stand 27.12.2026.</p>
+<p class="copyright">© 2026 Maximilian Baumbach. Alle Rechte vorbehalten. MB Logistics – Benutzerhandbuch, Version 2.12.0, Stand 28.12.2026.</p>
 </main>
 </body>
 </html>

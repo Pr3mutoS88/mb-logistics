@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { useInventory } from "../state/InventoryContext";
 import { readText, writeText } from "../state/storage";
+import { EIGENSTAENDIG } from "../variante";
 import {
   defaultServerAddress,
   loadLastSync,
@@ -12,6 +13,13 @@ import {
   type LastSync,
   type SyncSettings,
 } from "./homeSync";
+
+const COMBINE_QUESTION =
+  "Auf diesem Gerät liegt ein anderes Lager als auf dem Heimserver.\n\n" +
+  "„Zusammenführen“ macht daraus ein gemeinsames Lager: Alle Buchungen beider Seiten bleiben, die Bestände zählen zusammen. " +
+  "Artikel mit gleichem Barcode oder Namen werden zu einem.\n\n" +
+  "„Nur Heimserver“ ersetzt die Daten dieses Geräts durch den Stand des Heimservers. Was nur hier gespeichert ist, geht dabei verloren.\n\n" +
+  "Tipp: Vorher eine Sicherung speichern. Rückgängig machen lässt sich beides nicht.";
 
 const AUTO_KEY = "mb-logistics-sync-auto";
 const AUTO_INTERVAL_MS = 2 * 60 * 1000;
@@ -39,7 +47,7 @@ export function useHomeSync() {
 
 export function SyncProvider({ children }: { children: ReactNode }) {
   const inventory = useInventory();
-  const { person, refresh, notifyOtherTabs, setNotice, askConfirm } = inventory;
+  const { person, refresh, notifyOtherTabs, setNotice, askChoice } = inventory;
   const { items, locations, movements, categories, inventoryChecks, shoppingList, receiptAliases } = inventory;
   const [settings, setSettingsState] = useState(loadSyncSettings);
   const [auto, setAutoState] = useState(() => {
@@ -74,11 +82,28 @@ export function SyncProvider({ children }: { children: ReactNode }) {
       let result = await synchronize(active, { deviceName });
       if (result.status === "conflict") {
         if (silent) return;
-        if (!(await askConfirm(result.message))) {
+        const choice = await askChoice(
+          EIGENSTAENDIG ? COMBINE_QUESTION : result.message,
+          EIGENSTAENDIG
+            ? [
+                { value: "combine", label: "Zusammenführen" },
+                { value: "replace", label: "Nur Heimserver" },
+              ]
+            : [{ value: "replace", label: "Bestätigen" }],
+        );
+        if (!choice) {
           setNotice("Synchronisierung abgebrochen. Die Daten dieses Geräts wurden nicht verändert.");
           return;
         }
-        result = await synchronize(active, { deviceName, replaceLocal: true });
+        if (choice === "combine") {
+          result = await synchronize(active, { deviceName, combineLocal: true });
+          // Der erste Schritt holt den Stand des Heimservers, der zweite sendet, was von diesem Gerät dazukommt.
+          if (result.status === "ok") {
+            notifyOtherTabs();
+            await refresh();
+            result = await synchronize(active, { deviceName });
+          }
+        } else result = await synchronize(active, { deviceName, replaceLocal: true });
       }
       if (result.status === "ok") {
         notifyOtherTabs();

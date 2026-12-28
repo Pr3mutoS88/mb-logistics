@@ -10,9 +10,12 @@ import {
   type SyncState,
   type SyncTable,
 } from "../../heimserver/syncCore.mjs";
+import type { LocalData } from "../domain/backupMerge";
+import { combineInventories } from "../domain/combineInventories";
 import { mergeCategories } from "../state/categories";
 import { parseShoppingList } from "../state/shoppingList";
 import { readText, writeText } from "../state/storage";
+import { EIGENSTAENDIG } from "../variante";
 
 // ---------- Einstellungen je Gerät ----------
 
@@ -260,20 +263,29 @@ async function request(settings: SyncSettings, body: unknown, timeoutMs = 25000)
 }
 
 function unreachableMessage(settings: SyncSettings) {
-  return `Heimserver nicht erreichbar (${normalizeServer(settings.server)}). Ist der PC eingeschaltet, der Heimserver gestartet und dieses Gerät im selben WLAN?`;
+  return `Heimserver nicht erreichbar (${normalizeServer(settings.server)}). Ist der PC eingeschaltet, der Heimserver gestartet und dieses Gerät im selben WLAN?${
+    EIGENSTAENDIG
+      ? " Beim ersten Verbinden außerdem prüfen: Heimserver ab Version 1.8.0, Zertifikat auf diesem Gerät installiert und vertraut."
+      : ""
+  }`;
 }
 
 /**
  * Einmal synchronisieren: lokale Änderungen senden, zusammengeführten Stand übernehmen.
  * Änderungen, die während des Abgleichs auf diesem Gerät entstehen, bleiben erhalten und gehen beim nächsten Mal mit.
+ *
+ * Liegt auf diesem Gerät ein anderes Lager als auf dem Heimserver, entscheidet der Nutzer: replaceLocal übernimmt
+ * nur den Stand des Heimservers, combineLocal führt beide Lager zusammen. Beim Zusammenführen bleibt der Heimserver
+ * zunächst unverändert; was von diesem Gerät dazukommt, sendet der nächste Abgleich.
  */
 export async function synchronize(
   settings: SyncSettings,
-  options: { deviceName: string; replaceLocal?: boolean; resendAll?: boolean },
+  options: { deviceName: string; replaceLocal?: boolean; combineLocal?: boolean; resendAll?: boolean },
 ): Promise<SyncResult> {
   if (!normalizeServer(settings.server))
     return { status: "error", message: "Bitte die Adresse des Heimservers eingeben." };
   if (!settings.key.trim()) return { status: "error", message: "Bitte den Sync-Schlüssel eingeben." };
+  const takeServerState = Boolean(options.replaceLocal || options.combineLocal);
   const local = await readLocal();
   const syncedRows = await db.syncState.toArray();
   const synced = new Map(syncedRows.map((r) => [r.key, r.hash]));
@@ -281,7 +293,7 @@ export async function synchronize(
   for (const t of SYNC_TABLES)
     for (const [id, rec] of local[t]) pushedHashes.set(stateKey(t, id), recordHash(rec));
   // resendAll: nach einer Wiederherstellung des Heimservers alles senden, was dem Server fehlen könnte.
-  const changes = options.replaceLocal ? [] : computeChanges(local, options.resendAll ? new Map() : synced);
+  const changes = takeServerState ? [] : computeChanges(local, options.resendAll ? new Map() : synced);
   const inventoryId = String((await db.meta.get("inventoryId"))?.value || "");
 
   let response;
@@ -291,7 +303,7 @@ export async function synchronize(
       deviceName: options.deviceName,
       inventoryId,
       localHasData: await hasLocalData(),
-      replaceLocal: Boolean(options.replaceLocal),
+      replaceLocal: takeServerState,
       epoch: options.resendAll ? "" : readText(EPOCH_KEY),
       changes,
     });
@@ -321,7 +333,7 @@ export async function synchronize(
     state,
     String(data.inventoryId || ""),
     pushedHashes,
-    Boolean(options.replaceLocal),
+    options.combineLocal ? "combine" : options.replaceLocal ? "replace" : "sync",
   );
   if (typeof data.epoch === "string") writeText(EPOCH_KEY, data.epoch);
   const rejected = (data.rejected || []) as SyncRejection[];
@@ -340,13 +352,25 @@ export async function synchronize(
   }
 }
 
+const toLocalData = (rows: (t: SyncTable) => SyncRecord[]): LocalData =>
+  ({
+    items: rows("items"),
+    locations: rows("locations"),
+    movements: rows("movements"),
+    categories: rows("categories").map((c) => String(c.name)),
+    inventoryChecks: rows("inventoryChecks"),
+    shoppingList: rows("shoppingList"),
+    receiptAliases: rows("receiptAliases"),
+  }) as unknown as LocalData;
+
 /** Serverstand lokal übernehmen. Gibt die Anzahl lokal geänderter Datensätze zurück. */
 async function applyServerState(
   state: SyncState,
   inventoryId: string,
   pushedHashes: Map<string, string>,
-  replaceLocal: boolean,
+  mode: "sync" | "replace" | "combine",
 ): Promise<number> {
+  const replaceLocal = mode !== "sync";
   let changed = 0;
   await db.transaction("rw", [db.items, db.locations, db.movements, db.meta, db.syncState], async () => {
     const current = await readLocal();
@@ -379,6 +403,15 @@ async function applyServerState(
           if (mineHash !== recordHash(theirs)) changed++;
         } else if (mine) changed++;
       }
+    }
+    if (mode === "combine") {
+      const combined = combineInventories(
+        toLocalData((t) => [...current[t].values()]),
+        toLocalData((t) => result[t]),
+      );
+      Object.assign(result, combined, {
+        categories: combined.categories.map((name) => ({ id: categoryId(name), name })),
+      });
     }
     await db.items.clear();
     await db.items.bulkPut(result.items as unknown as Item[]);

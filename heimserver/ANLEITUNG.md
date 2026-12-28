@@ -55,6 +55,9 @@ Gerät im selben WLAN wie der PC.
 6. Die neue App vom Home-Bildschirm starten → **Synchronisieren** → Sync-Schlüssel eingeben → **Jetzt synchronisieren**.
    Danach ist der ganze Lagerbestand auf dem Gerät.
 
+**Eigenständige App ohne PC schon vorhanden?** Dann nur die Schritte 1 bis 4 ausführen und in dieser App unter
+**Sicherung → Mit Heimserver verbinden** `https://<PC-Name>.local:8443` und den Sync-Schlüssel eintragen (ab Heimserver 1.8.0).
+
 ## Weitere PCs mit demselben Lager
 
 Auf dem weiteren PC, während der PC mit dem Heimserver läuft (`linux-pc` durch dessen Namen ersetzen):
@@ -141,7 +144,8 @@ Das Serverzertifikat gilt 825 Tage. Der Heimserver erneuert es 90 Tage vor Ablau
 ## Schutzmaßnahmen des Heimservers
 
 - **Nur Heimnetz:** Der Server antwortet nur Geräten aus deinem Heimnetz (und dem PC selbst). Ist der PC in einem fremden WLAN, werden Verbindungen sofort getrennt.
-- **Nur die eigene App:** Webseiten im Browser deines PCs können die Schnittstelle nicht benutzen – nur MB Logistics selbst.
+- **Nur die eigene App:** Webseiten im Browser deines PCs können die Schnittstelle nicht benutzen – nur MB Logistics selbst. Dazu gehört die eigenständige
+  Web-App von `https://pr3mutos88.github.io`, auch sie braucht den Sync-Schlüssel und muss im Heimnetz sein.
 - **Sperre bei Rateversuchen:** Nach 10 falschen Sync-Schlüsseln wird das betreffende Gerät 15 Minuten gesperrt.
 - **Neuer Sync-Schlüssel**, z. B. wenn jemand keinen Zugriff mehr haben soll:
   ```bash

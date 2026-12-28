@@ -11,6 +11,7 @@ VERSION="$(node -p 'require("./package.json").version')"
 
 install -m 0644 "$VON/MB-Logistics-Desktop.deb" "$VON/MB-Logistics-Heimserver.deb" "$NACH/"
 install -m 0755 "$VON/MB-Logistics-Heimserver.run" "$VON/MB-Logistics-Komplett.run" "$NACH/"
+install -m 0644 "$VON/MB-Logistics-Web.tar.gz" "$NACH/"
 install -m 0644 public/handbuch/MB-Logistics-Handbuch.pdf THIRD-PARTY-NOTICES.md "$NACH/"
 echo "$VERSION" >"$NACH/VERSION"
 {
@@ -22,5 +23,5 @@ echo "$VERSION" >"$NACH/VERSION"
   echo
   sed -n '/^---$/,$p' README.md
 } >"$NACH/README.md"
-(cd "$NACH" && sha256sum *.apk *.deb *.pdf *.run THIRD-PARTY-NOTICES.md >SHA256SUMS.txt)
+(cd "$NACH" && sha256sum *.apk *.deb *.pdf *.run *.tar.gz THIRD-PARTY-NOTICES.md >SHA256SUMS.txt)
 echo "✔ Downloads $VERSION in $NACH"

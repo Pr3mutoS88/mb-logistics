@@ -4,7 +4,40 @@ import { downloadBlob } from "../download";
 import { mergeCategories } from "./categories";
 import { parseShoppingList } from "./shoppingList";
 import { parseAliases } from "./receiptAliases";
-import { readText } from "./storage";
+import { readText, writeText } from "./storage";
+
+const LAST_BACKUP_KEY = "mb-logistics-last-backup";
+const LATER_KEY = "mb-logistics-backup-later";
+const DAY_MS = 24 * 60 * 60 * 1000;
+const REMIND_AFTER_DAYS = 30;
+const REMIND_AGAIN_DAYS = 7;
+
+export const loadLastBackup = () => readText(LAST_BACKUP_KEY);
+export const saveLastBackup = (at: string) => writeText(LAST_BACKUP_KEY, at);
+export const loadBackupLater = () => readText(LATER_KEY);
+export const saveBackupLater = (at: string) => writeText(LATER_KEY, at);
+
+/**
+ * Tage ohne Sicherung, sobald eine Erinnerung fällig ist, sonst null. Gleiche Regel wie in der Android-App:
+ * fällig nach 30 Tagen, wenn seitdem gebucht wurde; „Später“ verschiebt um 7 Tage.
+ * `saved` ist der jüngste Zeitpunkt, zu dem die Daten auch außerhalb dieses Geräts lagen (Datei oder Heimserver).
+ */
+export function backupReminder(
+  movements: ReadonlyArray<{ occurredAt: string }>,
+  { saved = "", later = "", now = Date.now() }: { saved?: string; later?: string; now?: number },
+): number | null {
+  let first = "";
+  let last = "";
+  for (const { occurredAt } of movements) {
+    if (!first || occurredAt < first) first = occurredAt;
+    if (occurredAt > last) last = occurredAt;
+  }
+  if (!first || (saved && last <= saved)) return null;
+  const since = (at: string) => Math.floor((now - Date.parse(at)) / DAY_MS);
+  if (later && since(later) < REMIND_AGAIN_DAYS) return null;
+  const days = since(saved || first);
+  return days >= REMIND_AFTER_DAYS ? days : null;
+}
 
 function parseArray(value: unknown): unknown[] {
   try {
@@ -65,6 +98,7 @@ export async function saveBackupFile(): Promise<string> {
   ) {
     try {
       await navigator.share({ title: "MB Logistics – Sicherung", files: [file] });
+      saveLastBackup(dataset.publishedAt);
       return "Sicherung gespeichert.";
     } catch (error) {
       return error instanceof DOMException && error.name === "AbortError"
@@ -73,5 +107,6 @@ export async function saveBackupFile(): Promise<string> {
     }
   }
   downloadBlob(file, filename);
+  saveLastBackup(dataset.publishedAt);
   return `Sicherung „${filename}“ im Download-Ordner gespeichert.`;
 }

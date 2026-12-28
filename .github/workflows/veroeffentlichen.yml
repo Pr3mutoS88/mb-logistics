@@ -108,6 +108,8 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - name: Typprüfung und Tests
         run: npm run check
+      - name: Eigenständige Web-App bauen
+        run: npm run build:app
       - name: Linux-App bauen
         run: npm run tauri build
       - name: Installation, Umstieg und Update prüfen
@@ -271,7 +273,7 @@ jobs:
           git worktree add -q -B downloads ../downloads FETCH_HEAD
           cp MB-Lager-Tablet.apk MB-Lager-Tablet.json ../downloads/
           cd ../downloads
-          sha256sum *.apk *.deb *.pdf *.run THIRD-PARTY-NOTICES.md >SHA256SUMS.txt
+          sha256sum *.apk *.deb *.pdf *.run *.tar.gz THIRD-PARTY-NOTICES.md >SHA256SUMS.txt
           git config user.name "Maximilian Baumbach"
           git config user.email "Pr3mutoS88@users.noreply.github.com"
           git add -A
@@ -359,3 +361,5 @@ jobs:
           done
           sleep 3
           curl -fsS -o /dev/null http://127.0.0.1:8080/ && echo "✔ $VERSION installiert, Heimserver läuft"
+          curl -fsS https://pr3mutos88.github.io/mb-logistics/app/ | grep -q 'id="root"'
+          curl -fsS -o /dev/null https://pr3mutos88.github.io/mb-logistics/app/sw.js && echo "✔ Eigenständige Web-App erreichbar"

@@ -7,7 +7,8 @@
 Den Rest erledigt GitHub (`.github/workflows/veroeffentlichen.yml`): Tests, Bau der Pakete, Probe-Installation mit
 Umstieg und Update, Zweig `downloads`, signierte Paketquelle und Produktseite. Das dauert etwa 15 Minuten. Danach erscheint
 die Version auf allen eingerichteten PCs in der Aktualisierungsverwaltung. iPhone und iPad bekommen sie beim nächsten
-Öffnen im WLAN vom Heimserver. Schlägt ein Schritt fehl, bleibt die bisherige Version online.
+Öffnen im WLAN vom Heimserver. Die eigenständige Web-App (`npm run build:app`) liegt als `MB-Logistics-Web.tar.gz` im Zweig
+`downloads` und erscheint auf der Produktseite unter `app/`; ihre Nutzer bekommen die Version beim nächsten Öffnen mit Internet. Schlägt ein Schritt fehl, bleibt die bisherige Version online.
 
 Änderungen ohne neue Versionsnummer erneuern nur die Produktseite. Zweige mit dem Namen `updates-…` werden gebaut und
 geprüft, aber nicht veröffentlicht.
