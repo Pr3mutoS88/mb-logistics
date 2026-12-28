@@ -17,459 +17,463 @@ dexie 4.4.6 – Apache-2.0 – Text [2] [3]
     https://www.npmjs.com/package/dexie
 lucide-react 0.468.0 – ISC – Text [4]
     https://www.npmjs.com/package/lucide-react
-workbox-core 7.4.1 – MIT – Text [5]
+jsqr 1.4.0 – Apache-2.0 – Text [2]
+    https://www.npmjs.com/package/jsqr
+qrcode-generator 2.0.4 – MIT – Text [5]
+    https://www.npmjs.com/package/qrcode-generator
+workbox-core 7.4.1 – MIT – Text [6]
     https://www.npmjs.com/package/workbox-core
-workbox-precaching 7.4.1 – MIT – Text [5]
+workbox-precaching 7.4.1 – MIT – Text [6]
     https://www.npmjs.com/package/workbox-precaching
-workbox-routing 7.4.1 – MIT – Text [5]
+workbox-routing 7.4.1 – MIT – Text [6]
     https://www.npmjs.com/package/workbox-routing
-workbox-strategies 7.4.1 – MIT – Text [5]
+workbox-strategies 7.4.1 – MIT – Text [6]
     https://www.npmjs.com/package/workbox-strategies
-workbox-window 7.4.1 – MIT – Text [5]
+workbox-window 7.4.1 – MIT – Text [6]
     https://www.npmjs.com/package/workbox-window
-vite 6.4.4 – MIT – Text [6]
+vite 6.4.4 – MIT – Text [7]
     https://www.npmjs.com/package/vite
-vite-plugin-pwa 0.21.2 – MIT – Text [7]
+vite-plugin-pwa 0.21.2 – MIT – Text [8]
     https://www.npmjs.com/package/vite-plugin-pwa
 
 Linux-App
 ---------
 
-Rust-Standardbibliothek 1.100.1 – MIT OR Apache-2.0 – Text [8]
+Rust-Standardbibliothek 1.100.1 – MIT OR Apache-2.0 – Text [9]
     https://github.com/rust-lang/rust
-adler2 2.0.1 – 0BSD OR MIT OR Apache-2.0 – Text [9]
+adler2 2.0.1 – 0BSD OR MIT OR Apache-2.0 – Text [10]
     https://crates.io/crates/adler2/2.0.1
-aho-corasick 1.1.5 – Unlicense OR MIT – Text [10]
+aho-corasick 1.1.5 – Unlicense OR MIT – Text [11]
     https://crates.io/crates/aho-corasick/1.1.5
-alloc-no-stdlib 3.0.0 – BSD-3-Clause – Text [11]
+alloc-no-stdlib 3.0.0 – BSD-3-Clause – Text [12]
     https://crates.io/crates/alloc-no-stdlib/3.0.0
-alloc-stdlib 0.3.0 – BSD-3-Clause – Text [12]
+alloc-stdlib 0.3.0 – BSD-3-Clause – Text [13]
     https://crates.io/crates/alloc-stdlib/0.3.0
-anyhow 1.0.104 – MIT OR Apache-2.0 – Text [9]
+anyhow 1.0.104 – MIT OR Apache-2.0 – Text [10]
     https://crates.io/crates/anyhow/1.0.104
-atk 0.18.2 – MIT – Text [13] [14]
+atk 0.18.2 – MIT – Text [14] [15]
     https://crates.io/crates/atk/0.18.2
-atk-sys 0.18.2 – MIT – Text [14]
+atk-sys 0.18.2 – MIT – Text [15]
     https://crates.io/crates/atk-sys/0.18.2
-base64 0.23.1 – MIT OR Apache-2.0 – Text [15]
+base64 0.23.1 – MIT OR Apache-2.0 – Text [16]
     https://crates.io/crates/base64/0.23.1
-bit-set 0.8.0 – Apache-2.0 OR MIT – Text [16]
+bit-set 0.8.0 – Apache-2.0 OR MIT – Text [17]
     https://crates.io/crates/bit-set/0.8.0
-bit-vec 0.8.0 – Apache-2.0 OR MIT – Text [16]
+bit-vec 0.8.0 – Apache-2.0 OR MIT – Text [17]
     https://crates.io/crates/bit-vec/0.8.0
-bitflags 1.3.2 – MIT/Apache-2.0 – Text [17]
+bitflags 1.3.2 – MIT/Apache-2.0 – Text [18]
     https://crates.io/crates/bitflags/1.3.2
-bitflags 2.13.2 – MIT OR Apache-2.0 – Text [17]
+bitflags 2.13.2 – MIT OR Apache-2.0 – Text [18]
     https://crates.io/crates/bitflags/2.13.2
-brotli 9.0.0 – BSD-3-Clause AND MIT – Text [11] [18]
+brotli 9.0.0 – BSD-3-Clause AND MIT – Text [12] [19]
     https://crates.io/crates/brotli/9.0.0
-brotli-decompressor 6.0.1 – BSD-3-Clause/MIT – Text [11]
+brotli-decompressor 6.0.1 – BSD-3-Clause/MIT – Text [12]
     https://crates.io/crates/brotli-decompressor/6.0.1
-bs58 0.5.1 – MIT/Apache-2.0 – Text [19]
+bs58 0.5.1 – MIT/Apache-2.0 – Text [20]
     https://crates.io/crates/bs58/0.5.1
-bytes 1.12.1 – MIT – Text [20]
+bytes 1.12.1 – MIT – Text [21]
     https://crates.io/crates/bytes/1.12.1
-cairo-rs 0.18.5 – MIT – Text [13] [14]
+cairo-rs 0.18.5 – MIT – Text [14] [15]
     https://crates.io/crates/cairo-rs/0.18.5
-cairo-sys-rs 0.18.2 – MIT – Text [14]
+cairo-sys-rs 0.18.2 – MIT – Text [15]
     https://crates.io/crates/cairo-sys-rs/0.18.2
-camino 1.2.6 – MIT OR Apache-2.0 – Text [9]
+camino 1.2.6 – MIT OR Apache-2.0 – Text [10]
     https://crates.io/crates/camino/1.2.6
-cargo_metadata 0.19.2 – MIT – Text [9]
+cargo_metadata 0.19.2 – MIT – Text [10]
     https://crates.io/crates/cargo_metadata/0.19.2
-cargo-platform 0.1.9 – MIT OR Apache-2.0 – Text [9]
+cargo-platform 0.1.9 – MIT OR Apache-2.0 – Text [10]
     https://crates.io/crates/cargo-platform/0.1.9
-cfb 0.14.0 – MIT – Text [21]
+cfb 0.14.0 – MIT – Text [22]
     https://crates.io/crates/cfb/0.14.0
-cfg-if 1.0.5 – MIT OR Apache-2.0 – Text [22]
+cfg-if 1.0.5 – MIT OR Apache-2.0 – Text [23]
     https://crates.io/crates/cfg-if/1.0.5
-chrono 0.4.45 – MIT OR Apache-2.0 – Text [23]
+chrono 0.4.45 – MIT OR Apache-2.0 – Text [24]
     https://crates.io/crates/chrono/0.4.45
-cookie 0.18.2 – MIT OR Apache-2.0 – Text [24]
+cookie 0.18.2 – MIT OR Apache-2.0 – Text [25]
     https://crates.io/crates/cookie/0.18.2
-crc32fast 1.5.2 – MIT OR Apache-2.0 – Text [25]
+crc32fast 1.5.2 – MIT OR Apache-2.0 – Text [26]
     https://crates.io/crates/crc32fast/1.5.2
-crossbeam-channel 0.5.17 – MIT OR Apache-2.0 – Text [26]
+crossbeam-channel 0.5.17 – MIT OR Apache-2.0 – Text [27]
     https://crates.io/crates/crossbeam-channel/0.5.17
-crossbeam-utils 0.8.23 – MIT OR Apache-2.0 – Text [26]
+crossbeam-utils 0.8.23 – MIT OR Apache-2.0 – Text [27]
     https://crates.io/crates/crossbeam-utils/0.8.23
-cssparser 0.37.0 – MPL-2.0 – Text [27]
+cssparser 0.37.0 – MPL-2.0 – Text [28]
     https://crates.io/crates/cssparser/0.37.0
-ctor 1.0.13 – Apache-2.0 OR MIT – Text [28]
+ctor 1.0.13 – Apache-2.0 OR MIT – Text [29]
     https://crates.io/crates/ctor/1.0.13
-dbus 0.9.12 – Apache-2.0/MIT – Text [29]
+dbus 0.9.12 – Apache-2.0/MIT – Text [30]
     https://crates.io/crates/dbus/0.9.12
-defmt 1.1.1 – MIT OR Apache-2.0 – Text [30]
+defmt 1.1.1 – MIT OR Apache-2.0 – Text [31]
     https://crates.io/crates/defmt/1.1.1
-deranged 0.5.9 – MIT OR Apache-2.0 – Text [31]
+deranged 0.5.9 – MIT OR Apache-2.0 – Text [32]
     https://crates.io/crates/deranged/0.5.9
-derive_more 2.1.1 – MIT – Text [32]
+derive_more 2.1.1 – MIT – Text [33]
     https://crates.io/crates/derive_more/2.1.1
-dirs 7.0.0 – MIT OR Apache-2.0 – Text [33]
+dirs 7.0.0 – MIT OR Apache-2.0 – Text [34]
     https://crates.io/crates/dirs/7.0.0
-dirs-sys 0.5.0 – MIT OR Apache-2.0 – Text [33]
+dirs-sys 0.5.0 – MIT OR Apache-2.0 – Text [34]
     https://crates.io/crates/dirs-sys/0.5.0
-dlopen2 0.8.2 – MIT – Text [34]
+dlopen2 0.8.2 – MIT – Text [35]
     https://crates.io/crates/dlopen2/0.8.2
-dom_query 0.28.0 – MIT – Text [35]
+dom_query 0.28.0 – MIT – Text [36]
     https://crates.io/crates/dom_query/0.28.0
-dpi 0.1.2 – Apache-2.0 AND MIT – Text [2] [36]
+dpi 0.1.2 – Apache-2.0 AND MIT – Text [2] [37]
     https://crates.io/crates/dpi/0.1.2
-dtoa 1.0.11 – MIT OR Apache-2.0 – Text [9]
+dtoa 1.0.11 – MIT OR Apache-2.0 – Text [10]
     https://crates.io/crates/dtoa/1.0.11
-dtoa-short 0.3.5 – MPL-2.0 – Text [27]
+dtoa-short 0.3.5 – MPL-2.0 – Text [28]
     https://crates.io/crates/dtoa-short/0.3.5
-dunce 1.0.5 – CC0-1.0 OR MIT-0 OR Apache-2.0 – Text [37]
+dunce 1.0.5 – CC0-1.0 OR MIT-0 OR Apache-2.0 – Text [38]
     https://crates.io/crates/dunce/1.0.5
-dyn-clone 1.0.20 – MIT OR Apache-2.0 – Text [9]
+dyn-clone 1.0.20 – MIT OR Apache-2.0 – Text [10]
     https://crates.io/crates/dyn-clone/1.0.20
-equivalent 1.0.2 – Apache-2.0 OR MIT – Text [38]
+equivalent 1.0.2 – Apache-2.0 OR MIT – Text [39]
     https://crates.io/crates/equivalent/1.0.2
-erased-serde 0.4.10 – MIT OR Apache-2.0 – Text [9]
+erased-serde 0.4.10 – MIT OR Apache-2.0 – Text [10]
     https://crates.io/crates/erased-serde/0.4.10
-fdeflate 0.3.7 – MIT OR Apache-2.0 – Text [39]
+fdeflate 0.3.7 – MIT OR Apache-2.0 – Text [40]
     https://crates.io/crates/fdeflate/0.3.7
-fern 0.7.1 – MIT – Text [40]
+fern 0.7.1 – MIT – Text [41]
     https://crates.io/crates/fern/0.7.1
-field-offset 0.3.6 – MIT OR Apache-2.0 – Text [41]
+field-offset 0.3.6 – MIT OR Apache-2.0 – Text [42]
     https://crates.io/crates/field-offset/0.3.6
-flate2 1.1.10 – MIT OR Apache-2.0 – Text [42]
+flate2 1.1.10 – MIT OR Apache-2.0 – Text [43]
     https://crates.io/crates/flate2/1.1.10
-fnv 1.0.7 – Apache-2.0 / MIT – Text [43]
+fnv 1.0.7 – Apache-2.0 / MIT – Text [44]
     https://crates.io/crates/fnv/1.0.7
-foldhash 0.2.0 – Zlib – Text [44]
+foldhash 0.2.0 – Zlib – Text [45]
     https://crates.io/crates/foldhash/0.2.0
-form_urlencoded 1.2.2 – MIT OR Apache-2.0 – Text [45]
+form_urlencoded 1.2.2 – MIT OR Apache-2.0 – Text [46]
     https://crates.io/crates/form_urlencoded/1.2.2
-futures-channel 0.3.34 – MIT OR Apache-2.0 – Text [46]
+futures-channel 0.3.34 – MIT OR Apache-2.0 – Text [47]
     https://crates.io/crates/futures-channel/0.3.34
-futures-core 0.3.34 – MIT OR Apache-2.0 – Text [46]
+futures-core 0.3.34 – MIT OR Apache-2.0 – Text [47]
     https://crates.io/crates/futures-core/0.3.34
-futures-executor 0.3.34 – MIT OR Apache-2.0 – Text [46]
+futures-executor 0.3.34 – MIT OR Apache-2.0 – Text [47]
     https://crates.io/crates/futures-executor/0.3.34
-futures-io 0.3.34 – MIT OR Apache-2.0 – Text [46]
+futures-io 0.3.34 – MIT OR Apache-2.0 – Text [47]
     https://crates.io/crates/futures-io/0.3.34
-futures-sink 0.3.34 – MIT OR Apache-2.0 – Text [46]
+futures-sink 0.3.34 – MIT OR Apache-2.0 – Text [47]
     https://crates.io/crates/futures-sink/0.3.34
-futures-task 0.3.34 – MIT OR Apache-2.0 – Text [46]
+futures-task 0.3.34 – MIT OR Apache-2.0 – Text [47]
     https://crates.io/crates/futures-task/0.3.34
-futures-util 0.3.34 – MIT OR Apache-2.0 – Text [46]
+futures-util 0.3.34 – MIT OR Apache-2.0 – Text [47]
     https://crates.io/crates/futures-util/0.3.34
-gdk 0.18.2 – MIT – Text [13] [14]
+gdk 0.18.2 – MIT – Text [14] [15]
     https://crates.io/crates/gdk/0.18.2
-gdk-pixbuf 0.18.5 – MIT – Text [13] [14]
+gdk-pixbuf 0.18.5 – MIT – Text [14] [15]
     https://crates.io/crates/gdk-pixbuf/0.18.5
-gdk-pixbuf-sys 0.18.0 – MIT – Text [14]
+gdk-pixbuf-sys 0.18.0 – MIT – Text [15]
     https://crates.io/crates/gdk-pixbuf-sys/0.18.0
-gdk-sys 0.18.2 – MIT – Text [14]
+gdk-sys 0.18.2 – MIT – Text [15]
     https://crates.io/crates/gdk-sys/0.18.2
-gdkwayland-sys 0.18.2 – MIT – Text [14]
+gdkwayland-sys 0.18.2 – MIT – Text [15]
     https://crates.io/crates/gdkwayland-sys/0.18.2
-gdkx11 0.18.2 – MIT – Text [13] [14]
+gdkx11 0.18.2 – MIT – Text [14] [15]
     https://crates.io/crates/gdkx11/0.18.2
-gdkx11-sys 0.18.2 – MIT – Text [14]
+gdkx11-sys 0.18.2 – MIT – Text [15]
     https://crates.io/crates/gdkx11-sys/0.18.2
-getrandom 0.4.3 – MIT OR Apache-2.0 – Text [47]
+getrandom 0.4.3 – MIT OR Apache-2.0 – Text [48]
     https://crates.io/crates/getrandom/0.4.3
-getrandom 0.3.4 – MIT OR Apache-2.0 – Text [48]
+getrandom 0.3.4 – MIT OR Apache-2.0 – Text [49]
     https://crates.io/crates/getrandom/0.3.4
-gio 0.18.4 – MIT – Text [13] [14]
+gio 0.18.4 – MIT – Text [14] [15]
     https://crates.io/crates/gio/0.18.4
-gio-sys 0.18.1 – MIT – Text [14]
+gio-sys 0.18.1 – MIT – Text [15]
     https://crates.io/crates/gio-sys/0.18.1
-glib 0.18.5 – MIT – Text [13] [14]
+glib 0.18.5 – MIT – Text [14] [15]
     https://crates.io/crates/glib/0.18.5
-glib-sys 0.18.1 – MIT – Text [14]
+glib-sys 0.18.1 – MIT – Text [15]
     https://crates.io/crates/glib-sys/0.18.1
-glob 0.3.4 – MIT OR Apache-2.0 – Text [17]
+glob 0.3.4 – MIT OR Apache-2.0 – Text [18]
     https://crates.io/crates/glob/0.3.4
-gobject-sys 0.18.0 – MIT – Text [14]
+gobject-sys 0.18.0 – MIT – Text [15]
     https://crates.io/crates/gobject-sys/0.18.0
-gtk 0.18.2 – MIT – Text [13] [14]
+gtk 0.18.2 – MIT – Text [14] [15]
     https://crates.io/crates/gtk/0.18.2
-gtk-sys 0.18.2 – MIT – Text [14]
+gtk-sys 0.18.2 – MIT – Text [15]
     https://crates.io/crates/gtk-sys/0.18.2
-hashbrown 0.17.1 – MIT OR Apache-2.0 – Text [49]
+hashbrown 0.17.1 – MIT OR Apache-2.0 – Text [50]
     https://crates.io/crates/hashbrown/0.17.1
-hashbrown 0.12.3 – MIT OR Apache-2.0 – Text [49]
+hashbrown 0.12.3 – MIT OR Apache-2.0 – Text [50]
     https://crates.io/crates/hashbrown/0.12.3
-heck 0.5.0 – MIT OR Apache-2.0 – Text [50]
+heck 0.5.0 – MIT OR Apache-2.0 – Text [51]
     https://crates.io/crates/heck/0.5.0
-hex 0.4.3 – MIT OR Apache-2.0 – Text [51]
+hex 0.4.3 – MIT OR Apache-2.0 – Text [52]
     https://crates.io/crates/hex/0.4.3
-html5ever 0.39.0 – MIT OR Apache-2.0 – Text [52]
+html5ever 0.39.0 – MIT OR Apache-2.0 – Text [53]
     https://crates.io/crates/html5ever/0.39.0
-http 1.5.0 – MIT OR Apache-2.0 – Text [53]
+http 1.5.0 – MIT OR Apache-2.0 – Text [54]
     https://crates.io/crates/http/1.5.0
-iana-time-zone 0.1.65 – MIT OR Apache-2.0 – Text [54]
+iana-time-zone 0.1.65 – MIT OR Apache-2.0 – Text [55]
     https://crates.io/crates/iana-time-zone/0.1.65
-icu_collections 2.3.0 – Unicode-3.0 – Text [55]
+icu_collections 2.3.0 – Unicode-3.0 – Text [56]
     https://crates.io/crates/icu_collections/2.3.0
-icu_locale_core 2.3.0 – Unicode-3.0 – Text [55]
+icu_locale_core 2.3.0 – Unicode-3.0 – Text [56]
     https://crates.io/crates/icu_locale_core/2.3.0
-icu_normalizer 2.3.0 – Unicode-3.0 – Text [55]
+icu_normalizer 2.3.0 – Unicode-3.0 – Text [56]
     https://crates.io/crates/icu_normalizer/2.3.0
-icu_normalizer_data 2.3.0 – Unicode-3.0 – Text [55]
+icu_normalizer_data 2.3.0 – Unicode-3.0 – Text [56]
     https://crates.io/crates/icu_normalizer_data/2.3.0
-icu_properties 2.3.0 – Unicode-3.0 – Text [55]
+icu_properties 2.3.0 – Unicode-3.0 – Text [56]
     https://crates.io/crates/icu_properties/2.3.0
-icu_properties_data 2.3.0 – Unicode-3.0 – Text [55]
+icu_properties_data 2.3.0 – Unicode-3.0 – Text [56]
     https://crates.io/crates/icu_properties_data/2.3.0
-icu_provider 2.3.1 – Unicode-3.0 – Text [55]
+icu_provider 2.3.1 – Unicode-3.0 – Text [56]
     https://crates.io/crates/icu_provider/2.3.1
-idna 1.1.0 – MIT OR Apache-2.0 – Text [56]
+idna 1.1.0 – MIT OR Apache-2.0 – Text [57]
     https://crates.io/crates/idna/1.1.0
-idna_adapter 1.2.2 – Apache-2.0 OR MIT – Text [57]
+idna_adapter 1.2.2 – Apache-2.0 OR MIT – Text [58]
     https://crates.io/crates/idna_adapter/1.2.2
-indexmap 2.14.2 – Apache-2.0 OR MIT – Text [58]
+indexmap 2.14.2 – Apache-2.0 OR MIT – Text [59]
     https://crates.io/crates/indexmap/2.14.2
-indexmap 1.9.3 – Apache-2.0 OR MIT – Text [58]
+indexmap 1.9.3 – Apache-2.0 OR MIT – Text [59]
     https://crates.io/crates/indexmap/1.9.3
-infer 0.22.0 – MIT – Text [59]
+infer 0.22.0 – MIT – Text [60]
     https://crates.io/crates/infer/0.22.0
-itoa 1.0.18 – MIT OR Apache-2.0 – Text [9]
+itoa 1.0.18 – MIT OR Apache-2.0 – Text [10]
     https://crates.io/crates/itoa/1.0.18
-javascriptcore-rs 1.1.2 – MIT – Text [60]
+javascriptcore-rs 1.1.2 – MIT – Text [61]
     https://crates.io/crates/javascriptcore-rs/1.1.2
-javascriptcore-rs-sys 1.1.1 – MIT – Text [61]
+javascriptcore-rs-sys 1.1.1 – MIT – Text [62]
     https://crates.io/crates/javascriptcore-rs-sys/1.1.1
-jiff 0.2.38 – Unlicense OR MIT – Text [10]
+jiff 0.2.38 – Unlicense OR MIT – Text [11]
     https://crates.io/crates/jiff/0.2.38
-jiff-core 0.1.1 – Unlicense OR MIT – Text [10]
+jiff-core 0.1.1 – Unlicense OR MIT – Text [11]
     https://crates.io/crates/jiff-core/0.1.1
-json-patch 4.2.0 – MIT/Apache-2.0 – Text [62]
+json-patch 4.2.0 – MIT/Apache-2.0 – Text [63]
     https://crates.io/crates/json-patch/4.2.0
-jsonptr 0.7.1 – MIT OR Apache-2.0 – Text [63]
+jsonptr 0.7.1 – MIT OR Apache-2.0 – Text [64]
     https://crates.io/crates/jsonptr/0.7.1
-keyboard-types 0.8.3 – MIT OR Apache-2.0 – Text [64]
+keyboard-types 0.8.3 – MIT OR Apache-2.0 – Text [65]
     https://crates.io/crates/keyboard-types/0.8.3
-libappindicator 0.9.0 – Apache-2.0 OR MIT – Text [65]
+libappindicator 0.9.0 – Apache-2.0 OR MIT – Text [66]
     https://crates.io/crates/libappindicator/0.9.0
-libappindicator-sys 0.9.0 – Apache-2.0 OR MIT – Text [66]
+libappindicator-sys 0.9.0 – Apache-2.0 OR MIT – Text [67]
     https://crates.io/crates/libappindicator-sys/0.9.0
-libc 0.2.190 – MIT OR Apache-2.0 – Text [67]
+libc 0.2.190 – MIT OR Apache-2.0 – Text [68]
     https://crates.io/crates/libc/0.2.190
-libdbus-sys 0.2.7 – Apache-2.0/MIT – Text [29]
+libdbus-sys 0.2.7 – Apache-2.0/MIT – Text [30]
     https://crates.io/crates/libdbus-sys/0.2.7
-libloading 0.7.4 – ISC – Text [68]
+libloading 0.7.4 – ISC – Text [69]
     https://crates.io/crates/libloading/0.7.4
-litemap 0.8.3 – Unicode-3.0 – Text [55]
+litemap 0.8.3 – Unicode-3.0 – Text [56]
     https://crates.io/crates/litemap/0.8.3
-lock_api 0.4.14 – MIT OR Apache-2.0 – Text [69]
+lock_api 0.4.14 – MIT OR Apache-2.0 – Text [70]
     https://crates.io/crates/lock_api/0.4.14
-log 0.4.34 – MIT OR Apache-2.0 – Text [17]
+log 0.4.34 – MIT OR Apache-2.0 – Text [18]
     https://crates.io/crates/log/0.4.34
-markup5ever 0.39.0 – MIT OR Apache-2.0 – Text [52]
+markup5ever 0.39.0 – MIT OR Apache-2.0 – Text [53]
     https://crates.io/crates/markup5ever/0.39.0
-memchr 2.8.3 – Unlicense OR MIT – Text [10]
+memchr 2.8.3 – Unlicense OR MIT – Text [11]
     https://crates.io/crates/memchr/2.8.3
-memoffset 0.9.1 – MIT – Text [70]
+memoffset 0.9.1 – MIT – Text [71]
     https://crates.io/crates/memoffset/0.9.1
-mime 0.3.17 – MIT OR Apache-2.0 – Text [71]
+mime 0.3.17 – MIT OR Apache-2.0 – Text [72]
     https://crates.io/crates/mime/0.3.17
-miniz_oxide 0.8.9 – MIT OR Zlib OR Apache-2.0 – Text [72]
+miniz_oxide 0.8.9 – MIT OR Zlib OR Apache-2.0 – Text [73]
     https://crates.io/crates/miniz_oxide/0.8.9
-miniz_oxide 0.9.1 – MIT OR Zlib OR Apache-2.0 – Text [72]
+miniz_oxide 0.9.1 – MIT OR Zlib OR Apache-2.0 – Text [73]
     https://crates.io/crates/miniz_oxide/0.9.1
-mio 1.2.4 – MIT – Text [73]
+mio 1.2.4 – MIT – Text [74]
     https://crates.io/crates/mio/1.2.4
-muda 0.20.0 – Apache-2.0 OR MIT – Text [74]
+muda 0.20.0 – Apache-2.0 OR MIT – Text [75]
     https://crates.io/crates/muda/0.20.0
-new_debug_unreachable 1.0.6 – MIT – Text [75]
+new_debug_unreachable 1.0.6 – MIT – Text [76]
     https://crates.io/crates/new_debug_unreachable/1.0.6
-num_threads 0.1.7 – MIT OR Apache-2.0 – Text [76]
+num_threads 0.1.7 – MIT OR Apache-2.0 – Text [77]
     https://crates.io/crates/num_threads/0.1.7
-num-conv 0.2.2 – MIT OR Apache-2.0 – Text [77]
+num-conv 0.2.2 – MIT OR Apache-2.0 – Text [78]
     https://crates.io/crates/num-conv/0.2.2
-num-traits 0.2.19 – MIT OR Apache-2.0 – Text [17]
+num-traits 0.2.19 – MIT OR Apache-2.0 – Text [18]
     https://crates.io/crates/num-traits/0.2.19
-once_cell 1.21.4 – MIT OR Apache-2.0 – Text [9]
+once_cell 1.21.4 – MIT OR Apache-2.0 – Text [10]
     https://crates.io/crates/once_cell/1.21.4
-option-ext 0.2.0 – MPL-2.0 – Text [78]
+option-ext 0.2.0 – MPL-2.0 – Text [79]
     https://crates.io/crates/option-ext/0.2.0
-pango 0.18.3 – MIT – Text [13] [14]
+pango 0.18.3 – MIT – Text [14] [15]
     https://crates.io/crates/pango/0.18.3
-pango-sys 0.18.0 – MIT – Text [14]
+pango-sys 0.18.0 – MIT – Text [15]
     https://crates.io/crates/pango-sys/0.18.0
-parking_lot 0.12.5 – MIT OR Apache-2.0 – Text [69]
+parking_lot 0.12.5 – MIT OR Apache-2.0 – Text [70]
     https://crates.io/crates/parking_lot/0.12.5
-parking_lot_core 0.9.12 – MIT OR Apache-2.0 – Text [69]
+parking_lot_core 0.9.12 – MIT OR Apache-2.0 – Text [70]
     https://crates.io/crates/parking_lot_core/0.9.12
-percent-encoding 2.3.2 – MIT OR Apache-2.0 – Text [56]
+percent-encoding 2.3.2 – MIT OR Apache-2.0 – Text [57]
     https://crates.io/crates/percent-encoding/2.3.2
-phf 0.13.1 – MIT – Text [79]
+phf 0.13.1 – MIT – Text [80]
     https://crates.io/crates/phf/0.13.1
-phf_shared 0.13.1 – MIT – Text [79]
+phf_shared 0.13.1 – MIT – Text [80]
     https://crates.io/crates/phf_shared/0.13.1
-pin-project-lite 0.2.17 – Apache-2.0 OR MIT – Text [9]
+pin-project-lite 0.2.17 – Apache-2.0 OR MIT – Text [10]
     https://crates.io/crates/pin-project-lite/0.2.17
-plist 1.10.1 – MIT – Text [80]
+plist 1.10.1 – MIT – Text [81]
     https://crates.io/crates/plist/1.10.1
-png 0.18.1 – MIT OR Apache-2.0 – Text [81]
+png 0.18.1 – MIT OR Apache-2.0 – Text [82]
     https://crates.io/crates/png/0.18.1
-potential_utf 0.1.6 – Unicode-3.0 – Text [55]
+potential_utf 0.1.6 – Unicode-3.0 – Text [56]
     https://crates.io/crates/potential_utf/0.1.6
-powerfmt 0.2.1 – MIT OR Apache-2.0 – Text [82]
+powerfmt 0.2.1 – MIT OR Apache-2.0 – Text [83]
     https://crates.io/crates/powerfmt/0.2.1
-precomputed-hash 0.1.1 – MIT – Text [83]
+precomputed-hash 0.1.1 – MIT – Text [84]
     https://crates.io/crates/precomputed-hash/0.1.1
-proc-macro2 1.0.107 – MIT OR Apache-2.0 – Text [9]
+proc-macro2 1.0.107 – MIT OR Apache-2.0 – Text [10]
     https://crates.io/crates/proc-macro2/1.0.107
-quick-xml 0.42.0 – MIT – Text [84]
+quick-xml 0.42.0 – MIT – Text [85]
     https://crates.io/crates/quick-xml/0.42.0
-quote 1.0.47 – MIT OR Apache-2.0 – Text [9]
+quote 1.0.47 – MIT OR Apache-2.0 – Text [10]
     https://crates.io/crates/quote/1.0.47
-raw-window-handle 0.6.2 – MIT OR Apache-2.0 OR Zlib – Text [85]
+raw-window-handle 0.6.2 – MIT OR Apache-2.0 OR Zlib – Text [86]
     https://crates.io/crates/raw-window-handle/0.6.2
-ref-cast 1.0.27 – MIT OR Apache-2.0 – Text [9]
+ref-cast 1.0.27 – MIT OR Apache-2.0 – Text [10]
     https://crates.io/crates/ref-cast/1.0.27
-regex 1.13.1 – MIT OR Apache-2.0 – Text [17]
+regex 1.13.1 – MIT OR Apache-2.0 – Text [18]
     https://crates.io/crates/regex/1.13.1
-regex-automata 0.4.18 – MIT OR Apache-2.0 – Text [17]
+regex-automata 0.4.18 – MIT OR Apache-2.0 – Text [18]
     https://crates.io/crates/regex-automata/0.4.18
-regex-syntax 0.8.11 – MIT OR Apache-2.0 – Text [17]
+regex-syntax 0.8.11 – MIT OR Apache-2.0 – Text [18]
     https://crates.io/crates/regex-syntax/0.8.11
-rustc-hash 2.1.3 – Apache-2.0 OR MIT – Text [9]
+rustc-hash 2.1.3 – Apache-2.0 OR MIT – Text [10]
     https://crates.io/crates/rustc-hash/2.1.3
-same-file 1.0.6 – Unlicense/MIT – Text [86]
+same-file 1.0.6 – Unlicense/MIT – Text [87]
     https://crates.io/crates/same-file/1.0.6
-schemars 1.2.3 – MIT – Text [87]
+schemars 1.2.3 – MIT – Text [88]
     https://crates.io/crates/schemars/1.2.3
-schemars 0.9.0 – MIT – Text [87]
+schemars 0.9.0 – MIT – Text [88]
     https://crates.io/crates/schemars/0.9.0
-schemars 0.8.22 – MIT – Text [87]
+schemars 0.8.22 – MIT – Text [88]
     https://crates.io/crates/schemars/0.8.22
-scopeguard 1.2.0 – MIT OR Apache-2.0 – Text [88]
+scopeguard 1.2.0 – MIT OR Apache-2.0 – Text [89]
     https://crates.io/crates/scopeguard/1.2.0
-selectors 0.38.0 – MPL-2.0 – Text [27]
+selectors 0.38.0 – MPL-2.0 – Text [28]
     https://crates.io/crates/selectors/0.38.0
-semver 1.0.28 – MIT OR Apache-2.0 – Text [9]
+semver 1.0.28 – MIT OR Apache-2.0 – Text [10]
     https://crates.io/crates/semver/1.0.28
-serde 1.0.229 – MIT OR Apache-2.0 – Text [9]
+serde 1.0.229 – MIT OR Apache-2.0 – Text [10]
     https://crates.io/crates/serde/1.0.229
-serde_core 1.0.229 – MIT OR Apache-2.0 – Text [9]
+serde_core 1.0.229 – MIT OR Apache-2.0 – Text [10]
     https://crates.io/crates/serde_core/1.0.229
-serde_json 1.0.154 – MIT OR Apache-2.0 – Text [9]
+serde_json 1.0.154 – MIT OR Apache-2.0 – Text [10]
     https://crates.io/crates/serde_json/1.0.154
-serde_spanned 1.1.2 – MIT OR Apache-2.0 – Text [89]
+serde_spanned 1.1.2 – MIT OR Apache-2.0 – Text [90]
     https://crates.io/crates/serde_spanned/1.1.2
-serde_with 3.24.0 – MIT OR Apache-2.0 – Text [90]
+serde_with 3.24.0 – MIT OR Apache-2.0 – Text [91]
     https://crates.io/crates/serde_with/3.24.0
-serde-untagged 0.1.9 – MIT OR Apache-2.0 – Text [9]
+serde-untagged 0.1.9 – MIT OR Apache-2.0 – Text [10]
     https://crates.io/crates/serde-untagged/0.1.9
-serialize-to-javascript 0.1.2 – MIT OR Apache-2.0 – Text [91]
+serialize-to-javascript 0.1.2 – MIT OR Apache-2.0 – Text [92]
     https://crates.io/crates/serialize-to-javascript/0.1.2
-servo_arc 0.4.3 – MIT OR Apache-2.0 – Text [9]
+servo_arc 0.4.3 – MIT OR Apache-2.0 – Text [10]
     https://crates.io/crates/servo_arc/0.4.3
-simd-adler32 0.3.10 – MIT – Text [92]
+simd-adler32 0.3.10 – MIT – Text [93]
     https://crates.io/crates/simd-adler32/0.3.10
-siphasher 1.0.4 – MIT OR Apache-2.0 – Text [14]
+siphasher 1.0.4 – MIT OR Apache-2.0 – Text [15]
     https://crates.io/crates/siphasher/1.0.4
-slab 0.4.12 – MIT – Text [93]
+slab 0.4.12 – MIT – Text [94]
     https://crates.io/crates/slab/0.4.12
-smallvec 1.16.3 – MIT OR Apache-2.0 – Text [94]
+smallvec 1.16.3 – MIT OR Apache-2.0 – Text [95]
     https://crates.io/crates/smallvec/1.16.3
-socket2 0.6.5 – MIT OR Apache-2.0 – Text [22]
+socket2 0.6.5 – MIT OR Apache-2.0 – Text [23]
     https://crates.io/crates/socket2/0.6.5
-soup3 0.5.0 – MIT – Text [61]
+soup3 0.5.0 – MIT – Text [62]
     https://crates.io/crates/soup3/0.5.0
-soup3-sys 0.5.0 – MIT – Text [61]
+soup3-sys 0.5.0 – MIT – Text [62]
     https://crates.io/crates/soup3-sys/0.5.0
-stable_deref_trait 1.2.1 – MIT OR Apache-2.0 – Text [95]
+stable_deref_trait 1.2.1 – MIT OR Apache-2.0 – Text [96]
     https://crates.io/crates/stable_deref_trait/1.2.1
-string_cache 0.9.0 – MIT OR Apache-2.0 – Text [96]
+string_cache 0.9.0 – MIT OR Apache-2.0 – Text [97]
     https://crates.io/crates/string_cache/0.9.0
-tao 0.37.1 – Apache-2.0 – Text [2] [97]
+tao 0.37.1 – Apache-2.0 – Text [2] [98]
     https://crates.io/crates/tao/0.37.1
-tauri 2.12.3 – Apache-2.0 OR MIT – Text [98]
+tauri 2.12.3 – Apache-2.0 OR MIT – Text [99]
     https://crates.io/crates/tauri/2.12.3
-tauri-plugin-log 2.10.1 – Apache-2.0 OR MIT – Text [98]
+tauri-plugin-log 2.10.1 – Apache-2.0 OR MIT – Text [99]
     https://crates.io/crates/tauri-plugin-log/2.10.1
-tauri-runtime 2.12.1 – Apache-2.0 OR MIT – Text [98]
+tauri-runtime 2.12.1 – Apache-2.0 OR MIT – Text [99]
     https://crates.io/crates/tauri-runtime/2.12.1
-tauri-runtime-wry 2.12.1 – Apache-2.0 OR MIT – Text [98]
+tauri-runtime-wry 2.12.1 – Apache-2.0 OR MIT – Text [99]
     https://crates.io/crates/tauri-runtime-wry/2.12.1
-tauri-utils 2.10.1 – Apache-2.0 OR MIT – Text [98]
+tauri-utils 2.10.1 – Apache-2.0 OR MIT – Text [99]
     https://crates.io/crates/tauri-utils/2.10.1
-tendril 0.5.1 – MIT OR Apache-2.0 – Text [99]
+tendril 0.5.1 – MIT OR Apache-2.0 – Text [100]
     https://crates.io/crates/tendril/0.5.1
-thiserror 2.0.21 – MIT OR Apache-2.0 – Text [9]
+thiserror 2.0.21 – MIT OR Apache-2.0 – Text [10]
     https://crates.io/crates/thiserror/2.0.21
-thiserror 1.0.69 – MIT OR Apache-2.0 – Text [9]
+thiserror 1.0.69 – MIT OR Apache-2.0 – Text [10]
     https://crates.io/crates/thiserror/1.0.69
-time 0.3.55 – MIT OR Apache-2.0 – Text [100]
+time 0.3.55 – MIT OR Apache-2.0 – Text [101]
     https://crates.io/crates/time/0.3.55
-time-core 0.1.9 – MIT OR Apache-2.0 – Text [100]
+time-core 0.1.9 – MIT OR Apache-2.0 – Text [101]
     https://crates.io/crates/time-core/0.1.9
-tinystr 0.8.4 – Unicode-3.0 – Text [55]
+tinystr 0.8.4 – Unicode-3.0 – Text [56]
     https://crates.io/crates/tinystr/0.8.4
-tinyvec 1.13.3 – Zlib OR Apache-2.0 OR MIT – Text [28]
+tinyvec 1.13.3 – Zlib OR Apache-2.0 OR MIT – Text [29]
     https://crates.io/crates/tinyvec/1.13.3
-tokio 1.53.2 – MIT – Text [101]
+tokio 1.53.2 – MIT – Text [102]
     https://crates.io/crates/tokio/1.53.2
-toml 1.1.8+spec-1.1.0 – MIT OR Apache-2.0 – Text [89]
+toml 1.1.8+spec-1.1.0 – MIT OR Apache-2.0 – Text [90]
     https://crates.io/crates/toml/1.1.8+spec-1.1.0
-toml_datetime 1.1.2+spec-1.1.0 – MIT OR Apache-2.0 – Text [89]
+toml_datetime 1.1.2+spec-1.1.0 – MIT OR Apache-2.0 – Text [90]
     https://crates.io/crates/toml_datetime/1.1.2+spec-1.1.0
-toml_parser 1.1.5+spec-1.1.0 – MIT OR Apache-2.0 – Text [89]
+toml_parser 1.1.5+spec-1.1.0 – MIT OR Apache-2.0 – Text [90]
     https://crates.io/crates/toml_parser/1.1.5+spec-1.1.0
-toml_writer 1.1.3+spec-1.1.0 – MIT OR Apache-2.0 – Text [89]
+toml_writer 1.1.3+spec-1.1.0 – MIT OR Apache-2.0 – Text [90]
     https://crates.io/crates/toml_writer/1.1.3+spec-1.1.0
-tray-icon 0.25.1 – MIT OR Apache-2.0 – Text [74]
+tray-icon 0.25.1 – MIT OR Apache-2.0 – Text [75]
     https://crates.io/crates/tray-icon/0.25.1
-typeid 1.0.3 – MIT OR Apache-2.0 – Text [9]
+typeid 1.0.3 – MIT OR Apache-2.0 – Text [10]
     https://crates.io/crates/typeid/1.0.3
-unicode-ident 1.0.27 – (MIT OR Apache-2.0) AND Unicode-3.0 – Text [102] [9] [103]
+unicode-ident 1.0.27 – (MIT OR Apache-2.0) AND Unicode-3.0 – Text [103] [10] [104]
     https://crates.io/crates/unicode-ident/1.0.27
-url 2.5.8 – MIT OR Apache-2.0 – Text [56]
+url 2.5.8 – MIT OR Apache-2.0 – Text [57]
     https://crates.io/crates/url/2.5.8
-urlpattern 0.6.0 – MIT – Text [104]
+urlpattern 0.6.0 – MIT – Text [105]
     https://crates.io/crates/urlpattern/0.6.0
-utf8_iter 1.0.4 – Apache-2.0 OR MIT – Text [105] [106]
+utf8_iter 1.0.4 – Apache-2.0 OR MIT – Text [106] [107]
     https://crates.io/crates/utf8_iter/1.0.4
-uuid 1.28.0 – Apache-2.0 OR MIT – Text [107]
+uuid 1.28.0 – Apache-2.0 OR MIT – Text [108]
     https://crates.io/crates/uuid/1.28.0
-walkdir 2.5.0 – Unlicense/MIT – Text [10]
+walkdir 2.5.0 – Unlicense/MIT – Text [11]
     https://crates.io/crates/walkdir/2.5.0
-web_atoms 0.2.6 – MIT OR Apache-2.0 – Text [52]
+web_atoms 0.2.6 – MIT OR Apache-2.0 – Text [53]
     https://crates.io/crates/web_atoms/0.2.6
-web-time 1.1.0 – MIT OR Apache-2.0 – Text [108]
+web-time 1.1.0 – MIT OR Apache-2.0 – Text [109]
     https://crates.io/crates/web-time/1.1.0
-webkit2gtk 2.0.2 – MIT – Text [109]
+webkit2gtk 2.0.2 – MIT – Text [110]
     https://crates.io/crates/webkit2gtk/2.0.2
-webkit2gtk-sys 2.0.2 – MIT – Text [110]
+webkit2gtk-sys 2.0.2 – MIT – Text [111]
     https://crates.io/crates/webkit2gtk-sys/2.0.2
-winnow 1.0.4 – MIT – Text [111]
+winnow 1.0.4 – MIT – Text [112]
     https://crates.io/crates/winnow/1.0.4
-writeable 0.6.4 – Unicode-3.0 – Text [55]
+writeable 0.6.4 – Unicode-3.0 – Text [56]
     https://crates.io/crates/writeable/0.6.4
-wry 0.57.0 – Apache-2.0 OR MIT – Text [112]
+wry 0.57.0 – Apache-2.0 OR MIT – Text [113]
     https://crates.io/crates/wry/0.57.0
-x11 2.21.0 – MIT – Text [9]
+x11 2.21.0 – MIT – Text [10]
     https://crates.io/crates/x11/2.21.0
-x11-dl 2.21.0 – MIT – Text [9]
+x11-dl 2.21.0 – MIT – Text [10]
     https://crates.io/crates/x11-dl/2.21.0
-yoke 0.8.3 – Unicode-3.0 – Text [55]
+yoke 0.8.3 – Unicode-3.0 – Text [56]
     https://crates.io/crates/yoke/0.8.3
-zerofrom 0.1.8 – Unicode-3.0 – Text [55]
+zerofrom 0.1.8 – Unicode-3.0 – Text [56]
     https://crates.io/crates/zerofrom/0.1.8
-zerotrie 0.2.5 – Unicode-3.0 – Text [55]
+zerotrie 0.2.5 – Unicode-3.0 – Text [56]
     https://crates.io/crates/zerotrie/0.2.5
-zerovec 0.11.8 – Unicode-3.0 – Text [55]
+zerovec 0.11.8 – Unicode-3.0 – Text [56]
     https://crates.io/crates/zerovec/0.11.8
-zlib-rs 0.6.8 – Zlib – Text [113]
+zlib-rs 0.6.8 – Zlib – Text [114]
     https://crates.io/crates/zlib-rs/0.6.8
-zmij 1.0.23 – MIT – Text [9]
+zmij 1.0.23 – MIT – Text [10]
     https://crates.io/crates/zmij/1.0.23
 
 Android-App MB Logistics
 ------------------------
 
-preact 11.3.0 – MIT – Text [114]
+preact 11.3.0 – MIT – Text [115]
     https://www.npmjs.com/package/preact
-@zxing/library 0.21.3 – MIT – Text [115]
+@zxing/library 0.21.3 – MIT – Text [116]
     https://www.npmjs.com/package/@zxing/library
-ts-custom-error 3.3.1 – MIT – Text [116]
+ts-custom-error 3.3.1 – MIT – Text [117]
     https://www.npmjs.com/package/ts-custom-error
 
 Der Quellcode der Bausteine unter MPL-2.0 ist unverändert unter den angegebenen Adressen erhältlich.
@@ -504,7 +508,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-[2] dexie, dpi, tao
+[2] dexie, jsqr, dpi, tao
 ==============================================================================
 
 Apache License
@@ -750,7 +754,21 @@ ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 ==============================================================================
-[5] workbox-core, workbox-precaching, workbox-routing, workbox-strategies, workbox-window
+[5] qrcode-generator
+==============================================================================
+
+MIT License
+
+Copyright (c) Kazuhiko Arase
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+==============================================================================
+[6] workbox-core, workbox-precaching, workbox-routing, workbox-strategies, workbox-window
 ==============================================================================
 
 Copyright 2018 Google LLC
@@ -774,7 +792,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ==============================================================================
-[6] vite
+[7] vite
 ==============================================================================
 
 # Vite core license
@@ -3185,7 +3203,7 @@ Repository: git+https://github.com/websockets/ws.git
 > CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-[7] vite-plugin-pwa
+[8] vite-plugin-pwa
 ==============================================================================
 
 MIT License
@@ -3211,7 +3229,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-[8] Rust-Standardbibliothek
+[9] Rust-Standardbibliothek
 ==============================================================================
 
 MIT License
@@ -3225,7 +3243,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-[9] adler2, anyhow, camino, cargo_metadata, cargo-platform, dtoa, dyn-clone, erased-serde, itoa, once_cell, pin-project-lite, proc-macro2, quote, ref-cast, rustc-hash, semver, serde, serde_core, serde_json, serde-untagged, servo_arc, thiserror, typeid, unicode-ident, x11, x11-dl, zmij
+[10] adler2, anyhow, camino, cargo_metadata, cargo-platform, dtoa, dyn-clone, erased-serde, itoa, once_cell, pin-project-lite, proc-macro2, quote, ref-cast, rustc-hash, semver, serde, serde_core, serde_json, serde-untagged, servo_arc, thiserror, typeid, unicode-ident, x11, x11-dl, zmij
 ==============================================================================
 
 Permission is hereby granted, free of charge, to any
@@ -3253,7 +3271,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-[10] aho-corasick, jiff, jiff-core, memchr, walkdir
+[11] aho-corasick, jiff, jiff-core, memchr, walkdir
 ==============================================================================
 
 The MIT License (MIT)
@@ -3279,7 +3297,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ==============================================================================
-[11] alloc-no-stdlib, brotli, brotli-decompressor
+[12] alloc-no-stdlib, brotli, brotli-decompressor
 ==============================================================================
 
 Copyright (c) 2016 Dropbox, Inc.
@@ -3296,7 +3314,7 @@ Redistribution and use in source and binary forms, with or without modification,
 THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ==============================================================================
-[12] alloc-stdlib
+[13] alloc-stdlib
 ==============================================================================
 
 Copyright (c) Daniel Reiter Horn
@@ -3313,7 +3331,7 @@ Redistribution and use in source and binary forms, with or without modification,
 THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ==============================================================================
-[13] atk, cairo-rs, gdk, gdk-pixbuf, gdkx11, gio, glib, gtk, pango
+[14] atk, cairo-rs, gdk, gdk-pixbuf, gdkx11, gio, glib, gtk, pango
 ==============================================================================
 
 The gtk-rs Project is licensed under the MIT license, see the LICENSE file or
@@ -3332,7 +3350,7 @@ LGPL or other licenses. For more information check the license of each GNOME
 library.
 
 ==============================================================================
-[14] atk, atk-sys, cairo-rs, cairo-sys-rs, gdk, gdk-pixbuf, gdk-pixbuf-sys, gdk-sys, gdkwayland-sys, gdkx11, gdkx11-sys, gio, gio-sys, glib, glib-sys, gobject-sys, gtk, gtk-sys, pango, pango-sys, siphasher
+[15] atk, atk-sys, cairo-rs, cairo-sys-rs, gdk, gdk-pixbuf, gdk-pixbuf-sys, gdk-sys, gdkwayland-sys, gdkx11, gdkx11-sys, gio, gio-sys, glib, glib-sys, gobject-sys, gtk, gtk-sys, pango, pango-sys, siphasher
 ==============================================================================
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -3354,7 +3372,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-[15] base64
+[16] base64
 ==============================================================================
 
 The MIT License (MIT)
@@ -3380,7 +3398,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ==============================================================================
-[16] bit-set, bit-vec
+[17] bit-set, bit-vec
 ==============================================================================
 
 Copyright (c) 2023 The Rust Project Developers
@@ -3410,7 +3428,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-[17] bitflags, glob, log, num-traits, regex, regex-automata, regex-syntax
+[18] bitflags, glob, log, num-traits, regex, regex-automata, regex-syntax
 ==============================================================================
 
 Copyright (c) 2014 The Rust Project Developers
@@ -3440,7 +3458,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-[18] brotli
+[19] brotli
 ==============================================================================
 
 Copyright (c) 2009, 2010, 2013-2016 by the Brotli Authors.
@@ -3464,7 +3482,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ==============================================================================
-[19] bs58
+[20] bs58
 ==============================================================================
 
 MIT License
@@ -3489,7 +3507,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-[20] bytes
+[21] bytes
 ==============================================================================
 
 Copyright (c) 2018 Carl Lerche
@@ -3519,7 +3537,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-[21] cfb
+[22] cfb
 ==============================================================================
 
 MIT License
@@ -3545,7 +3563,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-[22] cfg-if, socket2
+[23] cfg-if, socket2
 ==============================================================================
 
 Copyright (c) 2014 Alex Crichton
@@ -3575,7 +3593,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-[23] chrono
+[24] chrono
 ==============================================================================
 
 Rust-chrono is dual-licensed under The MIT License [1] and
@@ -3819,7 +3837,7 @@ limitations under the License.
 ~~~~
 
 ==============================================================================
-[24] cookie
+[25] cookie
 ==============================================================================
 
 Copyright (c) 2017 Sergio Benitez
@@ -3850,7 +3868,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-[25] crc32fast
+[26] crc32fast
 ==============================================================================
 
 MIT License
@@ -3876,7 +3894,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-[26] crossbeam-channel, crossbeam-utils
+[27] crossbeam-channel, crossbeam-utils
 ==============================================================================
 
 The MIT License (MIT)
@@ -3908,7 +3926,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-[27] cssparser, dtoa-short, selectors
+[28] cssparser, dtoa-short, selectors
 ==============================================================================
 
 Mozilla Public License Version 2.0
@@ -4286,7 +4304,7 @@ Exhibit B - "Incompatible With Secondary Licenses" Notice
   defined by the Mozilla Public License, v. 2.0.
 
 ==============================================================================
-[28] ctor, tinyvec
+[29] ctor, tinyvec
 ==============================================================================
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
@@ -4296,7 +4314,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-[29] dbus, libdbus-sys
+[30] dbus, libdbus-sys
 ==============================================================================
 
 Copyright (c) 2014-2018 David Henningsson <diwic@ubuntu.com> and other contributors
@@ -4320,7 +4338,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-[30] defmt
+[31] defmt
 ==============================================================================
 
 Copyright (c) Ferrous Systems
@@ -4350,7 +4368,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-[31] deranged
+[32] deranged
 ==============================================================================
 
 Copyright (c) 2024 Jacob Pratt et al.
@@ -4374,7 +4392,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-[32] derive_more
+[33] derive_more
 ==============================================================================
 
 The MIT License (MIT)
@@ -4400,7 +4418,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-[33] dirs, dirs-sys
+[34] dirs, dirs-sys
 ==============================================================================
 
 Copyright (c) 2018-2019 dirs-rs contributors
@@ -4424,7 +4442,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-[34] dlopen2
+[35] dlopen2
 ==============================================================================
 
 MIT License
@@ -4438,7 +4456,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-[35] dom_query
+[36] dom_query
 ==============================================================================
 
 MIT License
@@ -4470,7 +4488,7 @@ derived from the "nipper" project (https://github.com/importcjj/nipper),
 developed by Chen Jiaju, licensed under the MIT License and the Apache License 2.0 (dual licensed).
 
 ==============================================================================
-[36] dpi
+[37] dpi
 ==============================================================================
 
 rust-lang/libm as a whole is available for use under the MIT license:
@@ -4526,7 +4544,7 @@ have been licensed under extremely permissive terms.
 ------------------------------------------------------------------------------
 
 ==============================================================================
-[37] dunce
+[38] dunce
 ==============================================================================
 
 Creative Commons Legal Code
@@ -4652,7 +4670,7 @@ express Statement of Purpose.
     this CC0 or use of the Work.
 
 ==============================================================================
-[38] equivalent
+[39] equivalent
 ==============================================================================
 
 Copyright (c) 2016--2023
@@ -4682,7 +4700,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-[39] fdeflate
+[40] fdeflate
 ==============================================================================
 
 MIT License
@@ -4712,7 +4730,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-[40] fern
+[41] fern
 ==============================================================================
 
 Copyright (c) 2014-2017 David Ross
@@ -4724,7 +4742,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-[41] field-offset
+[42] field-offset
 ==============================================================================
 
 MIT License
@@ -4750,7 +4768,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-[42] flate2
+[43] flate2
 ==============================================================================
 
 Copyright (c) 2014-2026 Alex Crichton
@@ -4780,7 +4798,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-[43] fnv
+[44] fnv
 ==============================================================================
 
 Copyright (c) 2017 Contributors
@@ -4810,7 +4828,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-[44] foldhash
+[45] foldhash
 ==============================================================================
 
 Copyright (c) 2024 Orson Peters
@@ -4834,7 +4852,7 @@ the following restrictions:
 3. This notice may not be removed or altered from any source distribution.
 
 ==============================================================================
-[45] form_urlencoded
+[46] form_urlencoded
 ==============================================================================
 
 Copyright (c) 2013-2016 The rust-url developers
@@ -4864,7 +4882,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-[46] futures-channel, futures-core, futures-executor, futures-io, futures-sink, futures-task, futures-util
+[47] futures-channel, futures-core, futures-executor, futures-io, futures-sink, futures-task, futures-util
 ==============================================================================
 
 Copyright (c) 2016 Alex Crichton
@@ -4895,7 +4913,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-[47] getrandom
+[48] getrandom
 ==============================================================================
 
 Copyright (c) 2018-2026 The rust-random Project Developers
@@ -4926,7 +4944,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-[48] getrandom
+[49] getrandom
 ==============================================================================
 
 Copyright (c) 2018-2025 The rust-random Project Developers
@@ -4957,7 +4975,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-[49] hashbrown
+[50] hashbrown
 ==============================================================================
 
 Copyright (c) 2016 Amanieu d'Antras
@@ -4987,7 +5005,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-[50] heck
+[51] heck
 ==============================================================================
 
 Copyright (c) 2015 The Rust Project Developers
@@ -5017,7 +5035,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-[51] hex
+[52] hex
 ==============================================================================
 
 Copyright (c) 2013-2014 The Rust Project Developers.
@@ -5042,7 +5060,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-[52] html5ever, markup5ever, web_atoms
+[53] html5ever, markup5ever, web_atoms
 ==============================================================================
 
 Copyright (c) 2014 The html5ever Project Developers
@@ -5072,7 +5090,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-[53] http
+[54] http
 ==============================================================================
 
 Copyright (c) 2017 http-rs authors
@@ -5102,7 +5120,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-[54] iana-time-zone
+[55] iana-time-zone
 ==============================================================================
 
 Copyright (c) 2020 Andrew D. Straw
@@ -5132,7 +5150,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-[55] icu_collections, icu_locale_core, icu_normalizer, icu_normalizer_data, icu_properties, icu_properties_data, icu_provider, litemap, potential_utf, tinystr, writeable, yoke, zerofrom, zerotrie, zerovec
+[56] icu_collections, icu_locale_core, icu_normalizer, icu_normalizer_data, icu_properties, icu_properties_data, icu_provider, litemap, potential_utf, tinystr, writeable, yoke, zerofrom, zerotrie, zerovec
 ==============================================================================
 
 UNICODE LICENSE V3
@@ -5183,7 +5201,7 @@ Portions of ICU4X may have been adapted from ICU4C and/or ICU4J.
 ICU 1.8.1 to ICU 57.1 © 1995-2016 International Business Machines Corporation and others.
 
 ==============================================================================
-[56] idna, percent-encoding, url
+[57] idna, percent-encoding, url
 ==============================================================================
 
 Copyright (c) 2013-2025 The rust-url developers
@@ -5213,7 +5231,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-[57] idna_adapter
+[58] idna_adapter
 ==============================================================================
 
 Copyright (c) The rust-url developers
@@ -5243,7 +5261,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-[58] indexmap
+[59] indexmap
 ==============================================================================
 
 Copyright (c) 2016--2017
@@ -5273,7 +5291,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-[59] infer
+[60] infer
 ==============================================================================
 
 MIT License
@@ -5299,7 +5317,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-[60] javascriptcore-rs
+[61] javascriptcore-rs
 ==============================================================================
 
 The MIT License (MIT)
@@ -5326,7 +5344,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-[61] javascriptcore-rs-sys, soup3, soup3-sys
+[62] javascriptcore-rs-sys, soup3, soup3-sys
 ==============================================================================
 
 The MIT License (MIT)
@@ -5352,7 +5370,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-[62] json-patch
+[63] json-patch
 ==============================================================================
 
 MIT License
@@ -5378,7 +5396,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-[63] jsonptr
+[64] jsonptr
 ==============================================================================
 
 MIT License
@@ -5404,7 +5422,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-[64] keyboard-types
+[65] keyboard-types
 ==============================================================================
 
 Copyright (c) 2017 Pyfisch
@@ -5428,7 +5446,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ==============================================================================
-[65] libappindicator
+[66] libappindicator
 ==============================================================================
 
 MIT License
@@ -5455,7 +5473,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-[66] libappindicator-sys
+[67] libappindicator-sys
 ==============================================================================
 
 MIT License
@@ -5469,7 +5487,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-[67] libc
+[68] libc
 ==============================================================================
 
 Copyright (c) The Rust Project Developers
@@ -5499,7 +5517,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-[68] libloading
+[69] libloading
 ==============================================================================
 
 Copyright © 2015, Simonas Kazlauskas
@@ -5516,7 +5534,7 @@ NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE US
 THIS SOFTWARE.
 
 ==============================================================================
-[69] lock_api, parking_lot, parking_lot_core
+[70] lock_api, parking_lot, parking_lot_core
 ==============================================================================
 
 Copyright (c) 2016 The Rust Project Developers
@@ -5546,7 +5564,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-[70] memoffset
+[71] memoffset
 ==============================================================================
 
 Copyright (c) 2017 Gilad Naaman
@@ -5570,7 +5588,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-[71] mime
+[72] mime
 ==============================================================================
 
 Copyright (c) 2014 Sean McArthur
@@ -5594,7 +5612,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ==============================================================================
-[72] miniz_oxide
+[73] miniz_oxide
 ==============================================================================
 
 MIT License
@@ -5623,7 +5641,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-[73] mio
+[74] mio
 ==============================================================================
 
 Copyright (c) 2014 Carl Lerche and other MIO contributors
@@ -5647,7 +5665,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ==============================================================================
-[74] muda, tray-icon
+[75] muda, tray-icon
 ==============================================================================
 
 MIT License
@@ -5673,7 +5691,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-[75] new_debug_unreachable
+[76] new_debug_unreachable
 ==============================================================================
 
 Copyright (c) 2015 Jonathan Reem
@@ -5703,7 +5721,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-[76] num_threads
+[77] num_threads
 ==============================================================================
 
 Copyright (c) 2021 Jacob Pratt
@@ -5727,7 +5745,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-[77] num-conv
+[78] num-conv
 ==============================================================================
 
 Copyright (c) Jacob Pratt
@@ -5751,7 +5769,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-[78] option-ext
+[79] option-ext
 ==============================================================================
 
 Mozilla Public License Version 2.0
@@ -6129,7 +6147,7 @@ Exhibit B - "Incompatible With Secondary Licenses" Notice
   defined by the Mozilla Public License, v. 2.0.
 
 ==============================================================================
-[79] phf, phf_shared
+[80] phf, phf_shared
 ==============================================================================
 
 The MIT License (MIT)
@@ -6154,7 +6172,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-[80] plist
+[81] plist
 ==============================================================================
 
 Copyright (c) 2015 Edward Barnard
@@ -6178,7 +6196,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-[81] png
+[82] png
 ==============================================================================
 
 Copyright (c) 2015 nwin
@@ -6208,7 +6226,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-[82] powerfmt
+[83] powerfmt
 ==============================================================================
 
 Copyright (c) 2023 Jacob Pratt et al.
@@ -6232,7 +6250,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-[83] precomputed-hash
+[84] precomputed-hash
 ==============================================================================
 
 MIT License
@@ -6258,7 +6276,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-[84] quick-xml
+[85] quick-xml
 ==============================================================================
 
 The MIT License (MIT)
@@ -6286,7 +6304,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ==============================================================================
-[85] raw-window-handle
+[86] raw-window-handle
 ==============================================================================
 
 MIT License
@@ -6312,7 +6330,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-[86] same-file
+[87] same-file
 ==============================================================================
 
 The MIT License (MIT)
@@ -6338,7 +6356,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ==============================================================================
-[87] schemars
+[88] schemars
 ==============================================================================
 
 MIT License
@@ -6364,7 +6382,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-[88] scopeguard
+[89] scopeguard
 ==============================================================================
 
 Copyright (c) 2016-2019 Ulrik Sverdrup "bluss" and scopeguard developers
@@ -6394,7 +6412,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-[89] serde_spanned, toml, toml_datetime, toml_parser, toml_writer
+[90] serde_spanned, toml, toml_datetime, toml_parser, toml_writer
 ==============================================================================
 
 Copyright (c) Individual contributors
@@ -6418,7 +6436,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-[90] serde_with
+[91] serde_with
 ==============================================================================
 
 Copyright (c) 2015
@@ -6448,7 +6466,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-[91] serialize-to-javascript
+[92] serialize-to-javascript
 ==============================================================================
 
 MIT License
@@ -6474,7 +6492,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-[92] simd-adler32
+[93] simd-adler32
 ==============================================================================
 
 MIT License
@@ -6500,7 +6518,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-[93] slab
+[94] slab
 ==============================================================================
 
 Copyright (c) 2019 Carl Lerche
@@ -6530,7 +6548,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-[94] smallvec
+[95] smallvec
 ==============================================================================
 
 Copyright (c) 2018 The Servo Project Developers
@@ -6560,7 +6578,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-[95] stable_deref_trait
+[96] stable_deref_trait
 ==============================================================================
 
 Copyright (c) 2017 Robert Grosse
@@ -6590,7 +6608,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-[96] string_cache
+[97] string_cache
 ==============================================================================
 
 Copyright (c) 2012-2013 Mozilla Foundation
@@ -6620,7 +6638,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-[97] tao
+[98] tao
 ==============================================================================
 
 SPDXVersion: SPDX-2.1
@@ -6643,7 +6661,7 @@ PackageDownloadLocation: git+ssh://github.com/tauri-apps/tao.git
 Creator: Person: Daniel Thompson-Yvetot
 
 ==============================================================================
-[98] tauri, tauri-plugin-log, tauri-runtime, tauri-runtime-wry, tauri-utils
+[99] tauri, tauri-plugin-log, tauri-runtime, tauri-runtime-wry, tauri-utils
 ==============================================================================
 
 MIT License
@@ -6669,7 +6687,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-[99] tendril
+[100] tendril
 ==============================================================================
 
 Copyright (c) 2015 Keegan McAllister
@@ -6699,7 +6717,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-[100] time, time-core
+[101] time, time-core
 ==============================================================================
 
 Copyright (c) Jacob Pratt et al.
@@ -6723,7 +6741,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-[101] tokio
+[102] tokio
 ==============================================================================
 
 MIT License
@@ -6749,7 +6767,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-[102] unicode-ident
+[103] unicode-ident
 ==============================================================================
 
 Apache License
@@ -6930,7 +6948,7 @@ TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
 END OF TERMS AND CONDITIONS
 
 ==============================================================================
-[103] unicode-ident
+[104] unicode-ident
 ==============================================================================
 
 UNICODE LICENSE V3
@@ -6974,7 +6992,7 @@ dealings in these Data Files or Software without prior written
 authorization of the copyright holder.
 
 ==============================================================================
-[104] urlpattern
+[105] urlpattern
 ==============================================================================
 
 MIT License
@@ -7000,7 +7018,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-[105] utf8_iter
+[106] utf8_iter
 ==============================================================================
 
 Copyright Mozilla Foundation
@@ -7030,7 +7048,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-[106] utf8_iter
+[107] utf8_iter
 ==============================================================================
 
 Copyright Mozilla Foundation
@@ -7077,7 +7095,7 @@ licensed under the Apache License, Version 2.0 <LICENSE-APACHE> or
 <LICENSE-MIT> or <http://opensource.org/licenses/MIT>, at your option.
 
 ==============================================================================
-[107] uuid
+[108] uuid
 ==============================================================================
 
 Copyright (c) 2014 The Rust Project Developers
@@ -7108,7 +7126,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-[108] web-time
+[109] web-time
 ==============================================================================
 
 MIT License
@@ -7134,7 +7152,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-[109] webkit2gtk
+[110] webkit2gtk
 ==============================================================================
 
 Copyright (c) 2016 Boucher, Antoni <bouanto@zoho.com>
@@ -7159,7 +7177,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-[110] webkit2gtk-sys
+[111] webkit2gtk-sys
 ==============================================================================
 
 Copyright (c) 2016 Boucher, Antoni <bouanto@zoho.com>
@@ -7182,7 +7200,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-[111] winnow
+[112] winnow
 ==============================================================================
 
 Permission is hereby granted, free of charge, to any person obtaining
@@ -7205,7 +7223,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-[112] wry
+[113] wry
 ==============================================================================
 
 MIT License
@@ -7231,7 +7249,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-[113] zlib-rs
+[114] zlib-rs
 ==============================================================================
 
 (C) 2024 Trifecta Tech Foundation
@@ -7255,7 +7273,7 @@ freely, subject to the following restrictions:
 3. This notice may not be removed or altered from any source distribution.
 
 ==============================================================================
-[114] preact
+[115] preact
 ==============================================================================
 
 The MIT License (MIT)
@@ -7281,7 +7299,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-[115] @zxing/library
+[116] @zxing/library
 ==============================================================================
 
 Apache License
@@ -7531,7 +7549,7 @@ use in the design, construction, operation or maintenance of any
 nuclear facility.
 
 ==============================================================================
-[116] ts-custom-error
+[117] ts-custom-error
 ==============================================================================
 
 The MIT License

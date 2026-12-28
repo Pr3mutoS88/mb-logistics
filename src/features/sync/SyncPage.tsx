@@ -6,7 +6,10 @@ import { mergeBackup } from "../../domain/backupMerge";
 import { useInventory } from "../../state/InventoryContext";
 import { useHomeSync } from "../../sync/SyncContext";
 import { EIGENSTAENDIG } from "../../variante";
+import { lazyNamed } from "../../lazy";
 import { HomeSyncBox } from "./HomeSyncBox";
+
+const PeerBox = EIGENSTAENDIG ? lazyNamed(() => import("./PeerBox"), "PeerBox") : null;
 
 const formatCount = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
@@ -119,12 +122,13 @@ export function SyncPage() {
       return;
     try {
       validateSnapshot(s);
-      await db.transaction("rw", [db.items, db.locations, db.movements, db.meta, db.syncState], async () => {
+      await db.transaction("rw", [db.items, db.locations, db.movements, db.meta, db.syncState, db.peers], async () => {
         const [mode, owner] = await Promise.all([db.meta.get("mode"), db.meta.get("writerSessionId")]);
         if (mode?.value !== "write" || owner?.value !== writerSessionId)
           throw new Error("Der Schreibmodus ist nicht mehr aktiv.");
         // Neuer lokaler Stand: beim nächsten WLAN-Abgleich wird alles gesendet, aber nichts gelöscht.
         await db.syncState.clear();
+        await db.peers.clear();
         await db.items.clear();
         await db.locations.clear();
         await db.movements.clear();
@@ -159,7 +163,7 @@ export function SyncPage() {
     <section className="panel">
       <div className="heading">
         <div>
-          <h2>{EIGENSTAENDIG ? "Sicherung und Heimserver" : "Synchronisieren"}</h2>
+          <h2>{EIGENSTAENDIG ? "Sicherung und Abgleich" : "Synchronisieren"}</h2>
           <p>{EIGENSTAENDIG ? "Dein Lager liegt auf diesem Gerät" : "Im WLAN über den Heimserver"}</p>
         </div>
         <FileUp size={21} />
@@ -237,6 +241,7 @@ export function SyncPage() {
         )}
       </div>
 
+      {PeerBox && <PeerBox />}
       {EIGENSTAENDIG && (
         <details className="homeserver-option" open={connected || undefined}>
           <summary>Mit Heimserver verbinden (auf Wunsch)</summary>

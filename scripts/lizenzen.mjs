@@ -14,11 +14,17 @@ const NAME = /^(licen[cs]e|copying|notice|copyright|unlicense)/i;
 const read = (f) => readFileSync(f, "utf8").replace(/\r\n/g, "\n").replace(/[ \t]+$/gm, "").trim();
 const texts = (dir) => readdirSync(dir).filter((f) => NAME.test(f) && statSync(join(dir, f)).isFile()).sort().map((f) => ({ f, t: read(join(dir, f)) }));
 
+const OWNERS = { "qrcode-generator": "Kazuhiko Arase" };
+
 function npm(base, names) {
   return names.map((n) => {
     const dir = join(ROOT, base, "node_modules", n);
     const p = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
-    const files = texts(dir);
+    let files = texts(dir);
+    // Ohne beigelegte Datei: Standardtext mit dem Urheber aus dem Kopf der Quelldatei
+    const author = OWNERS[n];
+    if (!files.length && author && p.license === "MIT")
+      files = [{ f: "MIT", t: read(join(ROOT, "scripts/lizenztexte/MIT.txt")).replace("<copyright holders>", author) }];
     if (!files.length) throw new Error(`Kein Lizenztext: ${n}`);
     return { name: n, version: p.version, license: p.license, url: `https://www.npmjs.com/package/${n}`, files };
   });
@@ -81,7 +87,7 @@ function render(sections) {
   return out.join("\n");
 }
 
-const web = npm("", ["react", "react-dom", "scheduler", "dexie", "lucide-react", "workbox-core", "workbox-precaching", "workbox-routing", "workbox-strategies", "workbox-window", "vite", "vite-plugin-pwa"]);
+const web = npm("", ["react", "react-dom", "scheduler", "dexie", "lucide-react", "jsqr", "qrcode-generator", "workbox-core", "workbox-precaching", "workbox-routing", "workbox-strategies", "workbox-window", "vite", "vite-plugin-pwa"]);
 const android = npm("android", ["preact", "@zxing/library", "ts-custom-error"]);
 const desktop = rust();
 const W = ["Web-App (in Linux-App und Heimserver)", web], D = ["Linux-App", desktop], A = ["Android-App MB Logistics", android];

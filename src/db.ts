@@ -89,6 +89,18 @@ export type Dataset = {
   receiptAliases?: ReceiptAlias[];
 };
 
+/** Gemerkter Stand mit einem anderen Gerät, siehe src/sync/peerCore.ts. */
+export type PeerRow = {
+  id: string;
+  /** Kennung des Lagers auf dem anderen Gerät. Ändert sie sich, gilt der gemerkte Stand nicht mehr. */
+  lineage: string;
+  name: string;
+  at: string;
+  rev: string;
+  /** Fingerabdrücke des gemeinsamen Stands („tabelle:id“ → Hash). */
+  hashes: Record<string, string>;
+};
+
 class InventoryDB extends Dexie {
   items!: Table<Item, string>;
   locations!: Table<Location, string>;
@@ -96,6 +108,8 @@ class InventoryDB extends Dexie {
   meta!: Table<{ key: string; value: string | number }, string>;
   /** Fingerabdrücke des zuletzt mit dem Heimserver abgeglichenen Stands („tabelle:id“ → Hash). */
   syncState!: Table<{ key: string; hash: string }, string>;
+  /** Geräte, mit denen per QR-Code abgeglichen wurde, und der zuletzt gemeinsame Stand („selbst“: Kennung dieses Lagers). */
+  peers!: Table<PeerRow, string>;
   constructor() {
     super("private-inventory-variante-a");
     this.version(1).stores({
@@ -106,6 +120,8 @@ class InventoryDB extends Dexie {
     });
     // Version 2: nur neue Tabelle für die WLAN-Synchronisation; vorhandene Daten bleiben unverändert.
     this.version(2).stores({ syncState: "key" });
+    // Version 3: nur neue Tabelle für den Abgleich per QR-Code (eigenständige Web-App).
+    this.version(3).stores({ peers: "id" });
   }
 }
 export const db = new InventoryDB();

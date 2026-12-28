@@ -65,7 +65,7 @@
   @page {
     size: A4; margin: 18mm 16mm 18mm 16mm;
     @top-left { content: "MB Logistics – Benutzerhandbuch"; font: 8pt "DejaVu Sans", Arial, sans-serif; color: #5c6b60; border-bottom: .3pt solid #b9c7bd; }
-    @top-right { content: "Version 2.12.0"; font: 8pt "DejaVu Sans", Arial, sans-serif; color: #5c6b60; border-bottom: .3pt solid #b9c7bd; }
+    @top-right { content: "Version 2.13.0"; font: 8pt "DejaVu Sans", Arial, sans-serif; color: #5c6b60; border-bottom: .3pt solid #b9c7bd; }
     @bottom-left { content: "© 2026 Maximilian Baumbach · Alle Rechte vorbehalten"; font: 8pt "DejaVu Sans", Arial, sans-serif; color: #5c6b60; border-top: .3pt solid #b9c7bd; }
     @bottom-right { content: "Seite " counter(page) " von " counter(pages); font: 8pt "DejaVu Sans", Arial, sans-serif; color: #5c6b60; border-top: .3pt solid #b9c7bd; }
   }
@@ -89,10 +89,10 @@
   }
 </style>
 </head>
-<body data-version="2.12.0" data-server-version="1.8.0" data-date="28.12.2026">
+<body data-version="2.13.0" data-server-version="1.8.0" data-date="28.12.2026">
 <div class="appbar screen-only">
   <span>Handbuch</span>
-  <span><a href="MB-Logistics-Handbuch.pdf?v=2.12.0" download>PDF</a> <a href="../index.html">← Zurück zur App</a></span>
+  <span><a href="MB-Logistics-Handbuch.pdf?v=2.13.0" download>PDF</a> <a href="../index.html">← Zurück zur App</a></span>
 </div>
 <main>
 
@@ -101,7 +101,7 @@
   <h1>MB Logistics – Lagerverwaltung</h1>
   <p class="sub">Benutzerhandbuch</p>
   <table>
-    <tr><td>App-Version</td><td><b>2.12.0</b></td></tr>
+    <tr><td>App-Version</td><td><b>2.13.0</b></td></tr>
     <tr><td>Heimserver</td><td><b>1.8.0</b></td></tr>
     <tr><td>Stand</td><td>28.12.2026</td></tr>
     <tr><td>Geräte</td><td>Linux-Desktop-App, iPhone, iPad (mit oder ohne Heimserver), Browser im Heimnetz</td></tr>
@@ -193,7 +193,7 @@
   <li><span class="key">Wareneingang</span> nach dem Einkauf: mehrere Artikel auf einmal, auch aus dem Text eines Kassenzettels oder Lieferscheins.</li>
   <li><span class="key">Einkaufen</span>: automatischer Nachkaufbedarf und eine gemeinsame Kaufliste für alle Geräte.</li>
   <li><span class="key">Auswerten</span>: Verbrauch je Woche und Monat mit Vorschlägen für den Mindestbestand, Bestand nach Kategorie, Auslastung der Lagerplätze.</li>
-  <li><span class="key">Mehrere Geräte und Personen</span>: Linux-Desktop-App, iPhone, iPad – abgeglichen über den eigenen Heimserver im WLAN. iPhone und iPad laufen auf Wunsch auch ganz ohne PC (Kapitel 12.4).</li>
+  <li><span class="key">Mehrere Geräte und Personen</span>: Linux-Desktop-App, iPhone, iPad – abgeglichen über den eigenen Heimserver im WLAN. iPhone und iPad laufen auf Wunsch auch ganz ohne PC und gleichen sich per QR-Code ab (Kapitel 12.4).</li>
 </ul>
 
 <h3 id="k1-2">1.2 Wichtige Begriffe</h3>
@@ -538,6 +538,23 @@
 <h4>Sicherung</h4>
 <p>Ohne Heimserver liegt das Lager nur auf diesem Gerät. Unter <b>Sicherung → Sicherung speichern</b> entsteht eine Datei, zum Beispiel über „In Dateien sichern“. Die App erinnert daran, wenn die letzte Sicherung 30 Tage her ist und seitdem gebucht wurde. Auf einem neuen Gerät holt <b>Sicherung laden</b> das Lager zurück.</p>
 <div class="warn"><b>Wichtig:</b> Wird die App vom Home-Bildschirm gelöscht, ist auch ihr Lager gelöscht. Vorher eine Sicherung speichern.</div>
+<h4>Zwei Geräte per QR-Code abgleichen</h4>
+<p>Zwei iPhones oder iPads mit der eigenständigen App gleichen sich direkt im WLAN ab, ohne Heimserver und ohne Internet.</p>
+<figure class="phone"><img src="bilder/app-qr.jpg" alt="QR-Code zum Abgleichen" /><figcaption>Abb. 35 – Code für das andere Gerät</figcaption></figure>
+<ol>
+  <li>Beide Geräte ins selbe WLAN bringen und auf beiden <b>Sicherung</b> öffnen.</li>
+  <li>Auf dem ersten Gerät <b>Code anzeigen</b>, auf dem zweiten <b>Code scannen</b> wählen und den Code scannen.</li>
+  <li>Das zweite Gerät zeigt nun ebenfalls einen Code. Auf dem ersten <b>Weiter</b> tippen und ihn scannen. Der Abgleich startet von selbst.</li>
+</ol>
+<p>Solange beide Apps offen sind, gehen neue Änderungen sofort mit. Danach arbeitet jedes Gerät für sich weiter. Für den nächsten Abgleich scannst du wieder. Ändern beide denselben Artikel, gilt die jüngere Fassung, Buchungen bleiben immer alle erhalten.</p>
+<p>Haben beide schon ein eigenes Lager, fragt das zweite Gerät nach: <b>Zusammenführen</b> behält alle Buchungen und zählt die Bestände zusammen, <b>Dieses Gerät ersetzen</b> übernimmt nur das Lager des anderen.</p>
+<div class="note"><b>Bei drei oder mehr Geräten</b> eines als Hauptgerät nehmen und die anderen immer mit ihm abgleichen. Sonst kann Gelöschtes wieder auftauchen.</div>
+<table class="grid">
+  <tr><th>Die Geräte finden sich nicht</th><th>Lösung</th></tr>
+  <tr><td>Verschiedene Netze</td><td>Beide ins selbe WLAN, kein Gäste-WLAN. VPN ausschalten.</td></tr>
+  <tr><td>Kein Zugriff erlaubt</td><td><b>Einstellungen → Datenschutz &amp; Sicherheit → Lokales Netzwerk</b> für die App oder Safari einschalten.</td></tr>
+  <tr><td>Kamera geht nicht</td><td>Unter <b>Scannen klappt nicht?</b> den Code kopieren, zum Beispiel per AirDrop schicken und auf dem anderen Gerät einfügen.</td></tr>
+</table>
 <h4>Mit dem Heimserver verbinden</h4>
 <ol>
   <li>Auf dem PC den Heimserver ab Version 1.8.0 einrichten (Kapitel 13).</li>
@@ -611,6 +628,7 @@
 <h2 id="k15">15 Versionsgeschichte</h2>
 <table class="grid" id="versionen">
   <tr><th>Version</th><th>Datum</th><th>Neu und geändert</th></tr>
+  <tr><td>2.13.0</td><td>28.12.2026</td><td>Eigenständige Web-App: Zwei iPhones oder iPads gleichen ihr Lager direkt im WLAN ab, ohne Heimserver. Dafür scannen sich beide Geräte gegenseitig einen QR-Code (Kapitel 12.4).</td></tr>
   <tr><td>2.12.0</td><td>28.12.2026</td><td>Eigenständige Web-App für iPhone und iPad: eigenes Lager auf dem Gerät, ohne PC und ohne App Store, mit Erinnerung an die Sicherung. Der Heimserver lässt sich auf Wunsch dazunehmen, vorhandene Lager werden dabei zusammengeführt. Der bisherige Weg über den Heimserver bleibt unverändert. Heimserver 1.8.0 lässt die eigenständige App zu. Knopf „Wareneingang“ passt auf schmale iPhones.</td></tr>
   <tr><td>2.11.1</td><td>27.12.2026</td><td>Fehlerbehebungen beim Buchen (MHD des vorigen Artikels, doppeltes Tippen, Meldung bei Ware ohne MHD), Mengen mit Tausenderpunkt. Heimserver 1.7.1 gleicht große Lager schneller über WLAN ab und schont die Festplatte.</td></tr>
   <tr><td>2.11.0</td><td>27.12.2026</td><td>Aufgeräumter Reiter Bestand: Suche im Mittelpunkt, komplette Liste und Filter auf Wunsch ein- und ausblendbar. Die Suche findet auch Artikel ohne Bestand.</td></tr>
@@ -632,7 +650,7 @@
 </table>
 
 <p>Für enthaltene Bausteine Dritter gelten deren eigene Lizenzen: <a href="../THIRD-PARTY-NOTICES.txt">THIRD-PARTY-NOTICES.txt</a> (liegt der App bei).</p>
-<p class="copyright">© 2026 Maximilian Baumbach. Alle Rechte vorbehalten. MB Logistics – Benutzerhandbuch, Version 2.12.0, Stand 28.12.2026.</p>
+<p class="copyright">© 2026 Maximilian Baumbach. Alle Rechte vorbehalten. MB Logistics – Benutzerhandbuch, Version 2.13.0, Stand 28.12.2026.</p>
 </main>
 </body>
 </html>

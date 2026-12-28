@@ -15,6 +15,12 @@ Es gibt zwei Wege:
 Das Lager liegt nur auf diesem Gerät. Speichere deshalb ab und zu eine Datei über **Sicherung → Sicherung speichern**. Löschst du
 die App, ist ihr Lager weg.
 
+**Zwei Geräte ohne Heimserver abgleichen (ab 2.13.0):** Beide Geräte ins selbe WLAN bringen und die App öffnen. Unter
+**Sicherung** auf dem einen Gerät **Code anzeigen**, auf dem anderen **Code scannen** wählen. Das zweite zeigt dann ebenfalls einen
+Code, den das erste scannt. Solange beide Apps offen sind, gehen neue Änderungen sofort mit. Für jeden weiteren Abgleich neu
+scannen. Finden sich die Geräte nicht: VPN ausschalten, kein Gäste-WLAN benutzen und unter **Einstellungen → Datenschutz &
+Sicherheit → Lokales Netzwerk** den Zugriff erlauben.
+
 **Später mit dem Heimserver verbinden:** Heimserver ab Version 1.8.0 einrichten (Schritt 1 unten), Zertifikat laden und
 vertrauen (Schritte 2 bis 4), dann in der App unter **Sicherung → Mit Heimserver verbinden** die Adresse
 `https://<PC-Name>.local:8443` und den Sync-Schlüssel eintragen. Vorhandene Daten lassen sich zusammenführen.

@@ -60,7 +60,12 @@ const TABLE_LABEL: Record<string, string> = {
   receiptAliases: "Belegzuordnung",
 };
 
-function describeConflicts(rejected: SyncRejection[], state: SyncState, local: LocalState): SyncConflict[] {
+export function describeConflicts(
+  rejected: SyncRejection[],
+  state: SyncState,
+  local: LocalState,
+  other: { on: string; of: string } = { on: "auf dem Heimserver", of: "des Heimservers" },
+): SyncConflict[] {
   const at = new Date().toISOString();
   const itemName = (id: string) =>
     String((state.items || []).find((r) => r.id === id)?.name || local.items.get(id)?.name || "unbekannter Artikel");
@@ -80,8 +85,8 @@ function describeConflicts(rejected: SyncRejection[], state: SyncState, local: L
     const changed = theirs?.updatedAt
       ? `Es gilt der Stand vom ${new Date(String(theirs.updatedAt)).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" })}${theirs.updatedBy ? ` von ${theirs.updatedBy}` : ""}.`
       : r.invalid
-        ? "Die Änderung wurde verworfen; auf dem Heimserver gilt der bisherige Stand."
-        : "Es gilt der Stand des Heimservers.";
+        ? `Die Änderung wurde verworfen; ${other.on} gilt der bisherige Stand.`
+        : `Es gilt der Stand ${other.of}.`;
     const mineRec = (mine || {}) as Record<string, unknown>;
     const mineName =
       table === "items" ? String(mineRec.name || "") : table === "locations" ? `${mineRec.code || ""} ${mineRec.name || ""}`.trim() : "";
@@ -90,7 +95,7 @@ function describeConflicts(rejected: SyncRejection[], state: SyncState, local: L
   });
 }
 
-function saveConflicts(entries: SyncConflict[]) {
+export function saveConflicts(entries: SyncConflict[]) {
   if (!entries.length) return;
   writeText(CONFLICTS_KEY, JSON.stringify([...entries, ...loadConflicts()].slice(0, 40)));
 }
@@ -153,7 +158,7 @@ export function normalizeServer(address: string): string {
 
 // ---------- Lokalen Stand lesen ----------
 
-type LocalState = Record<SyncTable, Map<string, SyncRecord>>;
+export type LocalState = Record<SyncTable, Map<string, SyncRecord>>;
 
 function parseJsonArray(value: unknown): unknown[] {
   try {
@@ -164,7 +169,7 @@ function parseJsonArray(value: unknown): unknown[] {
   }
 }
 
-async function readLocal(): Promise<LocalState> {
+export async function readLocal(): Promise<LocalState> {
   const [items, locations, movements, categoriesEntry, checksEntry, shoppingEntry, aliasEntry] = await Promise.all([
     db.items.toArray(),
     db.locations.toArray(),
@@ -191,7 +196,7 @@ async function readLocal(): Promise<LocalState> {
   };
 }
 
-const stateKey = (t: SyncTable, id: string) => `${t}:${id}`;
+export const stateKey = (t: SyncTable, id: string) => `${t}:${id}`;
 
 async function hasLocalData() {
   const counts = await Promise.all([db.items.count(), db.locations.count(), db.movements.count()]);
@@ -352,7 +357,7 @@ export async function synchronize(
   }
 }
 
-const toLocalData = (rows: (t: SyncTable) => SyncRecord[]): LocalData =>
+export const toLocalData = (rows: (t: SyncTable) => SyncRecord[]): LocalData =>
   ({
     items: rows("items"),
     locations: rows("locations"),
@@ -363,6 +368,30 @@ const toLocalData = (rows: (t: SyncTable) => SyncRecord[]): LocalData =>
     receiptAliases: rows("receiptAliases"),
   }) as unknown as LocalData;
 
+/** Alle Tabellen schreiben (innerhalb einer Transaktion). Buchungen nur ergänzen oder ersetzen, wie angegeben. */
+export async function writeTables(
+  result: Record<SyncTable, SyncRecord[]>,
+  { movements, clearMovements }: { movements: SyncRecord[]; clearMovements: boolean },
+) {
+  await db.items.clear();
+  await db.items.bulkPut(result.items as unknown as Item[]);
+  await db.locations.clear();
+  await db.locations.bulkPut(result.locations as unknown as Location[]);
+  if (clearMovements) await db.movements.clear();
+  await db.movements.bulkPut(movements as unknown as Movement[]);
+  const categories = mergeCategories(
+    result.categories.map((c) => c.name),
+    [],
+  );
+  const checks = [...result.inventoryChecks].sort((a, b) => String(b.occurredAt).localeCompare(String(a.occurredAt)));
+  await db.meta.bulkPut([
+    { key: "categories", value: JSON.stringify(categories) },
+    { key: "inventoryChecks", value: JSON.stringify(checks) },
+    { key: "shoppingList", value: JSON.stringify(result.shoppingList) },
+    { key: "receiptAliases", value: JSON.stringify(result.receiptAliases) },
+  ]);
+}
+
 /** Serverstand lokal übernehmen. Gibt die Anzahl lokal geänderter Datensätze zurück. */
 async function applyServerState(
   state: SyncState,
@@ -372,7 +401,7 @@ async function applyServerState(
 ): Promise<number> {
   const replaceLocal = mode !== "sync";
   let changed = 0;
-  await db.transaction("rw", [db.items, db.locations, db.movements, db.meta, db.syncState], async () => {
+  await db.transaction("rw", [db.items, db.locations, db.movements, db.meta, db.syncState, db.peers], async () => {
     const current = await readLocal();
     const nextState: Array<{ key: string; hash: string }> = [];
     const result: Record<SyncTable, SyncRecord[]> = {
@@ -413,33 +442,13 @@ async function applyServerState(
         categories: combined.categories.map((name) => ({ id: categoryId(name), name })),
       });
     }
-    await db.items.clear();
-    await db.items.bulkPut(result.items as unknown as Item[]);
-    await db.locations.clear();
-    await db.locations.bulkPut(result.locations as unknown as Location[]);
     const existingMovements = new Set(await db.movements.toCollection().primaryKeys());
-    const movements = result.movements as unknown as Movement[];
-    if (replaceLocal) await db.movements.clear();
-    await db.movements.bulkPut(
-      replaceLocal ? movements : movements.filter((m) => !existingMovements.has(m.id)),
-    );
-    await db.meta.put({
-      key: "categories",
-      value: JSON.stringify(
-        mergeCategories(
-          result.categories.map((c) => c.name),
-          [],
-        ),
-      ),
+    await writeTables(result, {
+      movements: replaceLocal ? result.movements : result.movements.filter((m) => !existingMovements.has(m.id)),
+      clearMovements: replaceLocal,
     });
-    await db.meta.put({
-      key: "inventoryChecks",
-      value: JSON.stringify(
-        [...result.inventoryChecks].sort((a, b) => String(b.occurredAt).localeCompare(String(a.occurredAt))),
-      ),
-    });
-    await db.meta.put({ key: "shoppingList", value: JSON.stringify(result.shoppingList) });
-    await db.meta.put({ key: "receiptAliases", value: JSON.stringify(result.receiptAliases) });
+    // Ein anderes Lager auf diesem Gerät: Was es mit anderen Geräten per QR-Code abgeglichen hatte, zählt nicht mehr.
+    if (replaceLocal) await db.peers.clear();
     if (inventoryId) await db.meta.put({ key: "inventoryId", value: inventoryId });
     await db.syncState.clear();
     await db.syncState.bulkPut(nextState);

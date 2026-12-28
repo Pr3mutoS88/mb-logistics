@@ -7378,3 +7378,41 @@ body.mb-dark-page .stock-search input:focus-visible {
     flex-direction: column-reverse;
   }
 }
+
+/* ---------- Abgleich per QR-Code (2.13, nur eigenständige Web-App) ---------- */
+
+.peer-qr {
+  display: block;
+  width: min(100%, 320px);
+  margin: 14px auto 12px;
+  border-radius: 12px;
+}
+
+.peer-scan {
+  aspect-ratio: 1;
+  max-height: 56dvh;
+  margin-inline: auto;
+}
+
+.peer-wait {
+  margin: 26px 0;
+  text-align: center;
+  font-size: 14px;
+}
+
+.peer-manual {
+  margin-top: 10px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.peer-manual summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.scan-modal .confirm-message {
+  white-space: pre-line;
+}

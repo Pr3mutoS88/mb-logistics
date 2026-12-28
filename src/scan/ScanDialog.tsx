@@ -17,7 +17,7 @@ async function createNativeDetector(): Promise<NativeDetector | null> {
   }
 }
 
-function cameraErrorText(error: unknown): string {
+export function cameraErrorText(error: unknown): string {
   const name = error instanceof DOMException ? error.name : "";
   if (!window.isSecureContext)
     return "Die Kamera ist nur über die sichere Heimserver-Adresse (https://…:8443) verfügbar.";

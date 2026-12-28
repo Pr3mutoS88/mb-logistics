@@ -1,5 +1,13 @@
 # Änderungen
 
+## 2.13.0 „Direkt“ (28.12.2026)
+
+- Neu in der eigenständigen Web-App: Zwei iPhones oder iPads gleichen ihr Lager direkt im WLAN ab, ohne Heimserver. Dazu scannen
+  sich beide gegenseitig einen QR-Code. Solange beide Apps offen sind, gehen neue Änderungen sofort mit.
+- Haben beide Geräte schon ein eigenes Lager, führt die App sie zusammen oder ersetzt das eine durch das andere.
+- Die Daten gehen verschlüsselt von Gerät zu Gerät. Ein Server ist nicht beteiligt, auch nicht zum Vermitteln.
+- Der Heimserver, die App vom Heimserver, die Linux-App und die Android-App bleiben, wie sie sind.
+
 ## 2.12.0 „Eigenständig“ (28.12.2026)
 
 - Neu: eigenständige Web-App für iPhone und iPad unter https://pr3mutos88.github.io/mb-logistics/app/. Eigenes Lager auf dem

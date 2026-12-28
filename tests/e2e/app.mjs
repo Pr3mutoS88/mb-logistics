@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Browser-Test der eigenständigen Web-App: Installationsseite, eigenes Lager ohne Netz, Sicherung,
 // später mit dem Heimserver zusammenführen. Die Seite läuft dabei unter ihrer echten Adresse (github.io, nachgestellt),
-// damit auch die Herkunftsprüfung des Heimservers mitgetestet wird.
+// damit auch die Herkunftsprüfung des Heimservers mitgetestet wird. Beim Abgleich per QR-Code „filmt“ jedes Gerät den
+// Bildschirm des anderen (nachgestellte Kamera); Lesen des Codes, Verbindung und Abgleich sind echt.
 //
 //   npm run build && npm run build:app && npm run test:app
 import { createServer } from "node:http";
@@ -37,19 +38,24 @@ await new Promise((ok) => web.listen(0, "127.0.0.1", ok));
 
 let failures = 0;
 const errors = [];
+const NUR = process.env.NUR; // nur Prüfungen, deren Name damit beginnt
 async function check(name, fn) {
+  if (NUR && !name.startsWith(NUR)) return;
   try {
     await fn();
     console.log(`  ✔ ${name}`);
   } catch (error) {
     failures++;
+    if (BILDER)
+      for (const [i, p] of browser.contexts().flatMap((c) => c.pages()).entries())
+        await p.screenshot({ path: join(BILDER, `fehler-${failures}-${i}.png`) }).catch(() => undefined);
     console.log(`  ✖ ${name}\n      ${String(error?.message || error).split("\n").slice(0, 3).join("\n      ")}`);
   }
 }
 const expect = (cond, message) => { if (!cond) throw new Error(message); };
 
 const { chromium } = await loadPlaywright();
-const browser = await chromium.launch({ args: ["--disable-features=LocalNetworkAccessChecks"] });
+const browser = await chromium.launch({ args: ["--disable-features=LocalNetworkAccessChecks,WebRtcHideLocalIpsWithMdns"] });
 const dataDir = mkdtempSync(join(tmpdir(), "mb-e2e-app-"));
 const hs = await startHeimserver(dataDir);
 
@@ -59,6 +65,30 @@ async function iphone({ installed, github = true }) {
     serviceWorkers: github ? "block" : "allow", acceptDownloads: true,
   });
   if (installed) await ctx.addInitScript(() => Object.defineProperty(navigator, "standalone", { value: true }));
+  await ctx.addInitScript(() => {
+    const kamera = Object.assign(document.createElement("canvas"), { width: 1280, height: 720 });
+    const g = kamera.getContext("2d");
+    let bild = null;
+    const malen = () => {
+      g.fillStyle = "#777";
+      g.fillRect(0, 0, 1280, 720);
+      if (bild) g.setTransform(0.98, 0.08, -0.08, 0.98, 400, 90), g.drawImage(bild, 0, 0, 480, 480), g.setTransform(1, 0, 0, 1, 0, 0);
+    };
+    window.__filmen = async (svg) => {
+      if (!svg) return void (bild = null);
+      const img = new Image();
+      img.src = "data:image/svg+xml," + encodeURIComponent(svg.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480"'));
+      await img.decode();
+      bild = img;
+    };
+    const medien = navigator.mediaDevices || {};
+    if (!navigator.mediaDevices) Object.defineProperty(navigator, "mediaDevices", { value: medien });
+    medien.getUserMedia = async () => {
+      setInterval(malen, 100);
+      malen();
+      return kamera.captureStream(10);
+    };
+  });
   if (github)
     await ctx.route(`${SITE}/**`, (route) => {
       const f = datei(new URL(route.request().url()).pathname);
@@ -257,6 +287,104 @@ try {
     await n.fertig();
     expect((await n.bestand("Limo")).join() === "13", "Stand des Heimservers fehlt");
     expect((await n.bestand("Fremd")).length === 0, "Eigener Artikel noch da");
+    await n.ctx.close();
+  });
+  const film = async (von, nach) => nach.page.evaluate((svg) => window.__filmen(svg), await von.page.locator(".peer-qr").evaluate((e) => e.outerHTML));
+  /** erstes zeigt, zweites scannt, erstes scannt zurück */
+  async function koppeln(erstes, zweites) {
+    for (const d of [erstes, zweites]) {
+      await d.page.evaluate(() => window.__filmen(null));
+      await d.tab("Sicherung");
+    }
+    await erstes.vis.getByRole("button", { name: "Code anzeigen" }).click();
+    await erstes.page.locator(".peer-qr").waitFor();
+    await zweites.vis.getByRole("button", { name: "Code scannen" }).click();
+    await film(erstes, zweites);
+    await zweites.page.locator(".peer-qr").waitFor();
+    await erstes.page.getByRole("button", { name: "Weiter: Code des anderen Geräts scannen" }).click();
+    await film(zweites, erstes);
+  }
+  const verbunden = (...ds) => Promise.all(ds.map((d) => d.vis.locator(".peerbox .homesync-status.ok", { hasText: "Verbunden mit" }).waitFor()));
+  const warteBestand = async (d, name, menge) => {
+    await d.tab("Bestand");
+    await d.vis.locator(".search input").first().fill(name);
+    await d.vis.locator("article.item .qty strong", { hasText: new RegExp(`^${menge}$`) }).waitFor();
+  };
+  const P = await iphone({ installed: true }), Q = await iphone({ installed: true });
+  await check("QR-Code: neues Gerät übernimmt das Lager, danach gehen Buchungen in beide Richtungen sofort mit", async () => {
+    for (const [d, name] of [[P, "Max iPhone"], [Q, "iPad"]]) {
+      await d.tab("Sicherung");
+      await d.vis.getByPlaceholder("z. B. Max (iPhone)").fill(name);
+    }
+    await P.platz("K1", "Keller");
+    await P.artikel("Milch", "M-1");
+    await P.einlagern("Milch", 4);
+    await P.tab("Sicherung");
+    await P.vis.locator(".peerbox").scrollIntoViewIfNeeded();
+    await P.bild("qr-start");
+    await koppeln(P, Q);
+    await verbunden(P, Q);
+    await Q.vis.getByText("Verbunden mit „Max iPhone“").waitFor();
+    await Q.bild("qr-verbunden");
+    expect((await Q.bestand("Milch")).join() === "4", "Bestand fehlt auf dem zweiten Gerät");
+    await Q.einlagern("Milch", 2);
+    await warteBestand(P, "Milch", 6);
+    await P.einlagern("Milch", 1);
+    await warteBestand(Q, "Milch", 7);
+  });
+
+  await check("QR-Code: Trennen, ohne Verbindung weiterarbeiten, mit vertauschten Rollen neu scannen", async () => {
+    await Q.tab("Sicherung");
+    await Q.vis.getByRole("button", { name: "Verbindung trennen" }).click();
+    await P.page.locator(".notice", { hasText: "„iPad“ hat die Verbindung beendet" }).waitFor();
+    await P.einlagern("Milch", 1);
+    await Q.einlagern("Milch", 2);
+    await Q.artikel("Brot", "B-1");
+    await Q.page.waitForTimeout(700);
+    expect((await P.bestand("Milch")).join() === "8", "Trennen hat nicht gewirkt");
+    await koppeln(Q, P);
+    await verbunden(P, Q);
+    await warteBestand(P, "Milch", 10);
+    await warteBestand(Q, "Milch", 10);
+    expect((await P.page.locator(".statusbar strong").nth(1).innerText()) === "2", "Neuer Artikel fehlt");
+  });
+
+  await check("QR-Code: Schließt ein Gerät die App, sagt das andere es und behält alles", async () => {
+    await Q.page.close();
+    await P.page.locator(".notice", { hasText: "Verbindung zu „iPad“ beendet" }).waitFor({ timeout: 45000 });
+    expect((await P.bestand("Milch")).join() === "10", "Bestand hat sich geändert");
+  });
+
+  await check("QR-Code: falscher Code wird erklärt, zwei fremde Lager abbrechen oder zusammenführen", async () => {
+    const n = await iphone({ installed: true });
+    await n.platz("K1", "Keller");
+    await n.artikel("Milch", "Z-9");
+    await n.einlagern("Milch", 5);
+    await n.tab("Sicherung");
+    await n.vis.getByRole("button", { name: "Code anzeigen" }).click();
+    await n.page.locator(".peer-qr").waitFor();
+    await n.bild("qr-anzeigen");
+    await n.page.getByRole("button", { name: "Weiter: Code des anderen Geräts scannen" }).click();
+    await n.page.getByText("Scannen klappt nicht?").click();
+    await n.page.getByLabel("Kopierten Code einfügen").fill("4006381333931");
+    await n.page.getByRole("button", { name: "Übernehmen" }).click();
+    await n.page.getByText("Das ist kein Code für den Abgleich.").waitFor();
+    await n.page.getByRole("button", { name: "Schließen" }).click();
+
+    await koppeln(P, n);
+    await n.page.getByRole("heading", { name: "Zwei verschiedene Lager" }).waitFor();
+    await P.page.getByText("Warte auf das andere Gerät").waitFor();
+    await n.bild("qr-frage");
+    await n.page.getByRole("button", { name: "Abbrechen", exact: true }).click();
+    await P.page.locator(".notice", { hasText: "wurde nichts verändert" }).waitFor();
+    expect((await n.bestand("Milch")).join() === "5" && (await P.bestand("Milch")).join() === "10", "Abbrechen hat Daten verändert");
+
+    await koppeln(P, n);
+    await n.page.getByRole("button", { name: "Zusammenführen" }).click();
+    await verbunden(P, n);
+    await warteBestand(P, "Milch", 15);
+    await warteBestand(n, "Milch", 15);
+    expect((await n.page.locator(".statusbar strong").nth(1).innerText()) === "2", "Artikel doppelt");
     await n.ctx.close();
   });
   await check("Keine Skriptfehler, keine fehlenden Dateien", async () => expect(!errors.length, errors.join("; ")));

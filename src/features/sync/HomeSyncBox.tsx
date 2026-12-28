@@ -9,8 +9,6 @@ export function HomeSyncBox() {
   const [server, setServer] = useState(settings.server);
   const [key, setKey] = useState(settings.key);
   const dirty = server.trim() !== settings.server || key.trim().toUpperCase() !== settings.key;
-  const [conflicts, setConflicts] = useState(loadConflicts);
-  useEffect(() => setConflicts(loadConflicts()), [last]);
 
   return (
     <div className="homesync">
@@ -67,37 +65,45 @@ export function HomeSyncBox() {
           {new Date(last.at).toLocaleString("de-DE")}: {last.message}
         </p>
       )}
-      {conflicts.length > 0 && (
-        <details className="sync-conflicts">
-          <summary>
-            <TriangleAlert size={15} /> Nicht übernommene Änderungen ({conflicts.length})
-          </summary>
-          <p>
-            Wenn zwei Geräte denselben Eintrag ändern, gilt die jüngere Änderung. Diese Änderungen von diesem
-            Gerät wurden deshalb nicht übernommen:
-          </p>
-          <ul>
-            {conflicts.map((c, n) => (
-              <li key={`${c.at}-${c.id}-${n}`}>
-                <strong>{c.what}</strong>
-                <span>
-                  {new Date(c.at).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" })} · {c.reason}
-                </span>
-                <small>{c.now}</small>
-              </li>
-            ))}
-          </ul>
-          <button
-            className="secondary"
-            onClick={() => {
-              clearConflicts();
-              setConflicts([]);
-            }}
-          >
-            Liste leeren
-          </button>
-        </details>
-      )}
+      <ConflictList refreshKey={last} />
     </div>
+  );
+}
+
+/** Änderungen dieses Geräts, die beim Abgleich nicht übernommen wurden. */
+export function ConflictList({ refreshKey }: { refreshKey: unknown }) {
+  const [conflicts, setConflicts] = useState(loadConflicts);
+  useEffect(() => setConflicts(loadConflicts()), [refreshKey]);
+  if (!conflicts.length) return null;
+  return (
+    <details className="sync-conflicts">
+      <summary>
+        <TriangleAlert size={15} /> Nicht übernommene Änderungen ({conflicts.length})
+      </summary>
+      <p>
+        Wenn zwei Geräte denselben Eintrag ändern, gilt die jüngere Änderung. Diese Änderungen von diesem
+        Gerät wurden deshalb nicht übernommen:
+      </p>
+      <ul>
+        {conflicts.map((c, n) => (
+          <li key={`${c.at}-${c.id}-${n}`}>
+            <strong>{c.what}</strong>
+            <span>
+              {new Date(c.at).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" })} · {c.reason}
+            </span>
+            <small>{c.now}</small>
+          </li>
+        ))}
+      </ul>
+      <button
+        className="secondary"
+        onClick={() => {
+          clearConflicts();
+          setConflicts([]);
+        }}
+      >
+        Liste leeren
+      </button>
+    </details>
   );
 }

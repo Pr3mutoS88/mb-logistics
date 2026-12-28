@@ -3,7 +3,7 @@
 Lagerverwaltung für zu Hause: Was liegt wo, was läuft bald ab, was muss auf den Einkaufszettel? Für Linux, iPhone, iPad und
 Android. Ohne Cloud, ohne Konto, offline nutzbar.
 
-**[Produktseite mit allen Downloads](https://pr3mutos88.github.io/mb-logistics/)** · Version 2.12.0 · © 2026 Maximilian Baumbach
+**[Produktseite mit allen Downloads](https://pr3mutos88.github.io/mb-logistics/)** · Version 2.13.0 · © 2026 Maximilian Baumbach
 
 ![Desktop-App mit Kennzahlen, Reitern und Artikelsuche](docs/img/desktop-dunkel.webp)
 
@@ -44,7 +44,7 @@ meldet neue Versionen ab 1.1.0 selbst.
 ## iPhone und iPad
 
 - **Ohne PC:** [eigenständige Web-App](https://pr3mutos88.github.io/mb-logistics/app/) mit eigenem Lager auf dem Gerät. In Safari öffnen, dann **Teilen → Zum
-  Home-Bildschirm**. Der Heimserver lässt sich später dazunehmen.
+  Home-Bildschirm**. Zwei Geräte gleichen sich per QR-Code direkt im WLAN ab, der Heimserver lässt sich später dazunehmen.
 - **Mit Heimserver:** ein gemeinsames Lager für PC, iPhone und iPad.
 
 **[Schritt-für-Schritt-Anleitung](docs/iOS-Einrichtung.md)** für beide Wege
