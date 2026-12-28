@@ -4,6 +4,7 @@
 
 - Die Autokorrektur des iPhones ändert Artikelnummern, Lagerplatz-Codes und Barcodes nicht mehr (aus „VB-0001“ wurde „Von-0001“).
 - Dunkle Ansicht: Artikelsymbol und Trennlinien in den Stammdaten sind nicht mehr weiß.
+- Handbuch, Produktseite und Anleitung erklären deutlicher: regelmäßig sichern und die App nicht löschen.
 - Die Installationsseite weist darauf hin, dass ein neu hinzugefügtes Symbol mit einem leeren Lager beginnt.
 
 ## 2.13.0 „Direkt“ (28.12.2026)

@@ -45,6 +45,7 @@ meldet neue Versionen ab 1.1.0 selbst.
 
 - **Ohne PC:** [eigenständige Web-App](https://pr3mutos88.github.io/mb-logistics/app/) mit eigenem Lager auf dem Gerät. In Safari öffnen, dann **Teilen → Zum
   Home-Bildschirm**. Zwei Geräte gleichen sich per QR-Code direkt im WLAN ab, der Heimserver lässt sich später dazunehmen.
+  Wichtig: regelmäßig unter **Sicherung** eine Datei speichern und die App nicht löschen, sonst ist ihr Lager weg.
 - **Mit Heimserver:** ein gemeinsames Lager für PC, iPhone und iPad.
 
 **[Schritt-für-Schritt-Anleitung](docs/iOS-Einrichtung.md)** für beide Wege

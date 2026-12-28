@@ -12,8 +12,12 @@ Es gibt zwei Wege:
 2. **Teilen → Zum Home-Bildschirm → Hinzufügen**. Den Schalter **Als Web-App öffnen** eingeschaltet lassen.
 3. MB Logistics über das neue Symbol starten und erst dort Artikel anlegen. Eingaben im Browser kommen nicht mit.
 
-Das Lager liegt nur auf diesem Gerät. Speichere deshalb ab und zu eine Datei über **Sicherung → Sicherung speichern**. Löschst du
-die App, ist ihr Lager weg.
+**Zwei Dinge sind wichtig, denn das Lager liegt nur auf diesem Gerät:**
+
+- **Regelmäßig sichern:** Speichere unter **Sicherung → Sicherung speichern** eine Datei. Damit holst du das Lager auf einem neuen
+  Gerät zurück.
+- **Die App nicht löschen:** Sonst ist auch ihr Lager weg. Für Updates ist das nie nötig: App mit Internet öffnen und **Jetzt
+  aktualisieren** antippen.
 
 **Zwei Geräte ohne Heimserver abgleichen (ab 2.13.0):** Beide Geräte ins selbe WLAN bringen und die App öffnen. Unter
 **Sicherung** auf dem einen Gerät **Code anzeigen**, auf dem anderen **Code scannen** wählen. Das zweite zeigt dann ebenfalls einen
