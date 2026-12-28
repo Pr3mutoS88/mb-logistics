@@ -24,6 +24,8 @@ function unused(value: string, taken: Set<string>): string {
  * - Artikel gelten als gleich bei gleicher Einheit und gleichem Barcode, sonst bei gleicher Einheit und gleichem Namen.
  * - Lagerplätze gelten als gleich, wenn Code und Bezeichnung übereinstimmen.
  * - Alles andere bleibt getrennt; doppelte Artikelnummern und Lagerplatz-Codes bekommen einen Zusatz.
+ * - Gibt es dieselbe Buchung auf beiden Seiten (z. B. nach einem Abgleich per QR-Code), zählt sie einmal, und ihr Artikel
+ *   und Lagerplatz sind dieselben wie dort, auch wenn sie inzwischen anders heißen.
  * - Alle Buchungen beider Seiten bleiben erhalten, die Bestände zählen also zusammen.
  */
 export function combineInventories(
@@ -36,8 +38,16 @@ export function combineInventories(
   const itemOf = new Map<string, string>();
   const locationOf = new Map<string, string>();
 
+  const known = new Map(shared.movements.map((m) => [m.id, m]));
+  for (const m of mine.movements) {
+    const same = known.get(m.id);
+    if (!same) continue;
+    if (!items.has(m.itemId) && items.has(same.itemId)) itemOf.set(m.itemId, same.itemId);
+    if (!locations.has(m.locationId) && locations.has(same.locationId)) locationOf.set(m.locationId, same.locationId);
+  }
+
   // ---------- Artikel ----------
-  const takenItems = new Set<string>();
+  const takenItems = new Set<string>(itemOf.values());
   const openItems: Item[] = [];
   for (const m of mine.items) {
     const existing = items.get(m.id);
@@ -87,7 +97,7 @@ export function combineInventories(
   }
 
   // ---------- Lagerplätze ----------
-  const takenLocations = new Set(mine.locations.filter((l) => locations.has(l.id)).map((l) => l.id));
+  const takenLocations = new Set([...mine.locations.filter((l) => locations.has(l.id)).map((l) => l.id), ...locationOf.values()]);
   const locationCodes = new Set(shared.locations.map((l) => normalizeIdentifier(l.code)));
   for (const m of mine.locations) {
     const existing: Location | undefined = locations.get(m.id);
@@ -95,6 +105,7 @@ export function combineInventories(
       if (newer(m, existing)) locations.set(m.id, m);
       continue;
     }
+    if (locationOf.has(m.id)) continue;
     const hit = shared.locations.find(
       (s) => !takenLocations.has(s.id) && same(s.code, m.code) && same(s.name, m.name),
     );

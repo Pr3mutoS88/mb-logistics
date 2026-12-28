@@ -5,7 +5,7 @@ import { useInventory } from "../../state/InventoryContext";
 import { PROTOCOL, type PeerInfo, type PeerMode, type PeerReply, type PeerRequest } from "../../sync/peerCore";
 import { kindOfCode } from "../../sync/peerCode";
 import { PeerLink } from "../../sync/peerLink";
-import { answer, deviceLabel, lastPeer, noteRejected, prepareRequest, readInfo, saveReply, type Answered } from "../../sync/peerStore";
+import { HomeServerInUse, answer, deviceLabel, lastPeer, noteRejected, prepareRequest, readInfo, saveReply, type Answered } from "../../sync/peerStore";
 
 /** Schritte im Fenster „Mit anderem Gerät abgleichen“. "" = Fenster geschlossen. */
 export type PeerStep =
@@ -27,7 +27,7 @@ type Message =
   | PeerReply
   | { type: "saved"; rev: string; lineage: string }
   | { type: "changed" }
-  | { type: "bye" };
+  | { type: "bye"; reason?: "homeserver" };
 
 const REPLY_MS = 60000;
 const NOT_CONNECTED =
@@ -39,8 +39,8 @@ const NOT_CONNECTED =
 const LOST = "Die Verbindung ist abgebrochen, bevor der Abgleich fertig war. Es ist nichts verloren gegangen. Bitte neu beginnen.";
 const CANCELLED = "Abgleich abgebrochen. Auf beiden Geräten wurde nichts verändert.";
 
-/** Verbindung und Ablauf des Abgleichs mit einem zweiten Gerät per QR-Code. */
-export function usePeerSync() {
+/** Verbindung und Ablauf des Abgleichs mit einem zweiten Gerät per QR-Code. `homeServer`: Gerät nutzt den Heimserver. */
+export function usePeerSync(homeServer: boolean) {
   const inventory = useInventory();
   const { person, refresh, notifyOtherTabs, setNotice } = inventory;
   const { items, locations, movements, categories, inventoryChecks, shoppingList, receiptAliases } = inventory;
@@ -103,6 +103,27 @@ export function usePeerSync() {
   dropRef.current = drop;
   useEffect(() => () => dropRef.current(), []);
 
+  /** Dieses Gerät ist zum Heimserver gewechselt: Verbindung beenden und dem anderen Gerät den Grund nennen. */
+  async function leaveForHomeServer() {
+    const s = session.current;
+    if (!s || s.ending) return;
+    s.ending = true;
+    await Promise.race([s.link.send({ type: "bye", reason: "homeserver" }), new Promise((r) => setTimeout(r, 300))]);
+    await new Promise((r) => setTimeout(r, 200));
+    if (session.current !== s) return;
+    drop();
+    setStep("");
+  }
+  useEffect(() => {
+    if (homeServer) void leaveForHomeServer();
+  }, [homeServer]);
+
+  function failed(s: Session, e: unknown) {
+    if (session.current !== s) return;
+    if (e instanceof HomeServerInUse) void leaveForHomeServer();
+    else fail(problem(e));
+  }
+
   function fail(message: string) {
     drop();
     setError(message);
@@ -140,10 +161,12 @@ export function usePeerSync() {
           stopCamera();
           setCode("");
           setStep("sync");
-          void readInfo(nameRef.current).then((from) => s.link.send({ type: "hello", from }));
+          void readInfo(nameRef.current)
+            .then((from) => s.link.send({ type: "hello", from }))
+            .catch((e) => failed(s, e));
         },
         onMessage: (m) => {
-          if (session.current === s) void receive(s, m as Message).catch((e) => session.current === s && fail(problem(e)));
+          if (session.current === s) void receive(s, m as Message).catch((e) => failed(s, e));
         },
         onClose: (opened) => {
           if (session.current !== s || s.ending) return;
@@ -227,6 +250,7 @@ export function usePeerSync() {
   }
 
   async function receive(s: Session, m: Message) {
+    if (s.ending) return;
     switch (m.type) {
       case "hello":
         if (m.from?.v !== PROTOCOL)
@@ -263,6 +287,14 @@ export function usePeerSync() {
         if (s.asks) await ask(s);
         return;
       case "bye":
+        if (m.reason === "homeserver") {
+          drop();
+          setStep("");
+          showLast();
+          return setNotice(
+            `${s.peer ? `„${s.peer.name}“` : "Das andere Gerät"} nutzt den Heimserver, der Abgleich per QR-Code ist damit beendet. Verbinde auch dieses Gerät mit dem Heimserver, damit beide denselben Stand behalten.`,
+          );
+        }
         if (s.synced && !stepRef.current) {
           drop();
           showLast();
@@ -367,8 +399,8 @@ export function usePeerSync() {
     if (!connected) return;
     const timer = window.setTimeout(() => {
       const s = session.current;
-      if (!s?.synced) return;
-      if (s.asks) void ask(s).catch((e) => session.current === s && fail(problem(e)));
+      if (!s?.synced || s.ending) return;
+      if (s.asks) void ask(s).catch((e) => failed(s, e));
       else void s.link.send({ type: "changed" });
     }, 400);
     return () => window.clearTimeout(timer);

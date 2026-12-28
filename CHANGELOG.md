@@ -5,6 +5,8 @@
 - Neu in der eigenständigen Web-App: Zwei iPhones oder iPads gleichen ihr Lager direkt im WLAN ab, ohne Heimserver. Dazu scannen
   sich beide gegenseitig einen QR-Code. Solange beide Apps offen sind, gehen neue Änderungen sofort mit.
 - Haben beide Geräte schon ein eigenes Lager, führt die App sie zusammen oder ersetzt das eine durch das andere.
+- Heimserver und QR-Code schließen sich aus: Nutzt ein Gerät den Heimserver, ist der QR-Abgleich dort ausgeschaltet, auch wenn der
+  Heimserver gerade aus ist. Eine offene QR-Verbindung endet beim Wechsel. Schon gemeinsam gebuchte Bestände zählen danach nur einmal.
 - Die Daten gehen verschlüsselt von Gerät zu Gerät. Ein Server ist nicht beteiligt, auch nicht zum Vermitteln.
 - Auf iPhone und iPad: kleinere Schrift in den Formularfeldern, lange Auswahlfelder über die ganze Breite, Kästchen in normaler
   Größe und eine aufgeräumte Fußzeile. Gilt auch für die App vom Heimserver.

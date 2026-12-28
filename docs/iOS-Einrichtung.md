@@ -21,7 +21,7 @@ Code, den das erste scannt. Solange beide Apps offen sind, gehen neue Änderunge
 scannen. Finden sich die Geräte nicht: VPN ausschalten, kein Gäste-WLAN benutzen und unter **Einstellungen → Datenschutz &
 Sicherheit → Lokales Netzwerk** den Zugriff erlauben.
 
-**Später mit dem Heimserver verbinden:** Heimserver ab Version 1.8.0 einrichten (Schritt 1 unten), Zertifikat laden und
+**Später mit dem Heimserver verbinden** (der Abgleich per QR-Code wird auf dem Gerät dann ausgeschaltet)**:** Heimserver ab Version 1.8.0 einrichten (Schritt 1 unten), Zertifikat laden und
 vertrauen (Schritte 2 bis 4), dann in der App unter **Sicherung → Mit Heimserver verbinden** die Adresse
 `https://<PC-Name>.local:8443` und den Sync-Schlüssel eintragen. Vorhandene Daten lassen sich zusammenführen.
 

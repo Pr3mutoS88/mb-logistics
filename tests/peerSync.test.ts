@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { SYNC_TABLES, categoryId, recordHash, stableStringify, type SyncRecord } from "../heimserver/syncCore.mjs";
+import { SYNC_TABLES, categoryId, emptyStore, mergeChanges, recordHash, storeState, stableStringify, type SyncRecord } from "../heimserver/syncCore.mjs";
 import type { PeerRow } from "../src/db";
-import { stateKey, type LocalState } from "../src/sync/homeSync";
+import { combineInventories } from "../src/domain/combineInventories";
+import { computeChanges, stateKey, toLocalData, type LocalState } from "../src/sync/homeSync";
 import { codeFromSdp, kindOfCode, parseCode, sdpFromCode } from "../src/sync/peerCode";
 import { answerRequest, applyReply, buildRequest, isFilled, rowsOf, type PeerInfo, type PeerMode } from "../src/sync/peerCore";
 
@@ -17,9 +18,8 @@ class Device {
   peers = new Map<string, PeerRow>();
   lineage = next("lager-");
   inventoryId = next("inv-");
-  homeServer = false;
   constructor(public id: string) {}
-  info = (): PeerInfo => ({ v: 1, id: this.id, name: this.id, lineage: this.lineage, inventoryId: this.inventoryId, filled: isFilled(this.local), homeServer: this.homeServer });
+  info = (): PeerInfo => ({ v: 1, id: this.id, name: this.id, lineage: this.lineage, inventoryId: this.inventoryId, filled: isFilled(this.local) });
   set(t: keyof LocalState, rec: SyncRecord) { this.local[t].set(rec.id, rec); return rec.id; }
   item(name: string, id = next("i")) {
     return this.set("items", { id, sku: `S-${id}`, name, unit: "Stück", barcode: "", minimumStock: 0, targetStock: 0, notes: "", createdAt: now(), updatedAt: now() });
@@ -46,8 +46,7 @@ function sync(a: Device, b: Device, { mode = "sync", loseReply, loseAck, meanwhi
   meanwhile?.();
   const res = answerRequest(b.local, b.info(), request, b.peers.get(a.id), next("rev"));
   if (res.rows) b.take(res.rows);
-  if (res.renumbered) b.renew();
-  if (res.inventoryId && (res.renumbered || !b.homeServer)) b.inventoryId = res.inventoryId;
+  if (res.inventoryId) b.inventoryId = res.inventoryId;
   if (res.reply.type !== "state") return { status: res.reply.type, sent: 0, received: 0, rejected: [], delta: false };
   const reply = structuredClone({ ...res.reply, from: b.info() });
   const outcome = { status: "ok", sent: request.changes.length, received: 0, rejected: reply.rejected, delta: reply.delta };
@@ -55,7 +54,7 @@ function sync(a: Device, b: Device, { mode = "sync", loseReply, loseAck, meanwhi
   const applied = applyReply(a.local, sent, a.peers.get(b.id), reply);
   a.take(applied.rows);
   if (reply.renumbered) a.renew();
-  if (reply.renumbered || !a.homeServer) a.inventoryId = reply.inventoryId;
+  a.inventoryId = reply.inventoryId;
   a.remember(reply.from, reply.rev, applied.hashes);
   if (!loseAck) b.remember(a.info(), reply.rev, res.hashes!);
   return { ...outcome, received: applied.received };
@@ -139,18 +138,17 @@ test("Zwei fremde Lager: erst fragen, dann zusammenführen oder ersetzen", () =>
     b.item("Tee");
     return { a, b };
   };
-  for (const [aHome, bHome] of [[false, false], [true, false], [false, true]]) {
-    const { a, b } = make();
-    a.homeServer = aHome;
-    b.homeServer = bHome;
-    const lead = aHome ? a : b, id = lead.inventoryId, itemId = [...lead.local.items.values()].find((i) => i.name === "Cola")!.id;
+  const first = make();
+  {
+    const { a, b } = first;
+    const id = b.inventoryId, itemId = [...b.local.items.values()].find((i) => i.name === "Cola")!.id;
     const before = [picture(a), picture(b)];
     assert.equal(sync(a, b).status, "conflict");
     assert.deepEqual([picture(a), picture(b)], before, "die Rückfrage ändert nichts");
     sync(a, b, { mode: "combine" });
     same(a, b);
     assert.equal(a.local.items.size, 2);
-    assert.deepEqual([...a.local.movements.values()].map((m) => m.itemId), [itemId, itemId], "das Lager mit Heimserver behält seine Kennungen");
+    assert.deepEqual([...a.local.movements.values()].map((m) => m.itemId), [itemId, itemId], "das antwortende Gerät behält seine Kennungen");
     assert.deepEqual([a.inventoryId, b.inventoryId], [id, id]);
     for (const r of [sync(a, b), sync(b, a)]) assert.deepEqual([r.status, r.sent, r.received], ["ok", 0, 0]);
   }
@@ -220,6 +218,63 @@ test("Zufällige Abläufe mit drei Geräten und Abbrüchen: keine Buchung geht v
       for (const id of booked) assert.ok(d.local.movements.has(id), `Buchung ${id} fehlt, Lauf ${run}`);
       for (const m of d.local.movements.values()) assert.ok(d.local.items.has(String(m.itemId)) && d.local.locations.has(String(m.locationId)));
     }
+  }
+});
+
+/** Heimserver mit den echten Regeln. Ein fremdes Lager wird wie in der App zusammengeführt. */
+class Server {
+  store = { ...emptyStore(), inventoryId: "" };
+  known = new Map<string, Map<string, string>>();
+  sync(d: Device) {
+    const run = () => {
+      const { rejected } = mergeChanges(this.store, structuredClone(computeChanges(d.local, this.known.get(d.id) || new Map())));
+      this.store.inventoryId ||= d.inventoryId;
+      const state = structuredClone(storeState(this.store));
+      d.take(state);
+      this.known.set(d.id, new Map(SYNC_TABLES.flatMap((t) => state[t].map((r) => [stateKey(t, r.id), recordHash(r)] as const))));
+      return rejected;
+    };
+    if (this.store.inventoryId && this.store.inventoryId !== d.inventoryId) {
+      const state = structuredClone(storeState(this.store));
+      const merged = combineInventories(toLocalData((t) => [...d.local[t].values()]), toLocalData((t) => state[t]));
+      d.take({ ...merged, categories: merged.categories.map((name) => ({ id: categoryId(name), name })) } as unknown as ReturnType<typeof rowsOf>);
+      this.known.set(d.id, new Map(SYNC_TABLES.flatMap((t) => state[t].map((r) => [stateKey(t, r.id), recordHash(r)] as const))));
+      d.inventoryId = this.store.inventoryId;
+    }
+    return run();
+  }
+}
+const stock = (d: Device, itemId: string) => [...d.local.movements.values()].filter((m) => m.itemId === itemId).reduce((n, m) => n + Number(m.quantityDelta), 0);
+
+test("Nach dem QR-Abgleich wechseln beide zum Heimserver: gemeinsame Buchungen zählen einmal", () => {
+  for (const foreign of [false, true]) {
+    const server = new Server();
+    const other = new Device("pc");
+    let cola = "";
+    if (foreign) {
+      cola = other.item("Cola");
+      other.book(cola, other.place(), 100);
+      server.sync(other);
+    }
+    const a = new Device("a"), b = new Device("b");
+    const own = a.item("Cola"), p = a.place();
+    a.book(own, p, 3);
+    sync(b, a);
+    b.book(own, p, 2);
+    sync(b, a);
+    assert.deepEqual(server.sync(a), []);
+    // b arbeitet noch ohne Heimserver weiter und benennt sogar um, bevor es ebenfalls wechselt
+    b.rename(own, "Zuckerwasser");
+    b.set("locations", { ...b.local.locations.get(p)!, code: "R9", name: "Regal", updatedAt: now() });
+    b.book(own, p, 1);
+    assert.deepEqual(server.sync(b), []);
+    server.sync(a);
+    same(a, b);
+    const id = foreign ? cola : own;
+    assert.equal(stock(a, id), foreign ? 106 : 6);
+    assert.deepEqual([a.local.items.size, a.local.locations.size], [1, 1], "nichts doppelt");
+    for (const d of [a, b, a]) assert.deepEqual(server.sync(d), []);
+    assert.equal(stock(b, id), foreign ? 106 : 6, "bleibt so");
   }
 });
 

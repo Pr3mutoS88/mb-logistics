@@ -137,6 +137,14 @@ function saveLastSync(value: LastSync) {
   writeText(LAST_KEY, JSON.stringify(value));
   if (value.ok) writeText(LAST_OK_KEY, value.at);
 }
+/**
+ * Dieses Gerät gleicht mit einem Heimserver ab (mindestens einmal erfolgreich), auch wenn er gerade aus ist.
+ * Ab dann ist der Abgleich per QR-Code auf diesem Gerät gesperrt: Es darf nur einen Weg geben, der die Bestände ändert.
+ */
+export const usesHomeServer = (settings = loadSyncSettings(), lastOk = loadLastOkSync()) => Boolean(settings.key && lastOk);
+/** Dieselbe Sperre in der Datenbank, gesetzt in derselben Transaktion wie der Stand des Heimservers. */
+export const HOME_SERVER_META = "homeServer";
+
 /** Zeitpunkt des letzten erfolgreichen Abgleichs (oder ""). */
 export function loadLastOkSync(): string {
   return readText(LAST_OK_KEY);
@@ -447,8 +455,9 @@ async function applyServerState(
       movements: replaceLocal ? result.movements : result.movements.filter((m) => !existingMovements.has(m.id)),
       clearMovements: replaceLocal,
     });
-    // Ein anderes Lager auf diesem Gerät: Was es mit anderen Geräten per QR-Code abgeglichen hatte, zählt nicht mehr.
-    if (replaceLocal) await db.peers.clear();
+    // Ab jetzt zählt nur noch der Heimserver, siehe usesHomeServer.
+    await db.peers.clear();
+    await db.meta.put({ key: HOME_SERVER_META, value: "1" });
     if (inventoryId) await db.meta.put({ key: "inventoryId", value: inventoryId });
     await db.syncState.clear();
     await db.syncState.bulkPut(nextState);

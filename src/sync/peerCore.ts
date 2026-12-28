@@ -38,8 +38,6 @@ export type PeerInfo = {
   inventoryId: string;
   /** Hat Artikel, Lagerplätze oder Buchungen. */
   filled: boolean;
-  /** Gleicht auch mit einem Heimserver ab. */
-  homeServer: boolean;
 };
 export type PeerMode = "sync" | "combine" | "replace";
 export type PeerRequest = {
@@ -157,8 +155,6 @@ export type PeerAnswer = {
   /** Wird gemerkt, sobald das andere Gerät den Empfang bestätigt. */
   hashes?: Record<string, string>;
   inventoryId?: string;
-  /** Die Kennungen der Datensätze dieses Geräts haben sich geändert. */
-  renumbered?: boolean;
 };
 
 export function answerRequest(local: LocalState, me: PeerInfo, request: PeerRequest, known: PeerRow | undefined, newRev: string): PeerAnswer {
@@ -167,18 +163,14 @@ export function answerRequest(local: LocalState, me: PeerInfo, request: PeerRequ
   if (request.mode === "sync" && !request.rev && me.filled && from.filled && me.inventoryId !== from.inventoryId)
     return { reply: { type: "conflict", from: me } };
 
-  // Das Lager mit Heimserver behält seine Kennungen, sonst das antwortende Gerät (sofern es Daten hat).
-  const theirsLeads = (from.homeServer && !me.homeServer) || (!me.filled && from.filled && !me.homeServer);
-  const inventoryId = (request.mode !== "replace" && theirsLeads ? from.inventoryId : me.inventoryId) || me.inventoryId;
+  // Das antwortende Gerät behält seine Kennungen, sofern es Daten hat.
+  const inventoryId = (!me.filled && from.filled && request.mode !== "replace" && from.inventoryId) || me.inventoryId;
 
   let rows: Rows = rowsOf(local);
   let applied = 0;
   let rejected: SyncRejection[] = [];
-  let renumbered = false;
   if (request.mode === "combine" && request.all) {
-    const mine = toLocalData((t) => rows[t]);
-    renumbered = theirsLeads;
-    rows = toRows(theirsLeads ? combineInventories(mine, request.all) : combineInventories(request.all, mine));
+    rows = toRows(combineInventories(request.all, toLocalData((t) => rows[t])));
     applied = 1;
   } else if (request.mode === "sync") {
     const store = emptyStore();
@@ -212,11 +204,10 @@ export function answerRequest(local: LocalState, me: PeerInfo, request: PeerRequ
       put,
       del,
       rejected,
-      renumbered: request.mode === "replace" || (request.mode === "combine" && !renumbered),
+      renumbered: request.mode !== "sync",
     },
     rows: applied ? rows : undefined,
     hashes,
     inventoryId,
-    renumbered,
   };
 }

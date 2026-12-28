@@ -3,11 +3,12 @@ import { SYNC_TABLES, recordHash, type SyncState } from "../../heimserver/syncCo
 import { readText } from "../state/storage";
 import {
   describeConflicts,
+  HOME_SERVER_META,
   deviceId,
-  loadSyncSettings,
   readLocal,
   saveConflicts,
   stateKey,
+  usesHomeServer,
   writeTables,
   type LocalState,
 } from "./homeSync";
@@ -28,6 +29,23 @@ import {
 const SELF = "selbst";
 const TABLES = [db.items, db.locations, db.movements, db.meta, db.peers];
 
+/** Dieses Gerät nutzt den Heimserver: Ab dann ändert der Abgleich per QR-Code hier nichts mehr. */
+export class HomeServerInUse extends Error {
+  constructor() {
+    super("Dieses Gerät gleicht mit dem Heimserver ab. Der Abgleich per QR-Code ist deshalb ausgeschaltet.");
+  }
+}
+/**
+ * Jeder Zugriff des QR-Abgleichs läuft hierüber. Die Prüfung liegt in derselben Transaktion wie das Lesen und Schreiben.
+ * So kann sich auch eine gerade laufende Verbindung nicht mehr mit dem Heimserver überschneiden.
+ */
+function peerTransaction<T>(action: () => Promise<T>): Promise<T> {
+  return db.transaction("rw", TABLES, async () => {
+    if (usesHomeServer() || (await db.meta.get(HOME_SERVER_META))) throw new HomeServerInUse();
+    return action();
+  });
+}
+
 async function readInventoryId() {
   return String((await db.meta.get("inventoryId"))?.value || "");
 }
@@ -47,12 +65,11 @@ async function info(local: LocalState, name: string): Promise<PeerInfo> {
     lineage: await readLineage(),
     inventoryId: await readInventoryId(),
     filled: isFilled(local),
-    homeServer: Boolean(loadSyncSettings().key),
   };
 }
 export const deviceLabel = (person: string) => person.trim() || readText("mb-logistics-operator") || "Anderes Gerät";
 
-export const readInfo = (name: string) => db.transaction("rw", TABLES, async () => info(await readLocal(), name));
+export const readInfo = (name: string) => peerTransaction(async () => info(await readLocal(), name));
 
 /** Zuletzt per QR-Code abgeglichenes Gerät. */
 export async function lastPeer(): Promise<PeerRow | undefined> {
@@ -65,7 +82,7 @@ export async function lastPeer(): Promise<PeerRow | undefined> {
 export type Prepared = { request: PeerRequest; sent: Map<string, string>; local: LocalState };
 
 export function prepareRequest(name: string, peer: PeerInfo, mode: PeerMode): Promise<Prepared> {
-  return db.transaction("rw", TABLES, async () => {
+  return peerTransaction(async () => {
     const local = await readLocal();
     const request = buildRequest(local, await info(local, name), peer, await db.peers.get(peer.id), mode);
     const sent = new Map<string, string>();
@@ -76,7 +93,7 @@ export function prepareRequest(name: string, peer: PeerInfo, mode: PeerMode): Pr
 
 /** Antwort speichern. Ergibt die Anzahl der Änderungen auf diesem Gerät und die Bestätigung für das andere. */
 export async function saveReply(prepared: Prepared, reply: Extract<PeerReply, { type: "state" }>) {
-  const result = await db.transaction("rw", TABLES, async () => {
+  const result = await peerTransaction(async () => {
     const known = await db.peers.get(reply.from.id);
     const before = await readLocal();
     const { rows, hashes, received } = applyReply(before, prepared.sent, known, reply);
@@ -89,8 +106,7 @@ export async function saveReply(prepared: Prepared, reply: Extract<PeerReply, { 
         clearMovements: reply.mode !== "sync",
       });
     if (reply.renumbered) await db.peers.clear();
-    if (reply.renumbered || !prepared.request.from.homeServer)
-      await db.meta.put({ key: "inventoryId", value: reply.inventoryId });
+    await db.meta.put({ key: "inventoryId", value: reply.inventoryId });
     const lineage = await readLineage();
     await db.peers.put({
       id: reply.from.id,
@@ -121,35 +137,33 @@ export function noteRejected(prepared: Prepared, reply: Extract<PeerReply, { typ
 export type Answered = { reply: PeerReply; changed: boolean; confirm: (ack: { rev: string; lineage: string }) => Promise<void> };
 
 export function answer(name: string, request: PeerRequest): Promise<Answered> {
-  return db.transaction("rw", TABLES, async () => {
+  return peerTransaction(async () => {
     const local = await readLocal();
     const me = await info(local, name);
     const known = await db.peers.get(request.from.id);
-    const { reply, rows, hashes, inventoryId, renumbered } = answerRequest(local, me, request, known, crypto.randomUUID());
+    const { reply, rows, hashes, inventoryId } = answerRequest(local, me, request, known, crypto.randomUUID());
     if (rows)
       await writeTables(rows, {
-        movements: renumbered ? rows.movements : rows.movements.filter((m) => !local.movements.has(m.id)),
-        clearMovements: Boolean(renumbered),
+        movements: rows.movements.filter((m) => !local.movements.has(m.id)),
+        clearMovements: false,
       });
-    if (renumbered) {
-      await db.peers.clear();
-      reply.from = { ...me, lineage: await readLineage() };
-    }
-    if (inventoryId && (renumbered || !me.homeServer)) await db.meta.put({ key: "inventoryId", value: inventoryId });
+    if (inventoryId) await db.meta.put({ key: "inventoryId", value: inventoryId });
     const rev = reply.type === "state" ? reply.rev : "";
     return {
       reply,
       changed: Boolean(rows),
       confirm: async (ack) => {
         if (!hashes || ack.rev !== rev) return;
-        await db.peers.put({
-          id: request.from.id,
-          lineage: ack.lineage,
-          name: request.from.name,
-          at: new Date().toISOString(),
-          rev,
-          hashes,
-        });
+        await peerTransaction(() =>
+          db.peers.put({
+            id: request.from.id,
+            lineage: ack.lineage,
+            name: request.from.name,
+            at: new Date().toISOString(),
+            rev,
+            hashes,
+          }),
+        );
       },
     };
   });

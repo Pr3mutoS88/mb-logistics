@@ -247,7 +247,8 @@ export function SyncPage() {
           <summary>Mit Heimserver verbinden (auf Wunsch)</summary>
           <p>
             Damit teilst du dein Lager mit PC, iPhone, iPad und Android im eigenen WLAN. Du brauchst dafür den
-            Heimserver ab Version 1.8.0 auf einem Linux-PC.
+            Heimserver ab Version 1.8.0 auf einem Linux-PC. Sobald er verbunden ist, läuft der Abgleich nur noch über ihn, und
+            der Abgleich per QR-Code wird auf diesem Gerät ausgeschaltet.
           </p>
           <ol>
             <li>

@@ -57,7 +57,7 @@ const expect = (cond, message) => { if (!cond) throw new Error(message); };
 const { chromium } = await loadPlaywright();
 const browser = await chromium.launch({ args: ["--disable-features=LocalNetworkAccessChecks,WebRtcHideLocalIpsWithMdns"] });
 const dataDir = mkdtempSync(join(tmpdir(), "mb-e2e-app-"));
-const hs = await startHeimserver(dataDir);
+let hs = await startHeimserver(dataDir);
 
 async function iphone({ installed, github = true }) {
   const ctx = await browser.newContext({
@@ -145,6 +145,8 @@ async function iphone({ installed, github = true }) {
     async verbinden() {
       await d.tab("Sicherung");
       const box = vis.locator(".homeserver-option");
+      await box.waitFor();
+      await page.waitForTimeout(150);
       if (!(await box.locator("input").first().isVisible())) await box.locator("summary").first().click();
       await box.locator("input").nth(0).fill(`localhost:${HTTPS_PORT}`);
       await box.locator("input").nth(1).fill("test-schl");
@@ -383,8 +385,9 @@ try {
     expect((await P.bestand("Milch")).join() === "10", "Bestand hat sich geändert");
   });
 
+  const N = await iphone({ installed: true });
   await check("QR-Code: falscher Code wird erklärt, zwei fremde Lager abbrechen oder zusammenführen", async () => {
-    const n = await iphone({ installed: true });
+    const n = N;
     await n.platz("K1", "Keller");
     await n.artikel("Milch", "Z-9");
     await n.einlagern("Milch", 5);
@@ -413,7 +416,62 @@ try {
     await warteBestand(P, "Milch", 15);
     await warteBestand(n, "Milch", 15);
     expect((await n.page.locator(".statusbar strong").nth(1).innerText()) === "2", "Artikel doppelt");
-    await n.ctx.close();
+  });
+
+  await check("QR-Code: Wechselt ein Gerät zum Heimserver, endet die offene Verbindung und das andere bleibt unberührt", async () => {
+    const vorher = [await P.bestand("Limo"), await N.bestand("Limo")].flat();
+    await P.verbinden();
+    const wahl = P.page.locator(".confirm-actions").getByRole("button", { name: "Zusammenführen" });
+    await wahl.or(P.vis.locator(".homesync-status.ok", { hasText: "Synchronisiert" })).first().waitFor();
+    if (await wahl.isVisible()) await wahl.click();
+    await P.fertig();
+    await N.page.locator(".notice", { hasText: "nutzt den Heimserver" }).waitFor();
+    await P.tab("Sicherung");
+    expect((await P.vis.locator(".peerbox").count()) === 0, "QR-Abgleich wird trotz Heimserver angeboten");
+    expect((await P.bestand("Milch")).join() === "15", `Milch: ${await P.bestand("Milch")}`);
+    await N.einlagern("Milch", 1);
+    await P.einlagern("Milch", 4);
+    await P.verbinden();
+    await P.fertig();
+    expect((await P.bestand("Milch")).join() === "19" && (await N.bestand("Milch")).join() === "16", "QR-Code hat trotz Heimserver etwas verändert");
+    expect((await N.bestand("Limo")).join() === vorher.slice(1).join(), "Stand des Heimservers ist über den QR-Code gewandert");
+  });
+
+  await check("QR-Code: Sperre hält auch in der Datenbank, das andere Gerät erfährt den Grund", async () => {
+    // Merker im Browser weg, die Oberfläche bietet den QR-Abgleich also wieder an. Der Datenbank ist das egal.
+    const ok = await P.page.evaluate(() => { const v = localStorage.getItem("mb-logistics-last-ok-sync"); localStorage.removeItem("mb-logistics-last-ok-sync"); return v; });
+    await P.page.reload();
+    await koppeln(P, N);
+    await N.page.locator(".notice", { hasText: "nutzt den Heimserver" }).waitFor();
+    expect((await P.bestand("Milch")).join() === "19" && (await N.bestand("Milch")).join() === "16", "Bestand verändert");
+    await P.page.evaluate((v) => localStorage.setItem("mb-logistics-last-ok-sync", v), ok);
+    await P.page.reload();
+  });
+
+  await check("QR-Code: Wechselt auch das zweite Gerät zum Heimserver, zählt keine Buchung doppelt", async () => {
+    await N.verbinden();
+    await N.page.locator(".confirm-actions").getByRole("button", { name: "Zusammenführen" }).click();
+    await N.page.locator(".confirm-actions").waitFor({ state: "detached" });
+    await N.fertig();
+    // 15 gemeinsam + 4 von P + 1 von N
+    await warteBestand(N, "Milch", 20);
+    await P.verbinden();
+    await warteBestand(P, "Milch", 20);
+    for (const d of [P, N]) expect((await d.bestand("Limo")).join() === "13", `Limo: ${await d.bestand("Limo")}`);
+  });
+
+  await check("Heimserver aus: QR-Abgleich bleibt gesperrt, Buchen geht weiter und kommt später an", async () => {
+    hs.proc.kill();
+    await P.page.reload();
+    await P.einlagern("Milch", 5);
+    await P.verbinden();
+    await P.vis.locator(".homesync-status.error").waitFor();
+    expect((await P.vis.locator(".peerbox").count()) === 0, "QR-Abgleich wird angeboten, wenn der Heimserver aus ist");
+    hs = await startHeimserver(dataDir);
+    await P.verbinden();
+    await P.vis.locator(".homesync-status.ok").waitFor();
+    await N.verbinden();
+    await warteBestand(N, "Milch", 25);
   });
   await check("Keine Skriptfehler, keine fehlenden Dateien", async () => expect(!errors.length, errors.join("; ")));
 } finally {

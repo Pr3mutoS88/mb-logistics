@@ -1,14 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 import { Copy, Link2Off, QrCode, ScanLine, X } from "lucide-react";
 import { createQrReader, qrPath } from "../../scan/qr";
+import { usesHomeServer } from "../../sync/homeSync";
 import { linkSupported } from "../../sync/peerLink";
+import { useHomeSync } from "../../sync/SyncContext";
 import { ConflictList } from "./HomeSyncBox";
 import { usePeerSync, type PeerStep } from "./usePeerSync";
 
 /** Abgleich mit einem zweiten iPhone oder iPad im selben WLAN, ohne Heimserver. */
 export function PeerBox() {
-  const peer = usePeerSync();
-  if (!linkSupported()) return null;
+  const { settings, lastOk } = useHomeSync();
+  const homeServer = usesHomeServer(settings, lastOk);
+  const peer = usePeerSync(homeServer);
+  if (homeServer || !linkSupported()) return null;
   return (
     <div className="homesync peerbox">
       <h3>
