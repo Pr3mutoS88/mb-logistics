@@ -1,6 +1,6 @@
 [package]
 name = "app"
-version = "2.13.2"
+version = "2.13.3"
 description = "MB Logistics – Lagerverwaltung"
 authors = ["Maximilian Baumbach"]
 repository = "https://github.com/Pr3mutoS88/mb-logistics"
