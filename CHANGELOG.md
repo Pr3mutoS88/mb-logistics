@@ -1,5 +1,11 @@
 # Änderungen
 
+## 2.13.3 „Abgesichert“ (28.12.2026)
+
+- Sicherheitsupdate: Bausteine der Linux-App (Tauri und weitere Rust-Pakete) erneuert, bekannte Sicherheitslücken geschlossen.
+- Datenbank-Baustein der Web-App (Dexie) aktualisiert.
+- Bedienung und Daten bleiben unverändert.
+
 ## 2.13.2 „Ausgerichtet“ (28.12.2026)
 
 - Kaufliste: Mengenfelder und Einheiten stehen genau untereinander, egal wie lang die Einheit ist. Die Felder sind abgerundet wie überall.

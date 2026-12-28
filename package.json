@@ -2,7 +2,7 @@
   "name": "lagerverwaltung-variante-a",
   "private": true,
   "license": "UNLICENSED",
-  "version": "2.13.2",
+  "version": "2.13.3",
   "type": "module",
   "scripts": {
     "dev": "vite",
