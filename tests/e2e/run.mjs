@@ -261,6 +261,8 @@ try {
     await A.visible().locator(".shopping-row").first().waitFor();
     const rows = await A.visible().locator(".shopping-row").count();
     expect(rows > 0, "Kaufliste leer");
+    const left = await A.visible().locator(".shopping-quantity input").evaluateAll((e) => [...new Set(e.map((x) => Math.round(x.getBoundingClientRect().left)))]);
+    expect(left.length === 1, `Mengenfelder stehen nicht untereinander: ${left}`);
     await A.visible().locator(".shopping-row input[type=checkbox]").first().check();
     await A.page.waitForTimeout(300);
     await A.sync();

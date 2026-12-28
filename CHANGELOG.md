@@ -1,5 +1,13 @@
 # Änderungen
 
+## 2.13.2 „Ausgerichtet“ (28.12.2026)
+
+- Kaufliste: Mengenfelder und Einheiten stehen genau untereinander, egal wie lang die Einheit ist. Die Felder sind abgerundet wie überall.
+- Kästchen zum Abhaken sehen in der ganzen App gleich aus.
+- Inventur: Das Suchfeld klebt nicht mehr an der Auswahl darüber, seine Knöpfe ragen nicht mehr über den Rahmen.
+- Dunkle Ansicht: Symbole und Trennlinien in der Historie sind nicht mehr hell.
+- Produktseite: gleiche Knöpfe für Linux, iPhone und iPad sowie Android.
+
 ## 2.13.1 „Feinschliff“ (28.12.2026)
 
 - Die Autokorrektur des iPhones ändert Artikelnummern, Lagerplatz-Codes und Barcodes nicht mehr (aus „VB-0001“ wurde „Von-0001“).

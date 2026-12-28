@@ -192,7 +192,7 @@ export function InventoryPage() {
       </div>
       {inventoryLocation && (
         <>
-          <label className="search">
+          <label className="search inventory-search">
             <Search size={17} />
             <input
               autoComplete="off"

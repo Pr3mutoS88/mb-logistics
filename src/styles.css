@@ -3095,13 +3095,6 @@ body.mb-dark-page .category-progress {
   cursor: pointer;
 }
 
-.shopping-check input {
-  width: 18px;
-  height: 18px;
-  flex-shrink: 0;
-  accent-color: #277b4a;
-}
-
 .shopping-check .product-illustration {
   width: 42px;
   height: 42px;
@@ -3128,15 +3121,7 @@ body.mb-dark-page .category-progress {
 }
 
 .shopping-quantity {
-  display: flex;
   align-items: center;
-  gap: 6px;
-}
-
-.shopping-quantity input {
-  width: 76px;
-  min-width: 0;
-  padding: 8px;
 }
 
 .shopping-done .shopping-check strong {
@@ -3175,14 +3160,6 @@ body.mb-dark-page .shopping-quantity small {
   .shopping-check .product-illustration {
     width: 34px;
     height: 34px;
-  }
-
-  .shopping-quantity {
-    gap: 3px;
-  }
-
-  .shopping-quantity input {
-    width: 58px;
   }
 
   .shopping-actions button {
@@ -5193,10 +5170,8 @@ body.mb-dark-page .analysis-panel .analysis-collapsible[open] {
 
 .stock-location-filter-options input[type="checkbox"] {
   flex: 0 0 auto;
-  width: 15px;
-  height: 15px;
-  margin: 0;
-  accent-color: #32714a;
+  width: 18px;
+  height: 18px;
 }
 
 .stock-location-filter-options label span {
@@ -7492,24 +7467,6 @@ body.mb-dark-page .stock-search input:focus-visible {
   min-height: 44px;
 }
 
-.formgrid .checklabel input[type="checkbox"] {
-  appearance: none;
-  flex: none;
-  width: 22px;
-  height: 22px;
-  margin: 0;
-  padding: 0;
-  border: 1.5px solid #93a899;
-  border-radius: 6px;
-}
-
-.formgrid .checklabel input[type="checkbox"]:checked,
-body.mb-dark-page .formgrid .checklabel input[type="checkbox"]:checked {
-  background: #32714a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")
-    center / 16px no-repeat !important;
-  border-color: #4c9166 !important;
-}
-
 body.mb-dark-page .formdetails {
   border-color: #33473a;
 }
@@ -7523,4 +7480,98 @@ body.mb-dark-page .item-manage > .itemicon {
 body.mb-dark-page .loc,
 body.mb-dark-page .order {
   border-color: #33473a;
+}
+
+/* ---------- 2.13.2: Kaufliste in festen Spalten, Kästchen überall gleich ---------- */
+
+/* Menge und Einheit haben feste Breiten, damit die Felder unabhängig von der Einheit untereinander stehen. */
+.shopping-quantity {
+  display: grid;
+  grid-template-columns: 68px 62px;
+  gap: 8px;
+}
+
+.shopping-quantity small {
+  overflow-wrap: anywhere;
+}
+
+.shopping-quantity input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 40px;
+  padding: 0 6px;
+  border: 1px solid #d7e2d9;
+  border-radius: 10px;
+  font-size: 15px;
+  text-align: center;
+}
+
+body.mb-dark-page .shopping-quantity input {
+  border-color: #405b49;
+}
+
+@media (max-width: 560px) {
+  .shopping-quantity {
+    grid-template-columns: 50px 46px;
+    gap: 6px;
+  }
+
+  .shopping-check strong {
+    font-size: 15px;
+  }
+}
+
+input[type="checkbox"] {
+  appearance: none;
+  box-sizing: border-box;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  padding: 0;
+  border: 1.5px solid #93a899;
+  border-radius: 6px;
+  background: transparent;
+  vertical-align: middle;
+}
+
+input[type="checkbox"]:checked,
+body.mb-dark-page input[type="checkbox"]:checked {
+  background: #32714a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")
+    center / 16px no-repeat !important;
+  border-color: #4c9166 !important;
+}
+
+/* Inventur: Suchfeld mit Abstand, Knöpfe innerhalb des Rahmens */
+.inventory-search {
+  margin-top: 10px;
+  padding-right: 5px;
+}
+
+.inventory-search > svg {
+  flex: none;
+}
+
+.inventory-search > button {
+  flex: none;
+  height: 33px;
+  min-height: 0;
+  padding: 0 10px;
+}
+
+/* Historie in der dunklen Ansicht: keine hellen Symbole und Linien */
+body.mb-dark-page .hist {
+  border-color: #33473a;
+}
+
+body.mb-dark-page .history-stat-icon,
+body.mb-dark-page .pos {
+  background: #29463a;
+  color: #a9dcb8;
+}
+
+body.mb-dark-page .history-stat-icon.history-out-icon,
+body.mb-dark-page .neg {
+  background: #47302b;
+  color: #f0a99c;
 }

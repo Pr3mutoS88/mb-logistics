@@ -3,7 +3,7 @@
 Lagerverwaltung für zu Hause: Was liegt wo, was läuft bald ab, was muss auf den Einkaufszettel? Für Linux, iPhone, iPad und
 Android. Ohne Cloud, ohne Konto, offline nutzbar.
 
-**[Produktseite mit allen Downloads](https://pr3mutos88.github.io/mb-logistics/)** · Version 2.13.1 · © 2026 Maximilian Baumbach
+**[Produktseite mit allen Downloads](https://pr3mutos88.github.io/mb-logistics/)** · Version 2.13.2 · © 2026 Maximilian Baumbach
 
 ![Desktop-App mit Kennzahlen, Reitern und Artikelsuche](docs/img/desktop-dunkel.webp)
 
