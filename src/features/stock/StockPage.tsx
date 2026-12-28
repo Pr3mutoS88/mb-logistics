@@ -376,6 +376,8 @@ export function StockPage() {
             placeholder="Name, Artikelnummer oder Barcode"
             aria-label="Artikel suchen"
             enterKeyHint="search"
+            autoCorrect="off"
+            spellCheck={false}
           />
           {query && (
             <button

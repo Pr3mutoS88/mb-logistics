@@ -391,6 +391,9 @@ export function ItemsSection({ onShowLocations }: { onShowLocations: () => void 
             Artikelnummer
             <input
               id="addItemSku"
+              autoCapitalize="characters"
+              autoCorrect="off"
+              spellCheck={false}
               aria-invalid={Boolean(validationErrors.addItemSku)}
               disabled={!canWrite}
               value={sku}
@@ -412,6 +415,9 @@ export function ItemsSection({ onShowLocations }: { onShowLocations: () => void 
             Barcodes (einer pro Zeile)
             <textarea
               id="addItemBarcode"
+              autoCapitalize="off"
+              autoCorrect="off"
+              spellCheck={false}
               aria-invalid={Boolean(validationErrors.addItemBarcode)}
               rows={2}
               disabled={!canWrite}
@@ -630,6 +636,9 @@ export function ItemsSection({ onShowLocations }: { onShowLocations: () => void 
                     Artikelnummer
                     <input
                       id="editSku"
+                      autoCapitalize="characters"
+                      autoCorrect="off"
+                      spellCheck={false}
                       aria-invalid={Boolean(validationErrors.editSku)}
                       disabled={!canWrite}
                       value={editSku}
@@ -654,6 +663,9 @@ export function ItemsSection({ onShowLocations }: { onShowLocations: () => void 
                     Barcodes (einer pro Zeile)
                     <textarea
                       id="editBarcode"
+                      autoCapitalize="off"
+                      autoCorrect="off"
+                      spellCheck={false}
                       aria-invalid={Boolean(validationErrors.editBarcode)}
                       rows={2}
                       disabled={!canWrite}

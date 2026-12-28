@@ -172,6 +172,9 @@ export function LocationsSection({ onShowItems }: { onShowItems: () => void }) {
             Code
             <input
               id="addLocationCode"
+              autoCapitalize="characters"
+              autoCorrect="off"
+              spellCheck={false}
               aria-invalid={Boolean(validationErrors.addLocationCode)}
               disabled={!canWrite}
               value={locationCode}
@@ -241,6 +244,9 @@ export function LocationsSection({ onShowItems }: { onShowItems: () => void }) {
                     Code
                     <input
                       id="editLocationCode"
+                      autoCapitalize="characters"
+                      autoCorrect="off"
+                      spellCheck={false}
                       aria-invalid={Boolean(validationErrors.editLocationCode)}
                       disabled={!canWrite}
                       value={editLocationCode}

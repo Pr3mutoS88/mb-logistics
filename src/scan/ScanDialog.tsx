@@ -175,6 +175,9 @@ export function ScanDialog({
             onChange={(e) => setManual(e.target.value)}
             inputMode="numeric"
             autoComplete="off"
+            autoCapitalize="off"
+            autoCorrect="off"
+            spellCheck={false}
             placeholder="Oder Code von Hand eingeben"
             aria-label="Code von Hand eingeben"
           />

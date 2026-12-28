@@ -7513,3 +7513,14 @@ body.mb-dark-page .formgrid .checklabel input[type="checkbox"]:checked {
 body.mb-dark-page .formdetails {
   border-color: #33473a;
 }
+
+/* 2.13.1: Dunkle Ansicht ohne helle Flächen und Linien in den Stammdaten */
+body.mb-dark-page .item-manage > .itemicon {
+  background: #29463a;
+  color: #d4ead8;
+}
+
+body.mb-dark-page .loc,
+body.mb-dark-page .order {
+  border-color: #33473a;
+}

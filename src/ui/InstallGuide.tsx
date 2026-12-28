@@ -54,6 +54,10 @@ export function InstallGuide({ children }: { children: ReactNode }) {
             Tippe auf <b>Hinzufügen</b> und starte MB Logistics über das neue Symbol.
           </li>
         </ol>
+        <p>
+          <b>Schon installiert?</b> Dann öffne MB Logistics über das vorhandene Symbol. Jedes neu hinzugefügte Symbol
+          beginnt mit einem leeren Lager, und beim Löschen der App wird ihr Lager mitgelöscht.
+        </p>
         <button
           className="secondary"
           onClick={() => {

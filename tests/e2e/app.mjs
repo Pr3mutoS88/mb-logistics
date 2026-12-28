@@ -220,6 +220,15 @@ try {
     expect(/maximum-scale=1/.test(await d.page.locator('meta[name="viewport"]').getAttribute("content")), "Safari würde beim Antippen vergrößern");
     const haken = await d.vis.locator(".formdetails[open] input[type=checkbox]").boundingBox();
     expect(haken.width <= 24, `Kästchen ${haken.width} px`);
+    for (const id of ["addItemSku", "addItemBarcode"])
+      expect((await d.page.locator(`#${id}`).getAttribute("autocorrect")) === "off", `Autokorrektur bei ${id}`);
+    await d.artikel("Kabelbinder", "VB-0001");
+    const symbol = await d.vis.locator(".item-manage .itemicon").evaluate((e) => getComputedStyle(e).backgroundColor);
+    expect(symbol.match(/\d+/g).every((n) => n < 120), `Artikelsymbol ${symbol}`);
+    await d.bild("dunkel-artikel");
+    await d.platz("R01", "Regal");
+    const linie = await d.vis.locator(".loc").evaluate((e) => getComputedStyle(e).borderBottomColor).catch(() => "");
+    expect(!linie || linie.match(/\d+/g).every((n) => n < 120), `Trennlinie ${linie}`);
     await d.ctx.close();
   });
 
