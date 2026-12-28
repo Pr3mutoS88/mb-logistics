@@ -312,7 +312,7 @@ export function ItemsSection({ onShowLocations }: { onShowLocations: () => void 
           <PackagePlus size={17} /> Artikel anlegen
         </summary>
         <div className="formgrid">
-          <label className={validationErrors.addItemName ? "field-invalid" : ""}>
+          <label className={validationErrors.addItemName ? "phone-full field-invalid" : "phone-full"}>
             Artikelname
             <input
               id="addItemName"
@@ -338,7 +338,7 @@ export function ItemsSection({ onShowLocations }: { onShowLocations: () => void 
               placeholder="Optional: Details, Größe, Marke, Verwendung"
             />
           </label>
-          <label>
+          <label className="phone-full">
             Kategorie (automatisch, optional überschreibbar)
             <select
               disabled={!canWrite}
@@ -354,7 +354,7 @@ export function ItemsSection({ onShowLocations }: { onShowLocations: () => void 
               ))}
             </select>
           </label>
-          <label>
+          <label className="phone-full">
             Material / Verpackung
             <select
               disabled={!canWrite}
@@ -372,7 +372,7 @@ export function ItemsSection({ onShowLocations }: { onShowLocations: () => void 
               <option>Gebäck</option>
             </select>
           </label>
-          <label>
+          <label className="phone-full">
             Bildmotiv
             <select
               disabled={!canWrite}
@@ -408,7 +408,7 @@ export function ItemsSection({ onShowLocations }: { onShowLocations: () => void 
             Einheit
             <input disabled={!canWrite} value={unit} onChange={(e) => setUnit(e.target.value)} />
           </label>
-          <label className={validationErrors.addItemBarcode ? "field-invalid" : ""}>
+          <label className={validationErrors.addItemBarcode ? "phone-full field-invalid" : "phone-full"}>
             Barcodes (einer pro Zeile)
             <textarea
               id="addItemBarcode"
@@ -552,7 +552,7 @@ export function ItemsSection({ onShowLocations }: { onShowLocations: () => void 
               {changedLabel(i) && <small className="changed-by">{changedLabel(i)}</small>}
               {editingItemId === i.id && (
                 <div className="formgrid item-edit">
-                  <label className={validationErrors.editItemName ? "field-invalid" : ""}>
+                  <label className={validationErrors.editItemName ? "phone-full field-invalid" : "phone-full"}>
                     Artikelname
                     <input
                       id="editItemName"
@@ -577,7 +577,7 @@ export function ItemsSection({ onShowLocations }: { onShowLocations: () => void 
                       placeholder="Details, Größe, Marke, Verwendung"
                     />
                   </label>
-                  <label>
+                  <label className="phone-full">
                     Kategorie
                     <select
                       disabled={!canWrite}
@@ -593,7 +593,7 @@ export function ItemsSection({ onShowLocations }: { onShowLocations: () => void 
                       ))}
                     </select>
                   </label>
-                  <label>
+                  <label className="phone-full">
                     Material / Verpackung
                     <select
                       disabled={!canWrite}
@@ -611,7 +611,7 @@ export function ItemsSection({ onShowLocations }: { onShowLocations: () => void 
                       <option>Gebäck</option>
                     </select>
                   </label>
-                  <label>
+                  <label className="phone-full">
                     Bildmotiv
                     <select
                       disabled={!canWrite}
@@ -650,7 +650,7 @@ export function ItemsSection({ onShowLocations }: { onShowLocations: () => void 
                       onChange={(e) => setEditUnit(e.target.value)}
                     />
                   </label>
-                  <label className={validationErrors.editBarcode ? "field-invalid" : ""}>
+                  <label className={validationErrors.editBarcode ? "phone-full field-invalid" : "phone-full"}>
                     Barcodes (einer pro Zeile)
                     <textarea
                       id="editBarcode"

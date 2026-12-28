@@ -763,7 +763,7 @@ export function StockPage() {
               </button>
             </div>
             <div className="formgrid">
-              <label>
+              <label className="phone-full">
                 Artikel
                 <select
                   disabled={!canWrite}
@@ -785,7 +785,7 @@ export function StockPage() {
                   ))}
                 </select>
               </label>
-              <label>
+              <label className="phone-full">
                 Lagerplatz
                 <select
                   disabled={!canWrite}
@@ -810,7 +810,7 @@ export function StockPage() {
                     ))}
                 </select>
               </label>
-              <label>
+              <label className={bookingKind === "issue" ? "phone-full" : ""}>
                 Menge
                 <input
                   autoFocus
@@ -823,7 +823,7 @@ export function StockPage() {
                   onChange={(e) => setAmount(e.target.value)}
                 />
               </label>
-              <label>
+              <label className={bookingKind === "issue" ? "phone-full" : ""}>
                 MHD / Ablaufdatum
                 {bookingKind === "receipt" ? (
                   <input

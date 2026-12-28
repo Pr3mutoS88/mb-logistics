@@ -2,11 +2,7 @@ import { useState, type ReactNode } from "react";
 import { PlusSquare, Share } from "lucide-react";
 import logo from "../mb-logistics-dark.webp";
 import { EIGENSTAENDIG } from "../variante";
-
-const isIos = () =>
-  /iPhone|iPad|iPod/.test(navigator.userAgent) ||
-  // iPadOS gibt sich als Mac aus, hat aber einen Touchscreen
-  (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+import { isIos } from "./inputZoom";
 
 const isInstalled = () =>
   window.matchMedia("(display-mode: standalone)").matches ||

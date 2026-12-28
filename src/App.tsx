@@ -260,9 +260,12 @@ function Shell() {
 
       <Dialogs />
       <footer className="footer">
-        <span>
-          <span className={`dot ${online ? "online-dot" : "offline-dot"}`} /> {online ? "Online" : "Offline"}{" "}
-          · MB Logistics v{APP_VERSION} · © Maximilian Baumbach ·{" "}
+        <span className="footer-info">
+          <span className="footer-part">
+            <span className={`dot ${online ? "online-dot" : "offline-dot"}`} /> {online ? "Online" : "Offline"} · MB
+            Logistics v{APP_VERSION}
+          </span>
+          <span className="footer-part">© Maximilian Baumbach</span>
           <a className="footer-link" href="./handbuch/index.html">
             Handbuch
           </a>

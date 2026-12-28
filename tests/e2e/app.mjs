@@ -130,6 +130,7 @@ async function iphone({ installed, github = true }) {
       await vis.locator(".search input").first().fill(name);
       await vis.locator("article.item").first().getByRole("button", { name: "Einlagern" }).click();
       const platz = page.locator(".booking-modal select").nth(1);
+      await d.bild("einlagern");
       if (!(await platz.inputValue())) await platz.selectOption({ index: 1 });
       await page.locator(".booking-modal input[inputmode=decimal]").fill(String(menge));
       await page.locator(".booking-modal .primary").click();
@@ -190,6 +191,33 @@ try {
     await d.page.getByRole("heading", { name: "Inhaltsverzeichnis" }).waitFor();
     await d.page.getByRole("link", { name: /Zurück zur App/ }).click();
     await d.page.locator("nav.tabs").waitFor();
+    await d.ctx.close();
+  });
+
+  await check("Schmales iPhone, dunkel: Fußzeile ohne Überlappung, Felder lesbar, keine hellen Flächen", async () => {
+    const d = await iphone({ installed: true });
+    await d.page.locator(".theme-toggle").click();
+    await d.page.waitForTimeout(500); // Farbübergang abwarten
+    const fuss = await d.page.evaluate(() => {
+      const r = (s) => document.querySelector(s).getBoundingClientRect();
+      return { link: r(".footer-link").right, knopf: r(".footer button").left, hoehe: r(".footer button").height };
+    });
+    expect(fuss.link < fuss.knopf && fuss.hoehe < 44, `Fußzeile: ${JSON.stringify(fuss)}`);
+    const hell = await d.page.evaluate(() =>
+      [...document.querySelectorAll(".tab-page:not([hidden]) button")]
+        .filter((b) => getComputedStyle(b).backgroundColor.match(/\d+/g).slice(0, 3).every((n) => n > 180) && !/, 0\)$/.test(getComputedStyle(b).backgroundColor))
+        .map((b) => b.textContent),
+    );
+    expect(!hell.length, `Helle Knöpfe: ${hell}`);
+    await d.tab("Stammdaten");
+    await d.vis.locator("summary", { hasText: "Artikel anlegen" }).click();
+    const felder = await d.page.evaluate(() =>
+      [...document.querySelectorAll(".formdetails[open] .formgrid :is(input:not([type=checkbox]), select, textarea)")].map((f) => getComputedStyle(f).fontSize),
+    );
+    expect(felder.length > 7 && felder.every((f) => f === "14px"), `Schriftgrößen: ${felder}`);
+    expect(/maximum-scale=1/.test(await d.page.locator('meta[name="viewport"]').getAttribute("content")), "Safari würde beim Antippen vergrößern");
+    const haken = await d.vis.locator(".formdetails[open] input[type=checkbox]").boundingBox();
+    expect(haken.width <= 24, `Kästchen ${haken.width} px`);
     await d.ctx.close();
   });
 

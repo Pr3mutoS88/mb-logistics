@@ -6,7 +6,10 @@
   sich beide gegenseitig einen QR-Code. Solange beide Apps offen sind, gehen neue Änderungen sofort mit.
 - Haben beide Geräte schon ein eigenes Lager, führt die App sie zusammen oder ersetzt das eine durch das andere.
 - Die Daten gehen verschlüsselt von Gerät zu Gerät. Ein Server ist nicht beteiligt, auch nicht zum Vermitteln.
-- Der Heimserver, die App vom Heimserver, die Linux-App und die Android-App bleiben, wie sie sind.
+- Auf iPhone und iPad: kleinere Schrift in den Formularfeldern, lange Auswahlfelder über die ganze Breite, Kästchen in normaler
+  Größe und eine aufgeräumte Fußzeile. Gilt auch für die App vom Heimserver.
+- Dunkle Ansicht: Gesperrte Knöpfe sind jetzt dunkel statt fast weiß, auch in der Linux-App.
+- Heimserver und Android-App bleiben, wie sie sind.
 
 ## 2.12.0 „Eigenständig“ (28.12.2026)
 

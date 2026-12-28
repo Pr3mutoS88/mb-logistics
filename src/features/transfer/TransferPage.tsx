@@ -155,7 +155,7 @@ export function TransferPage() {
             ))}
           </select>
         </label>
-        <label>
+        <label className="phone-full">
           Von Lagerplatz
           <select
             disabled={!canWrite}
@@ -176,7 +176,7 @@ export function TransferPage() {
               ))}
           </select>
         </label>
-        <label>
+        <label className="phone-full">
           Nach Lagerplatz
           <select
             disabled={!canWrite}
@@ -193,7 +193,7 @@ export function TransferPage() {
               ))}
           </select>
         </label>
-        <label>
+        <label className="phone-full">
           Menge
           <input
             disabled={!canWrite}
@@ -205,7 +205,7 @@ export function TransferPage() {
             onChange={(e) => setAmount(e.target.value)}
           />
         </label>
-        <label>
+        <label className="phone-full">
           MHD / Charge (optional)
           <select
             disabled={!canWrite || !transferItem || !transferSource}
