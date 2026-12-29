@@ -21,6 +21,9 @@ mehrere Android-Geräte im WLAN ein Lager, entweder mit einem von ihnen als Haup
 2. Datei antippen. Android fragt einmalig, ob der Browser bzw. die Dateien-App unbekannte Apps installieren darf → erlauben → **Installieren**.
 3. **MB Logistics** öffnen, beim ersten Scannen die Kamera erlauben.
 
+Blockiert Android die Installation, zum Beispiel mit „Unbekannte App gesperrt“ oder „Aktion nicht zulässig“, hilft die
+[Übersicht der Meldungen](https://pr3mutos88.github.io/mb-logistics/#android-hilfe).
+
 **Update:** Ab 1.1.0 meldet die App neue Versionen selbst: **Verwaltung → Installieren**. Vorher legt sie eine Sicherung an, die Daten
 bleiben erhalten. Von 1.0.x auf 1.1.0 einmal die neue APK wie oben installieren, ohne die alte App zu deinstallieren.
 
