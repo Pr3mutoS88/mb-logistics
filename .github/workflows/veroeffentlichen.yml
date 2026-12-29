@@ -1,12 +1,12 @@
 name: Veröffentlichen
 
-# main:             Ist die Version in package.json neu, werden Pakete gebaut, geprüft und im Zweig „downloads“ abgelegt.
+# main:             Ist die Version in package.json neu, werden Pakete gebaut, geprüft und als GitHub-Release veröffentlicht.
 #                   Danach entsteht die Produktseite mit der signierten Paketquelle neu.
 # andere Zweige,    Nur bauen und prüfen, mit einem Wegwerf-Schlüssel. Es wird nichts veröffentlicht.
 # Pull Requests:
 #
 # Die Tablet-App (android/) hat eine eigene Version und wird unabhängig davon gebaut, auf einem Android-Emulator
-# geprüft und signiert. Dafür nötig: Secrets ANDROID_KEYSTORE und ANDROID_KEYSTORE_PASSWORT.
+# geprüft, signiert und in das neueste Release gelegt. Dafür nötig: Secrets ANDROID_KEYSTORE und ANDROID_KEYSTORE_PASSWORT.
 #
 # Einmalig nötig: Secret APT_SIGNING_KEY und Settings → Pages → Source „GitHub Actions“, siehe VEROEFFENTLICHEN.md.
 on:
@@ -23,7 +23,31 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Einmalig: Bisher lagen die Pakete im Zweig „downloads“. Gibt es noch kein Release, werden sie unverändert
+  # übernommen, ohne neuen Bau. Danach tut dieser Job nichts mehr und kann entfallen.
+  uebernahme:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write # erstes Release anlegen
+    steps:
+      - name: Bisherige Downloads als erstes Release übernehmen
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          anzahl="$(gh api "repos/$GH_REPO/releases" --jq length)"
+          if [ "$anzahl" != 0 ]; then echo "Releases vorhanden, nichts zu übernehmen."; exit 0; fi
+          git clone -q --depth=1 --branch downloads "https://github.com/$GH_REPO.git" downloads
+          cd downloads
+          sha256sum -c SHA256SUMS.txt
+          version="$(cat VERSION)"
+          gh release create "v$version" *.apk MB-Lager-Tablet.json *.deb *.pdf *.run *.tar.gz THIRD-PARTY-NOTICES.md SHA256SUMS.txt \
+            --target "$GITHUB_SHA" --title "MB Logistics $version" --latest \
+            --notes "Unverändert aus dem bisherigen Zweig „downloads“ übernommen. Änderungen: siehe CHANGELOG.md."
+
   plan:
+    needs: uebernahme
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -39,13 +63,16 @@ jobs:
           persist-credentials: false
       - name: Was ist zu tun?
         id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           version="$(node -p 'require("./package.json").version')"
           live=false; bauen=true
           if [ "$GITHUB_REF" = refs/heads/main ] && [ "$GITHUB_EVENT_NAME" != pull_request ]; then
             live=true
-            git fetch -q --depth=1 origin downloads
-            alt="$(git show FETCH_HEAD:VERSION 2>/dev/null || echo 0)"
+            alt="$(gh release view --json tagName --jq .tagName)"
+            alt="${alt#v}"
             if dpkg --compare-versions "$version" le "$alt"; then bauen=false; fi
             echo "Veröffentlicht: $alt, im Quellcode: $version"
           fi
@@ -53,13 +80,16 @@ jobs:
       - name: Tablet-App neu?
         id: tablet
         env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
           LIVE: ${{ steps.plan.outputs.live }}
           SCHLUESSEL_DA: ${{ secrets.ANDROID_KEYSTORE != '' && secrets.ANDROID_KEYSTORE_PASSWORT != '' }}
         run: |
           neu="$(node -p 'require("./android/package.json").version')"
           bauen=true
           if [ "$LIVE" = true ]; then
-            alt="$(git show FETCH_HEAD:MB-Lager-Tablet.json 2>/dev/null | node -p 'JSON.parse(require("fs").readFileSync(0)).versionName' 2>/dev/null || echo 1.0.1)"
+            gh release download --pattern MB-Lager-Tablet.json --dir "$RUNNER_TEMP/tablet"
+            alt="$(node -p 'JSON.parse(require("fs").readFileSync(process.argv[1])).versionName' "$RUNNER_TEMP/tablet/MB-Lager-Tablet.json")"
             if dpkg --compare-versions "$neu" le "$alt"; then bauen=false
             elif [ "$SCHLUESSEL_DA" != true ]; then
               bauen=false
@@ -242,12 +272,12 @@ jobs:
           echo "Der Schlüssel passt zur veröffentlichten App."
 
   tablet-signieren:
-    needs: [plan, tablet-bauen, tablet-update, downloads]
+    needs: [plan, tablet-bauen, tablet-update, release]
     # auch wenn sich an den Linux-Paketen nichts geändert hat
-    if: ${{ !cancelled() && needs.plan.outputs.live == 'true' && needs.tablet-bauen.result == 'success' && needs.tablet-update.result == 'success' && needs.downloads.result != 'failure' }}
+    if: ${{ !cancelled() && needs.plan.outputs.live == 'true' && needs.tablet-bauen.result == 'success' && needs.tablet-update.result == 'success' && needs.release.result != 'failure' }}
     runs-on: ubuntu-24.04
     permissions:
-      contents: write # Zweig „downloads“ aktualisieren
+      contents: write # Release anlegen und ergänzen
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -267,47 +297,51 @@ jobs:
           VEROEFFENTLICHEN=ja bash android/scripts/signieren.sh tablet/aligned.apk MB-Lager-Tablet.apk
           rm -r "$KEYSTORE_DIR"
           node android/scripts/version-json.mjs MB-Lager-Tablet.apk >MB-Lager-Tablet.json
-      - name: Downloads aktualisieren
+      - name: In das neueste Release legen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
-          git fetch -q --depth=1 origin downloads
-          git worktree add -q -B downloads ../downloads FETCH_HEAD
-          cp MB-Lager-Tablet.apk MB-Lager-Tablet.json ../downloads/
-          cd ../downloads
+          tag="$(gh release view --json tagName --jq .tagName)"
+          gh release download "$tag" --dir release
+          cp MB-Lager-Tablet.apk MB-Lager-Tablet.json release/
+          cd release
           sha256sum *.apk *.deb *.pdf *.run *.tar.gz THIRD-PARTY-NOTICES.md >SHA256SUMS.txt
-          git config user.name "Maximilian Baumbach"
-          git config user.email "Pr3mutoS88@users.noreply.github.com"
-          git add -A
-          git diff --cached --quiet || { git commit -qm "Tablet-App $(node -p 'require("./MB-Lager-Tablet.json").versionName')"; git push origin HEAD:downloads; }
+          gh release upload "$tag" MB-Lager-Tablet.apk MB-Lager-Tablet.json SHA256SUMS.txt --clobber
 
-  downloads:
+  release:
     needs: [plan, bauen]
     if: needs.plan.outputs.live == 'true'
     runs-on: ubuntu-24.04
     permissions:
-      contents: write # Zweig „downloads“ aktualisieren
+      contents: write # Release anlegen und ergänzen
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: pakete
           path: pakete-fertig
-      - name: Downloads aktualisieren
+      - name: Release veröffentlichen
         env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
           VERSION: ${{ needs.plan.outputs.version }}
         run: |
-          git fetch -q --depth=1 origin downloads
-          git worktree add -q -B downloads ../downloads FETCH_HEAD
-          bash scripts/downloads-zusammenstellen.sh pakete-fertig ../downloads
-          cd ../downloads
-          git config user.name "Maximilian Baumbach"
-          git config user.email "Pr3mutoS88@users.noreply.github.com"
-          git add -A
-          git diff --cached --quiet || { git commit -qm "Downloads $VERSION"; git push origin HEAD:downloads; }
+          # Die Tablet-App hat eine eigene Version und wandert aus dem bisherigen Release mit
+          gh release download --pattern 'MB-Lager-Tablet.*' --dir release
+          bash scripts/release-zusammenstellen.sh pakete-fertig release
+          awk -v v="$VERSION" '/^## / {f = ($2 == v); next} f' CHANGELOG.md >notizen.md
+          [ -s notizen.md ] || { echo "::error::CHANGELOG.md: Abschnitt „## $VERSION“ fehlt"; exit 1; }
+          if gh release view "v$VERSION" >/dev/null 2>&1; then
+            gh release upload "v$VERSION" release/* --clobber
+          else
+            gh release create "v$VERSION" release/* --target "$GITHUB_SHA" --title "MB Logistics $VERSION" --notes-file notizen.md --latest
+          fi
 
   seite:
-    needs: [plan, bauen, downloads, tablet-signieren]
+    needs: [plan, bauen, release, tablet-signieren]
     # auch wenn nichts zu bauen war (nur die Produktseite geändert)
-    if: ${{ !cancelled() && needs.plan.outputs.live == 'true' && needs.bauen.result != 'failure' && (needs.downloads.result == 'success' || needs.plan.outputs.bauen == 'false') }}
+    if: ${{ !cancelled() && needs.plan.outputs.live == 'true' && needs.bauen.result != 'failure' && (needs.release.result == 'success' || needs.plan.outputs.bauen == 'false') }}
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -320,19 +354,23 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: downloads
-          path: downloads
-          persist-credentials: false
+      - name: Dateien des Releases laden
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.plan.outputs.version }}
+        run: |
+          gh release download "v$VERSION" --dir release
+          (cd release && sha256sum -c SHA256SUMS.txt)
+          echo "$VERSION" >release/VERSION
       - name: Paketquelle signieren und Seite bauen
         env:
           APT_SIGNING_KEY: ${{ secrets.APT_SIGNING_KEY }}
           FPR: ${{ needs.plan.outputs.fingerabdruck }}
         run: |
           printf '%s\n' "$APT_SIGNING_KEY" | gpg --batch --quiet --import
-          node scripts/seite-bauen.mjs docs downloads site "$FPR"
-          bash scripts/paketquelle-bauen.sh downloads site/apt https://pr3mutos88.github.io/mb-logistics/apt "$FPR"
+          node scripts/seite-bauen.mjs docs release site "$FPR"
+          bash scripts/paketquelle-bauen.sh release site/apt https://pr3mutos88.github.io/mb-logistics/apt "$FPR"
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: site
