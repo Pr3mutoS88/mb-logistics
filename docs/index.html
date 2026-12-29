@@ -67,7 +67,12 @@
   .dl .how ol { margin: 0 0 14px; padding-left: 22px; color: var(--muted); }
   .dl .how li + li, .cases li + li { margin-top: 6px; }
   .dl .how b, .cases b { color: var(--fg); }
-  .dl .how .stuck { margin: 0; border-left: 3px solid var(--orange); padding-left: 12px; }
+  .dl .helpbtn { margin-top: 10px; color: var(--orange); border: 2px solid var(--orange); padding: 10px 20px; }
+  .stuck { border: 2px solid var(--orange); border-radius: 12px; padding: 16px 18px; }
+  .stuck ul { list-style: none; margin: 0; padding: 0; }
+  .dl .how .stuck li + li { margin-top: 0; }
+  .stuck a { display: block; padding: 8px 0; }
+  .cases section:target { border-color: var(--orange); }
   .cases { display: grid; gap: 16px; }
   .cases section { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 22px 24px; }
   .cases p { color: var(--muted); margin: 0; }
@@ -267,6 +272,7 @@
         <h3>Android</h3>
         <p>MB Logistics <span data-tablet-version>1.1.0</span> für Smartphone und Tablet, mit eigenem Bestand, ab Android 7.</p>
         <a class="btn primary" href="https://github.com/Pr3mutoS88/mb-logistics/raw/downloads/MB-Lager-Tablet.apk">APK laden</a>
+        <a class="btn helpbtn" href="#android-hilfe">Installation klappt nicht?</a>
         <p class="file">MB-Lager-Tablet.apk · <span data-groesse="MB-Lager-Tablet.apk">219 KB</span></p>
         <div class="how">
           <h4>So installierst du die App</h4>
@@ -276,7 +282,15 @@
             <li>Beim ersten Mal fragt Android nach einer Erlaubnis: <b>Einstellungen</b> antippen, den Schalter einschalten, dann zurück.</li>
             <li><b>Installieren</b> antippen und MB Logistics öffnen.</li>
           </ol>
-          <p class="stuck"><b>Android blockiert die Installation?</b> <a href="#android-hilfe">Meldung suchen und lösen</a></p>
+          <div class="stuck">
+            <h4>Du kommst nicht weiter? Tippe auf deine Meldung:</h4>
+            <ul>
+              <li><a href="#hilfe-samsung">„Unbekannte App gesperrt“</a></li>
+              <li><a href="#hilfe-verwaltet">„Aktion nicht zulässig“ oder „IT-Administrator“</a></li>
+              <li><a href="#android-freigabe">Entwickler nicht bestätigt</a></li>
+              <li><a href="#android-hilfe">Andere Meldung oder unsicher</a></li>
+            </ul>
+          </div>
         </div>
       </article>
     </div>
@@ -285,7 +299,7 @@
       <h3>Android blockiert die Installation?</h3>
       <p class="note">Die App kommt nicht aus dem Play Store, deshalb fragt Android genauer nach. Suche die Meldung, die auf deinem Gerät steht. Ist MB Logistics schon installiert, <b>deinstalliere die App nicht</b>, sonst sind deine Lagerdaten weg.</p>
       <div class="cases">
-        <section>
+        <section id="hilfe-samsung">
           <h4>„Unbekannte App gesperrt“ (Samsung)</h4>
           <p>Die <b>Automatische Sperre</b> von Samsung ist an.</p>
           <ol>
@@ -294,7 +308,7 @@
             <li>Die Automatische Sperre wieder einschalten. Vor einem Update der App schaltest du sie erneut kurz aus.</li>
           </ol>
         </section>
-        <section>
+        <section id="hilfe-verwaltet">
           <h4>„Aktion nicht zulässig“ oder „IT-Administrator“</h4>
           <p>Meist ist das ein <b>Firmen- oder Schulgerät</b>, und die Verwaltung erlaubt keine Apps von außerhalb des Play Stores. Die Entwickleroptionen helfen hier nicht. Frag die IT, ob sie die App freigibt, oder nimm ein privates Gerät.</p>
           <p>Kommt die Meldung auf einem privaten Gerät, prüfe die Automatische Sperre (Samsung) und ob das <b>erweiterte Sicherheitsprogramm</b> von Google an ist. Auch das lässt nur Apps aus geprüften Stores zu.</p>
@@ -312,7 +326,7 @@
           <p>Die Freigabe gilt für alle Apps nicht registrierter Entwickler. Installiere deshalb nur, was du kennst, und nie, weil dich jemand am Telefon dazu auffordert. Die Entwickleroptionen kannst du danach wieder ausschalten, die Freigabe bleibt. <a href="https://support.google.com/android/answer/17588095?hl=de">Googles Anleitung</a></p>
         </section>
       </div>
-      <p class="note">Die Namen der Menüs weichen je nach Hersteller etwas ab. Stand: Dezember 2026.</p>
+      <p class="note"><b>Deine Meldung ist nicht dabei?</b> Lade die APK noch einmal und prüfe, ob dein Gerät mindestens Android 7 hat. Die Namen der Menüs weichen je nach Hersteller etwas ab. Stand: Dezember 2026.</p>
     </div>
   </div>
 </section>
