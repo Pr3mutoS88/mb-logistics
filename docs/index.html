@@ -65,20 +65,18 @@
   .dl.wide { grid-column: 1 / -1; }
   h4 { font-size: 17px; line-height: 1.35; margin: 0 0 8px; }
   .dl .how ol { margin: 0 0 14px; padding-left: 22px; color: var(--muted); }
-  .dl .how li + li, .cases li + li { margin-top: 6px; }
-  .dl .how b, .cases b { color: var(--fg); }
-  .dl .helpbtn { margin-top: 10px; color: var(--orange); border: 2px solid var(--orange); padding: 10px 20px; }
-  .stuck { border: 2px solid var(--orange); border-radius: 12px; padding: 16px 18px; }
-  .stuck ul { list-style: none; margin: 0; padding: 0; }
-  .dl .how .stuck li + li { margin-top: 0; }
-  .stuck a { display: block; padding: 8px 0; }
-  .cases section:target { border-color: var(--orange); }
-  .cases { display: grid; gap: 16px; }
-  .cases section { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 22px 24px; }
-  .cases p { color: var(--muted); margin: 0; }
-  .cases p + p, .cases ol + p { margin-top: 10px; }
-  .cases ol { margin: 10px 0 0; padding-left: 22px; color: var(--muted); }
-  .help .cases + .note { margin: 16px 0 0; }
+  .dl .how li + li { margin-top: 6px; }
+  .dl .how b { color: var(--fg); }
+  .trouble, .trouble:last-child { border: 0; padding: 0; margin-top: 10px; }
+  .trouble > summary { display: inline-block; list-style: none; color: var(--orange); border: 2px solid var(--orange); border-radius: 999px; padding: 10px 20px; }
+  .trouble > summary::-webkit-details-marker { display: none; }
+  .trouble > summary::after { content: " ▾"; }
+  .trouble[open] > summary::after { content: " ▴"; }
+  .trouble > p { margin: 14px 0; }
+  .trouble p { font-size: 15px; }
+  .trouble ol { margin: 10px 0 0; padding-left: 22px; color: var(--muted); font-size: 15px; }
+  .trouble li + li { margin-top: 6px; }
+  .trouble b { color: var(--fg); }
   .code { position: relative; }
   pre { margin: 0; background: #070c09; border: 1px solid var(--line); border-radius: 10px; padding: 14px 104px 14px 16px; white-space: pre-wrap; overflow-wrap: anywhere; }
   code { font-family: var(--mono); font-size: 14.5px; overflow-wrap: anywhere; }
@@ -120,7 +118,6 @@
   @media (max-width: 560px) {
     .buttons { grid-template-columns: 1fr; }
     section { padding: 56px 0; }
-    .cases section { padding: 20px; }
     .features { grid-template-columns: 1fr; gap: 24px; }
     .devices .desk { width: 100%; }
     .devices .phone { position: static; width: 62%; margin: -56px 0 0 auto; }
@@ -272,7 +269,31 @@
         <h3>Android</h3>
         <p>MB Logistics <span data-tablet-version>1.1.0</span> für Smartphone und Tablet, mit eigenem Bestand, ab Android 7.</p>
         <a class="btn primary" href="https://github.com/Pr3mutoS88/mb-logistics/raw/downloads/MB-Lager-Tablet.apk">APK laden</a>
-        <a class="btn helpbtn" href="#android-hilfe">Installation klappt nicht?</a>
+        <details class="trouble" id="android-hilfe"><summary>Installation klappt nicht?</summary>
+          <p>Tippe auf die Meldung, die dein Gerät zeigt. Ist MB Logistics schon installiert, <b>deinstalliere die App nicht</b>, sonst sind deine Lagerdaten weg.</p>
+          <details id="hilfe-samsung"><summary>„Unbekannte App gesperrt“ (Samsung)</summary>
+            <p>Die <b>Automatische Sperre</b> von Samsung ist an.</p>
+            <ol>
+              <li><b>Einstellungen → Sicherheit und Datenschutz → Automatische Sperre</b> öffnen und ausschalten.</li>
+              <li>Die APK noch einmal antippen und installieren.</li>
+              <li>Die Automatische Sperre wieder einschalten. Vor einem Update der App schaltest du sie erneut kurz aus.</li>
+            </ol></details>
+          <details id="hilfe-verwaltet"><summary>„Aktion nicht zulässig“ oder „IT-Administrator“</summary>
+            <p>Meist ist das ein <b>Firmen- oder Schulgerät</b>, und die Verwaltung erlaubt keine Apps von außerhalb des Play Stores. Die Entwickleroptionen helfen hier nicht. Frag die IT, ob sie die App freigibt, oder nimm ein privates Gerät.</p>
+            <p>Kommt die Meldung auf einem privaten Gerät, prüfe die Automatische Sperre (Samsung) und ob das <b>erweiterte Sicherheitsprogramm</b> von Google an ist. Auch das lässt nur Apps aus geprüften Stores zu.</p></details>
+          <details id="android-freigabe"><summary>Meldung zu einem nicht bestätigten Entwickler</summary>
+            <p>Google verlangt ab Januar 2027 nach und nach in allen Ländern, dass sich App-Entwickler registrieren. Der Entwickler von MB Logistics ist nicht registriert. Erscheint die Meldung bei dir, gibst du dein Gerät einmal frei. <b>Vorher musst du nichts tun.</b> Plane einen Tag ein, so lange dauert Googles Wartezeit.</p>
+            <ol>
+              <li><b>Einstellungen → Über das Telefon</b> (oder <b>Über das Tablet</b>) öffnen und siebenmal auf <b>Build-Nummer</b> tippen. Bei Samsung steht sie unter <b>Softwareinformationen</b>.</li>
+              <li><b>Einstellungen → System → Entwickleroptionen</b> öffnen und <b>Apps von nicht bestätigten Entwicklern zulassen</b> einschalten. Bei manchen Herstellern stehen die Entwickleroptionen direkt in den Einstellungen.</li>
+              <li>Den Hinweisen folgen. Android fragt, ob dich jemand dazu drängt, und startet das Gerät neu.</li>
+              <li>Nach einem Tag dieselbe Stelle wieder öffnen und mit Fingerabdruck, Gesicht oder PIN bestätigen. Wähle <b>unbegrenzt</b>, damit auch spätere Updates klappen.</li>
+              <li>MB Logistics installieren oder aktualisieren und bei der Warnung <b>Trotzdem installieren</b> antippen.</li>
+            </ol>
+            <p>Die Freigabe gilt für alle Apps nicht registrierter Entwickler. Installiere deshalb nur, was du kennst, und nie, weil dich jemand am Telefon dazu auffordert. Die Entwickleroptionen kannst du danach wieder ausschalten, die Freigabe bleibt. <a href="https://support.google.com/android/answer/17588095?hl=de">Googles Anleitung</a></p></details>
+          <details><summary>Andere Meldung</summary>
+            <p>Lade die APK noch einmal und prüfe, ob dein Gerät mindestens Android 7 hat. Die Namen der Menüs weichen je nach Hersteller etwas ab. Stand: Dezember 2026.</p></details>
+        </details>
         <p class="file">MB-Lager-Tablet.apk · <span data-groesse="MB-Lager-Tablet.apk">219 KB</span></p>
         <div class="how">
           <h4>So installierst du die App</h4>
@@ -282,52 +303,10 @@
             <li>Beim ersten Mal fragt Android nach einer Erlaubnis: <b>Einstellungen</b> antippen, den Schalter einschalten, dann zurück.</li>
             <li><b>Installieren</b> antippen und MB Logistics öffnen.</li>
           </ol>
-          <div class="stuck">
-            <h4>Du kommst nicht weiter? Tippe auf deine Meldung:</h4>
-            <ul>
-              <li><a href="#hilfe-samsung">„Unbekannte App gesperrt“</a></li>
-              <li><a href="#hilfe-verwaltet">„Aktion nicht zulässig“ oder „IT-Administrator“</a></li>
-              <li><a href="#android-freigabe">Entwickler nicht bestätigt</a></li>
-              <li><a href="#android-hilfe">Andere Meldung oder unsicher</a></li>
-            </ul>
-          </div>
         </div>
       </article>
     </div>
     <p class="note">Auch die einzelnen Linux-Pakete tragen die Paketquelle ein, Updates kommen danach über die Aktualisierungsverwaltung. Die Android-App meldet neue Versionen selbst (ab 1.1.0). Die Prüfsummen stehen in <a href="https://github.com/Pr3mutoS88/mb-logistics/raw/downloads/SHA256SUMS.txt">SHA256SUMS.txt</a>, alle Funktionen im <a href="https://github.com/Pr3mutoS88/mb-logistics/raw/downloads/MB-Logistics-Handbuch.pdf">Handbuch (PDF)</a>.</p>
-    <div class="help" id="android-hilfe">
-      <h3>Android blockiert die Installation?</h3>
-      <p class="note">Die App kommt nicht aus dem Play Store, deshalb fragt Android genauer nach. Suche die Meldung, die auf deinem Gerät steht. Ist MB Logistics schon installiert, <b>deinstalliere die App nicht</b>, sonst sind deine Lagerdaten weg.</p>
-      <div class="cases">
-        <section id="hilfe-samsung">
-          <h4>„Unbekannte App gesperrt“ (Samsung)</h4>
-          <p>Die <b>Automatische Sperre</b> von Samsung ist an.</p>
-          <ol>
-            <li><b>Einstellungen → Sicherheit und Datenschutz → Automatische Sperre</b> öffnen und ausschalten.</li>
-            <li>Die APK noch einmal antippen und installieren.</li>
-            <li>Die Automatische Sperre wieder einschalten. Vor einem Update der App schaltest du sie erneut kurz aus.</li>
-          </ol>
-        </section>
-        <section id="hilfe-verwaltet">
-          <h4>„Aktion nicht zulässig“ oder „IT-Administrator“</h4>
-          <p>Meist ist das ein <b>Firmen- oder Schulgerät</b>, und die Verwaltung erlaubt keine Apps von außerhalb des Play Stores. Die Entwickleroptionen helfen hier nicht. Frag die IT, ob sie die App freigibt, oder nimm ein privates Gerät.</p>
-          <p>Kommt die Meldung auf einem privaten Gerät, prüfe die Automatische Sperre (Samsung) und ob das <b>erweiterte Sicherheitsprogramm</b> von Google an ist. Auch das lässt nur Apps aus geprüften Stores zu.</p>
-        </section>
-        <section id="android-freigabe">
-          <h4>Meldung zu einem nicht bestätigten Entwickler</h4>
-          <p>Google verlangt ab Januar 2027 nach und nach in allen Ländern, dass sich App-Entwickler registrieren. Der Entwickler von MB Logistics ist nicht registriert. Erscheint die Meldung bei dir, gibst du dein Gerät einmal frei. <b>Vorher musst du nichts tun.</b> Plane einen Tag ein, so lange dauert Googles Wartezeit.</p>
-          <ol>
-            <li><b>Einstellungen → Über das Telefon</b> (oder <b>Über das Tablet</b>) öffnen und siebenmal auf <b>Build-Nummer</b> tippen. Bei Samsung steht sie unter <b>Softwareinformationen</b>.</li>
-            <li><b>Einstellungen → System → Entwickleroptionen</b> öffnen und <b>Apps von nicht bestätigten Entwicklern zulassen</b> einschalten. Bei manchen Herstellern stehen die Entwickleroptionen direkt in den Einstellungen.</li>
-            <li>Den Hinweisen folgen. Android fragt, ob dich jemand dazu drängt, und startet das Gerät neu.</li>
-            <li>Nach einem Tag dieselbe Stelle wieder öffnen und mit Fingerabdruck, Gesicht oder PIN bestätigen. Wähle <b>unbegrenzt</b>, damit auch spätere Updates klappen.</li>
-            <li>MB Logistics installieren oder aktualisieren und bei der Warnung <b>Trotzdem installieren</b> antippen.</li>
-          </ol>
-          <p>Die Freigabe gilt für alle Apps nicht registrierter Entwickler. Installiere deshalb nur, was du kennst, und nie, weil dich jemand am Telefon dazu auffordert. Die Entwickleroptionen kannst du danach wieder ausschalten, die Freigabe bleibt. <a href="https://support.google.com/android/answer/17588095?hl=de">Googles Anleitung</a></p>
-        </section>
-      </div>
-      <p class="note"><b>Deine Meldung ist nicht dabei?</b> Lade die APK noch einmal und prüfe, ob dein Gerät mindestens Android 7 hat. Die Namen der Menüs weichen je nach Hersteller etwas ab. Stand: Dezember 2026.</p>
-    </div>
   </div>
 </section>
 
@@ -406,6 +385,14 @@
 </footer>
 
 <script>
+  // Links wie #android-hilfe klappen die Hilfe gleich auf
+  function aufklappen() {
+    var ziel = location.hash && document.getElementById(location.hash.slice(1));
+    if (!ziel || !ziel.closest('.trouble')) return;
+    for (var d = ziel; d; d = d.parentElement) if (d.tagName === 'DETAILS') d.open = true;
+    ziel.scrollIntoView();
+  }
+  window.addEventListener('hashchange', aufklappen); aufklappen();
   document.querySelectorAll('.copy').forEach(function (btn) {
     btn.addEventListener('click', function () {
       var text = btn.parentElement.querySelector('code').textContent;
